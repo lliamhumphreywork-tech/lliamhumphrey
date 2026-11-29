@@ -264,6 +264,8 @@ section { padding: 52px 0; }
 }
 .price-pilot { font-size: clamp(1.2rem, 4.6vw, 1.45rem); font-weight: 500; letter-spacing: -.03em; color: var(--black); line-height: 1.25; margin: 0; }
 .price-note { color: var(--muted); margin: 10px 0 22px; }
+.price-note a { color: var(--black); }
+.offer { max-width: 40em !important; }
 .inc { list-style: none; padding: 0; margin: 0 0 26px; display: grid; gap: 10px; }
 .inc li { padding-left: 28px; position: relative; color: var(--black); }
 .inc li::before { content: ""; position: absolute; left: 0; top: .25em; width: 18px; height: 18px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3 3 7-7.5' fill='none' stroke='%230a0a0a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
@@ -711,7 +713,7 @@ footer p { max-width: 72ch; }
     <div class="hero-copy">
       <h1>Learn to book sales calls for online businesses. <span>From home, without quitting your job.</span></h1>
       <p class="sub">It's called appointment setting. Learn it on evenings and weekends, then apply for remote roles.</p>
-      <a class="btn big" href="#join">Join the waitlist</a>
+      <a class="btn big" href="#join">Join the founding cohort waitlist</a>
       <p class="proof-line"><b>Lliam Humphrey, 20.</b> I've earned six figures in rand from appointment setting this year.</p>
     </div>
     <div class="flow" aria-label="Example of how a setter's work turns into a sale: the setting call, the booking, the closer's call and the payment.">
@@ -785,7 +787,7 @@ footer p { max-width: 72ch; }
           <div class="week"><b>Weeks 5 to 8</b><p>Apply for roles. Expect a lot of no's. Keep your job while you do this.</p></div>
         </div>
       </div>
-      <a class="btn big mid-join" href="#join">Join the waitlist</a>
+      <a class="btn big mid-join" href="#join">Join the founding cohort waitlist</a>
     </div>
   </section>
 
@@ -905,12 +907,12 @@ footer p { max-width: 72ch; }
   <section class="brown" id="pricing">
     <div class="wrap price-wrap">
       <div>
-        <h2>What's included.</h2>
-        <p class="intro">Doors aren't open yet. Join and you'll hear first when they are.</p>
+        <h2>The founding cohort.</h2>
+        <p class="intro offer">The Art of Sales founding cohort is a 12-week programme for employed South Africans aged 20 to 30 who want to learn remote appointment setting. It starts Thursday 7 January 2027. You learn the AOS Framework through a live session every Thursday at 7pm SAST, role-plays in small pods, and feedback on your recorded calls, and the final weeks focus on outreach and applying for setter roles. Founding price is R2,000, paid once or as 3 x R667. I can't promise a job, and many setter roles are commission-only, but you'll finish with the skill, real practice behind you, and applications sent.</p>
       </div>
       <div class="price-card">
-        <p class="price-pilot">Pilot pricing is announced to the waitlist first.</p>
-        <p class="price-note">Cancel anytime.</p>
+        <p class="price-pilot">R2,000 founding price</p>
+        <p class="price-note">Paid once, or as 3 x R667. <a href="/artofsales/refunds">Refund policy</a></p>
         <ul class="inc">
           <li>The course: everything that's worked for me</li>
           <li>Call and DM scripts</li>
@@ -928,9 +930,9 @@ footer p { max-width: 72ch; }
       <div><h2>Questions</h2></div>
       <div class="faq">
         <details><summary>Do I need sales experience?</summary><p>No. The training starts from zero. If you can hold a normal conversation, you can learn this.</p></details>
-        <details><summary>How much time does it take each week?</summary><p>Plan for 4 to 6 hours of practice a week, plus the live session on Thursday evenings (South African time). You can do it around your job.</p></details>
+        <details><summary>How much time does it take each week?</summary><p>Plan for 4 to 6 hours of practice a week, plus the live session every Thursday at 7pm SAST. You can do it around your job.</p></details>
         <details><summary>Is this a job?</summary><p>No. Art of Sales is training and a community. It doesn't employ you or pay you. It gets you ready to apply for remote sales roles.</p></details>
-        <details><summary>Can I cancel?</summary><p>Yes, anytime. You pay month to month.</p></details>
+        <details><summary>Can I get a refund?</summary><p>Yes, within the windows in the <a href="/artofsales/refunds">refund policy</a>: 7 days after you pay, or 7 days after the first live session if it isn't for you.</p></details>
         <details><summary>Will you get me a job?</summary><p>No, and nobody honest can. I teach the skill, give you practice and feedback, and help you apply. Whether you get hired depends on your effort and the market.</p></details>
         <details><summary>Who runs this?</summary><p>Me, Lliam Humphrey. I'm 20, based in Johannesburg, and I set calls remotely for a living.</p></details>
       </div>
@@ -945,8 +947,10 @@ footer p { max-width: 72ch; }
         <li>You join the waitlist.</li>
         <li>I message you on WhatsApp or email to say hi and ask a couple of questions.</li>
         <li>When founding enrolment opens, waitlist people hear first, with all the details.</li>
+        <!-- Start date: 7 January 2027. Fallback if the release checklist slips past mid-December: Thursday 14 January 2027. -->
+        <li>The cohort starts Thursday 7 January 2027, with the first live session at 7pm SAST.</li>
       </ol>
-      <a class="btn big" href="#join">Join the waitlist</a>
+      <a class="btn big" href="#join">Join the founding cohort waitlist</a>
     </div>
   </section>
 </main>
@@ -954,7 +958,7 @@ footer p { max-width: 72ch; }
 <dialog class="modal" id="waitlist-modal" aria-labelledby="m-title">
   <button class="m-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   <div class="step" data-step="1">
-    <h2 id="m-title">Join the waitlist</h2>
+    <h2 id="m-title">Join the founding cohort waitlist</h2>
     <p class="m-sub">Free. You'll hear first when doors open.</p>
     <form class="form" id="waitlist" novalidate>
       <label for="w-name">First name</label>
@@ -965,7 +969,7 @@ footer p { max-width: 72ch; }
       <input id="w-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" placeholder="WhatsApp number, e.g. +27 82 123 4567">
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="consent"><input type="checkbox" name="consent" required><span>I agree to receive emails and WhatsApp messages from Lliam about Art of Sales. You can unsubscribe anytime. <a href="/artofsales/privacy">Privacy</a></span></label>
-      <button class="btn big" type="submit">Join the waitlist</button>
+      <button class="btn big" type="submit">Join the founding cohort waitlist</button>
       <p class="form-msg" role="status" aria-live="polite"></p>
       <p class="form-note">I'll only use your number to message you about the waitlist.</p>
     </form>
@@ -1143,7 +1147,7 @@ document.querySelectorAll('.gcard').forEach(function (c) {
       })
       .catch(function (e2) {
         track('aos_form_submitted_failed', { reason: (e2 && e2.reason) || 'server' });
-        btn.disabled = false; btn.textContent = 'Join the waitlist';
+        btn.disabled = false; btn.textContent = 'Join the founding cohort waitlist';
         err(errMsg(e2));
       });
   });

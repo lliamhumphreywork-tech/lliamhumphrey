@@ -732,6 +732,83 @@ footer p { max-width: 72ch; }
   .sale b { font-size: 1.05rem; }
   .sale small { font-size: .84rem; }
 }
+
+/* ---------- Liquid glass (2026-11-29) ----------
+   1. Colour behind: a soft photo-colour pool centred behind the honest plan, the price card and the FAQ, so the glass has something to bend.
+      Gradient stops only (no blur filter) to keep phones smooth.
+   2. Glass panels: the 12-week steps, price card, FAQ items and "What happens next" steps.
+   3. Glass buttons: a glossy top highlight and rim on every button, plus one light sweep on hover. */
+#honest::after, #pricing::after, .faq-sec::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; left: 50%; top: 58%; width: min(150vw, 1300px); height: min(120vw, 900px);
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(closest-side at 30% 45%, rgba(208,96,63,.55), transparent),
+    radial-gradient(closest-side at 70% 40%, rgba(226,162,90,.55), transparent),
+    radial-gradient(closest-side at 50% 72%, rgba(240,177,143,.6), transparent);
+  opacity: .55;
+}
+#pricing::after { top: 62%; opacity: .7; }
+.join::after { content: ""; position: absolute; z-index: -1; pointer-events: none; left: 50%; top: 52%; width: min(150vw, 1100px); height: min(110vw, 700px); transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side at 32% 40%, rgba(208,96,63,.5), transparent), radial-gradient(closest-side at 70% 58%, rgba(226,162,90,.42), transparent); opacity: .55; }
+.faq-sec::after { top: 55%; opacity: .45;
+  background: radial-gradient(closest-side at 32% 40%, rgba(226,162,90,.55), transparent), radial-gradient(closest-side at 68% 62%, rgba(125,138,69,.4), transparent), radial-gradient(closest-side at 50% 50%, rgba(240,177,143,.5), transparent); }
+.motion #honest::after, .motion #pricing::after, .motion .faq-sec::after { animation: pool 20s ease-in-out infinite alternate; }
+@keyframes pool { to { transform: translate(-47%, -53%) scale(1.06); } }
+
+/* Light frosted glass (on light sections) */
+.week, .faq details {
+  background: linear-gradient(160deg, rgba(255,255,255,.72), rgba(255,255,255,.42));
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(20,20,20,.05), 0 18px 40px -26px rgba(90,40,15,.45);
+}
+.week { border-radius: 20px; }
+.faq { border-top: 0; display: grid; gap: 10px; }
+.faq details { border-radius: 18px; padding: 0 20px; transition: background .4s var(--ease); }
+.faq details[open] { background: linear-gradient(160deg, rgba(255,255,255,.85), rgba(255,255,255,.55)); }
+.faq summary { padding: 18px 34px 18px 0; }
+.faq summary::after { right: 2px; }
+.faq details p { margin-bottom: 18px; }
+
+/* Smoky glass (on dark sections): price card and "What happens next" */
+.price-card, .next li {
+  background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.04));
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 -1px 0 rgba(0,0,0,.3), 0 30px 60px -34px rgba(0,0,0,.85);
+}
+.price-card { position: relative; overflow: hidden; color: var(--on-brown); }
+.price-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 45%; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,0)); }
+.price-card .price-pilot { color: var(--white); }
+.price-card .price-note, .price-card .price-note a { color: var(--on-brown-muted); }
+.price-card .inc li { color: rgba(255,255,255,.88); }
+.price-card .inc li::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3 3 7-7.5' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.next li { color: rgba(255,255,255,.88); }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .week, .faq details { background: rgba(255,255,255,.92); }
+  .price-card, .next li { background: #1c1c1c; }
+}
+
+/* Glass buttons: glossy top half, bright rim, deep soft shadow; a light sweep crosses once on hover. */
+.btn { position: relative; overflow: hidden; isolation: isolate;
+  background: linear-gradient(180deg, #2a2a2a, var(--accent) 55%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.6), 0 14px 30px -12px rgba(0,0,0,.45);
+}
+.btn::before { content: ""; position: absolute; z-index: -1; left: 6%; right: 6%; top: 2px; height: 46%; border-radius: 999px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,0)); }
+.btn::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%); }
+.btn:hover { background: linear-gradient(180deg, #363636, var(--accent-hover) 55%); }
+.btn:hover::after { transform: translateX(120%); transition: transform .9s var(--ease); }
+.brown .btn, .black .btn {
+  background: linear-gradient(180deg, #ffffff, #e9e9ec);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.12), 0 0 0 1px rgba(255,255,255,.35), 0 16px 34px -12px rgba(255,255,255,.22), 0 14px 30px -14px rgba(0,0,0,.6);
+}
+.brown .btn:hover, .black .btn:hover { background: linear-gradient(180deg, #ffffff, #dedee2); }
+.brown .btn::after, .black .btn::after { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.9) 50%, transparent 65%); }
+.btn.quiet { background: linear-gradient(180deg, #2a2a2a, var(--black) 55%); }
+@media (prefers-reduced-motion: reduce) { .btn:hover::after { transition: none; transform: translateX(-120%); } }
 </style>
 <script src="/artofsales/contact.js" defer></script>
 </head>
@@ -934,7 +1011,7 @@ footer p { max-width: 72ch; }
     </div>
   </section>
 
-  <section class="white">
+  <section class="white faq-sec">
     <div class="wrap split">
       <div><h2>Questions</h2></div>
       <div class="faq">

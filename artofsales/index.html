@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Art of Sales">
 <meta property="og:url" content="https://lliamhumphrey.com/artofsales/">
 <meta property="og:title" content="Become a remote appointment setter without quitting your job.">
-<meta property="og:description" content="Training and community for young South Africans moving from a regular job into remote sales.">
+<meta property="og:description" content="Training and community for South Africans aged 20 to 30 moving from a regular job into remote sales.">
 <meta property="og:image" content="https://lliamhumphrey.com/artofsales/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -35,12 +35,13 @@
     capture_pageview: true, capture_pageleave: true, disable_session_recording: true, person_profiles: 'identified_only'
   });
   posthog.register({ site: 'artofsales' });
-  // First-touch source for the signup, kept for this tab's session: utm_source/utm_campaign from the landing URL,
-  // or, when there are no tags (TikTok and some Instagram links strip them), the site the visitor came from.
+  // First-touch source for the signup, kept for this tab's session: ?src= from the landing URL (e.g. ?src=tiktok-bio),
+  // else utm_source/utm_campaign, else, when there are no tags (TikTok and some Instagram links strip them), the site the visitor came from.
   try {
     if (!sessionStorage.getItem('aos_signup_source')) {
-      var q = new URLSearchParams(location.search), src = (q.get('utm_source') || '').trim(), camp = (q.get('utm_campaign') || '').trim(), val = '';
-      if (src || camp) val = (src || 'unknown') + (camp ? '/' + camp : '');
+      var q = new URLSearchParams(location.search), tag = (q.get('src') || '').trim(), src = (q.get('utm_source') || '').trim(), camp = (q.get('utm_campaign') || '').trim(), val = '';
+      if (tag) val = tag;
+      else if (src || camp) val = (src || 'unknown') + (camp ? '/' + camp : '');
       else if (document.referrer) {
         var host = ''; try { host = new URL(document.referrer).hostname.toLowerCase(); } catch (e) {}
         if (host && host !== location.hostname) {
@@ -118,7 +119,8 @@ p { margin: 0 0 1em; }
 }
 .mark { font-family: "Pinyon Script", cursive; font-size: 2.4rem; line-height: 1; color: var(--black); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
 .mark-word { font: 500 1rem/1 "Geist", sans-serif; letter-spacing: -.02em; }
-.top .btn { min-height: 42px; padding: 0 18px; font-size: .9rem; }
+.top-link { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 999px; text-decoration: none; font-weight: 500; font-size: .92rem; color: var(--black); }
+.top-link:hover { background: rgba(20,20,20,.06); }
 
 /* Hero */
 .hero { padding: 40px 0 56px; }
@@ -126,8 +128,6 @@ p { margin: 0 0 1em; }
 .hero h1 span { display: block; color: var(--brown-2); }
 .hero .sub { font-size: 1.12rem; margin: 18px 0 24px; max-width: 30em; }
 .hero .btn { width: 100%; }
-.cohort-cap { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; font-size: .95rem; font-weight: 500; color: var(--black); }
-.cohort-cap::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brown-2); flex: none; }
 .proof-line { margin-top: 10px; font-size: .88rem; color: var(--muted); max-width: 34em; }
 .proof-line b { color: var(--text); font-weight: 500; }
 
@@ -160,7 +160,17 @@ section { padding: 52px 0; }
 }
 .pains-list li { padding: 18px 20px; }
 .pains-list li::before { display: none; }
-.pains-join { margin-top: 24px; width: 100%; }
+.mid-join { margin-top: 32px; width: 100%; }
+/* What this is, and what it isn't */
+.honest-copy { font-size: 1.12rem; line-height: 1.55; color: var(--black) !important; max-width: 36em; }
+.honest-plan { max-width: 900px; margin: 36px auto 0; }
+.honest-label { color: var(--black); font-weight: 500; margin: 0 0 4px; }
+.quote-note { font-size: .82rem; color: var(--muted); margin: -12px 0 24px; padding-left: 20px; }
+/* What happens next */
+.next-title { margin-top: 40px; font-size: 1.15rem; letter-spacing: -.02em; color: var(--white); }
+.next { list-style: none; counter-reset: n; padding: 0; margin: 18px auto 0; display: grid; gap: 10px; max-width: 520px; text-align: left; }
+.next li { counter-increment: n; position: relative; padding: 14px 16px 14px 56px; border-radius: 16px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: rgba(255,255,255,.85); }
+.next li::before { content: counter(n); position: absolute; left: 16px; top: 13px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--white); color: var(--black); font-size: .82rem; font-weight: 500; }
 .bridge { margin: 32px 0 0; font-size: 1.12rem; line-height: 1.55; color: var(--black); max-width: 34em; }
 .not-for { margin-top: 22px; color: var(--muted); font-size: .95rem; }
 
@@ -275,20 +285,6 @@ section { padding: 52px 0; }
 }
 .faq details[open] summary::after { transform: rotate(225deg); margin-top: -2px; }
 .faq details p { margin: 0 0 20px; color: var(--muted); max-width: 40em; }
-
-/* Sticky join bar on phones: glass, slides up once the hero has scrolled away. */
-.sticky-join {
-  position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40;
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 999px;
-  background: rgba(255,255,255, .7); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255,255,255,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 14px 34px -12px rgba(0,0,0,.4);
-  transform: translateY(140%); opacity: 0; transition: transform .5s var(--ease), opacity .4s; pointer-events: none;
-}
-.sticky-join span { font-size: .86rem; color: var(--text); line-height: 1.3; }
-.sticky-join .btn { min-height: 46px; padding: 0 20px; font-size: .95rem; flex: none; }
-.sticky-join.on { transform: none; opacity: 1; pointer-events: auto; }
-@media (min-width: 900px) { .sticky-join { display: none; } }
-@media (max-width: 899px) { .top .btn { transition: opacity .3s; } .sticky-on .top .btn { opacity: 0; pointer-events: none; } }
 
 /* Final call to action */
 .join h2 { font-size: clamp(2.2rem, 9vw, 4.2rem); max-width: 14em; }
@@ -473,7 +469,6 @@ footer .mark { color: var(--cream); }
   .weeks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pains-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 40px; }
   .pains-list li { padding: 22px; }
-  .pains-join { width: auto; }
   .bridge { font-size: 1.3rem; max-width: 40em; margin-top: 44px; }
   .needs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
   .needs li { padding: 24px; }
@@ -573,10 +568,10 @@ section:not(.join):not(.get-sec)::before {
 section.brown::before { opacity: .55; }
 main > section:nth-of-type(1)::before { --g1: var(--w-terra); --g2: var(--w-blush); top: -30%; right: -45%; }
 main > section:nth-of-type(2)::before { --g1: var(--w-amber); --g2: var(--w-cream); bottom: -30%; left: -45%; }
-main > section:nth-of-type(3)::before { --g1: var(--w-terra); --g2: var(--w-olive); bottom: -30%; right: -45%; }
-main > section:nth-of-type(4)::before { --g1: var(--w-blush); --g2: var(--w-amber); top: -30%; left: -45%; }
+main > section:nth-of-type(3)::before { --g1: var(--w-terra); --g2: var(--w-olive); top: -30%; right: -45%; }
+main > section:nth-of-type(4)::before { --g1: var(--w-blush); --g2: var(--w-amber); bottom: -30%; left: -45%; }
 main > section:nth-of-type(5)::before { --g1: var(--w-olive); --g2: var(--w-cream); bottom: -30%; right: -45%; }
-main > section:nth-of-type(7)::before { --g1: var(--w-terra); --g2: var(--w-amber); top: -30%; left: -45%; }
+main > section:nth-of-type(6)::before { --g1: var(--w-terra); --g2: var(--w-amber); top: -30%; left: -45%; }
 main > section:nth-of-type(8)::before { --g1: var(--w-amber); --g2: var(--w-blush); top: -30%; right: -45%; }
 main > section:nth-of-type(9)::before { --g1: var(--w-olive); --g2: var(--w-blush); bottom: -30%; left: -45%; }
 @media (min-width: 900px) { section:not(.join):not(.get-sec)::before { opacity: .42; } section.brown::before { opacity: .5; } }
@@ -651,18 +646,17 @@ main > section:nth-of-type(9)::before { --g1: var(--w-olive); --g2: var(--w-blus
 .hero { text-align: center; }
 .hero-copy { max-width: 980px; margin: 0 auto; }
 .hero .sub { margin-left: auto; margin-right: auto; }
-.cohort-cap { justify-content: center; }
 .proof-line { margin-left: auto; margin-right: auto; }
 main > section:not(:nth-of-type(1)) h2, main > section:not(:nth-of-type(1)) .intro { text-align: center; margin-left: auto; margin-right: auto; }
 .bridge, .not-for { text-align: center; margin-left: auto; margin-right: auto; }
 .need-note { text-align: center; margin-left: auto; margin-right: auto; border-left: 0; padding-left: 0; }
-.pains-join { display: flex; width: 100%; margin-left: auto; margin-right: auto; }
+.mid-join { display: flex; width: 100%; margin-left: auto; margin-right: auto; }
 .honest-label { text-align: center; }
 .faq { max-width: 760px; margin-left: auto; margin-right: auto; }
 .join { text-align: center; }
 .join h2 { margin-left: auto; margin-right: auto; }
 @media (min-width: 900px) {
-  .pains-join { width: fit-content; }
+  .mid-join { width: fit-content; }
   .split { display: block; }
   .split .weeks { margin-top: 32px; }
   .split .faq { margin-top: 36px; }
@@ -673,7 +667,7 @@ main > section:not(:nth-of-type(1)) h2, main > section:not(:nth-of-type(1)) .int
 @media (min-width: 600px) and (max-width: 899px) {
   .wrap { width: min(100% - 64px, 1120px); }
   .hero .btn, .join .btn { width: auto; min-width: 300px; }
-  .pains-join { width: fit-content; min-width: 300px; }
+  .mid-join { width: fit-content; min-width: 300px; }
   .about { max-width: 640px; margin-inline: auto; }
   .about img { margin-inline: auto; }
   .pains-list, .gcards, .path, .why { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -707,7 +701,7 @@ footer p { max-width: 72ch; }
 
 <header class="wrap top">
   <a class="mark" href="#top" id="top" aria-label="Art of Sales">A.<span class="mark-word" aria-hidden="true">Art of Sales</span></a>
-  <a class="btn" href="#join">Join the waitlist</a>
+  <a class="top-link" href="#join">Join</a>
 </header>
 
 <main>
@@ -718,7 +712,6 @@ footer p { max-width: 72ch; }
       <h1>Learn to book sales calls for online businesses. <span>From home, without quitting your job.</span></h1>
       <p class="sub">It's called appointment setting. Learn it on evenings and weekends, then apply for remote roles.</p>
       <a class="btn big" href="#join">Join the waitlist</a>
-      <p class="cohort-cap">First cohort is capped at 30 people.</p>
       <p class="proof-line"><b>Lliam Humphrey, 20.</b> I've earned six figures in rand from appointment setting this year.</p>
     </div>
     <div class="flow" aria-label="Example of how a setter's work turns into a sale: the setting call, the booking, the closer's call and the payment.">
@@ -772,15 +765,34 @@ footer p { max-width: 72ch; }
         <p class="story-p">It was my gap year. Every day I watched managers in their 40s doing the exact same job I was doing. I decided that couldn't be me.</p>
         <p class="story-p">So I started posting online. 100 days straight, no audience, no results. Then one honest video about my gap year hit 500K views, and the people who reached out after it got me my first sales role.</p>
         <p class="story-p">That role was appointment setting: getting on calls with people who were interested, finding out what they needed, and booking them in with a closer. I didn't need a degree or experience. I needed to learn how to have the conversation.</p>
-        <p class="quote">"Since March I've set the calls behind $200K+ in cash collected, working remotely as an appointment setter. I booked the calls, I didn't close them. I made six figures in rand doing it."</p>
+        <p class="quote">"Since March I've set the calls behind $200K+ in cash collected, working remotely as an appointment setter. I booked the calls, I didn't close them. I've earned six figures in rand doing it."</p>
+        <p class="quote-note">This is cash collected from calls I set since March. Setter pay is commission-based. My results are not typical.</p>
         <p class="story-p">Most people my age who are stuck where I was never get shown the door into remote sales. Not because they can't do it, but because nobody explains how it actually works. Art of Sales is that door. It's everything I wish someone had shown me back in that hotel.</p>
       </div>
     </div>
   </section>
 
-  <section>
+  <section id="honest">
+    <div class="wrap">
+      <h2>What this is, and what it isn't.</h2>
+      <p class="intro honest-copy">Appointment setting is a skill, not a job offer. I can't promise you a role. Many setter roles are commission-only, so you earn when the calls you set turn into sales. What you get from me: the framework I use, real practice, feedback on your calls, and help applying.</p>
+      <div class="honest-plan">
+        <p class="honest-label">Your first 60 days, if you show up:</p>
+        <div class="span60 scene" aria-hidden="true"><i></i><span>Day 1</span><span>Day 60</span></div>
+        <div class="weeks">
+          <div class="week"><b>Weeks 1 to 2</b><p>Learn what a setter does and get comfortable with the scripts.</p></div>
+          <div class="week"><b>Weeks 3 to 4</b><p>Practise in the live sessions until a setting call doesn't scare you.</p></div>
+          <div class="week"><b>Weeks 5 to 8</b><p>Apply for roles. Expect a lot of no's. Keep your job while you do this.</p></div>
+        </div>
+      </div>
+      <a class="btn big mid-join" href="#join">Join the waitlist</a>
+    </div>
+  </section>
+
+  <section class="white">
     <div class="wrap">
       <h2>Is this you?</h2>
+      <p class="intro">This is built for employed South Africans aged 20 to 30 who want a remote skill that pays in dollars, without quitting their job to find out.</p>
       <ul class="checks pains-list">
         <li>Your salary is gone a week before month-end</li>
         <li>You spend hours a day getting to a job you don't even like</li>
@@ -789,7 +801,6 @@ footer p { max-width: 72ch; }
         <li>You've tried side hustles, but nothing stuck</li>
         <li>You see people your age working online and wonder how they got in</li>
       </ul>
-      <a class="btn big pains-join" href="#join">Join the waitlist</a>
       <p class="bridge">None of that means you're doing something wrong. It means you need a skill people will pay for that doesn't need a degree or years of experience, even if you've never sold anything. That's what setting is.</p>
       <p class="not-for">Not for you if you want to get rich quick, or if you won't put in the work.</p>
     </div>
@@ -807,7 +818,7 @@ footer p { max-width: 72ch; }
       <ol class="path scene">
         <li><h3>Learn the setter skill</h3><p>Work through the training and the scripts at your own pace.</p></li>
         <li><h3>Practise live</h3><p>Role-play calls in the weekly sessions until they feel normal.</p></li>
-        <li><h3>Apply for setter roles</h3><p>Use what you've practised to land your first remote role.</p></li>
+        <li><h3>Apply for setter roles</h3><p>Use what you've practised to apply for your first remote role.</p></li>
         <li><h3>Move up to closing</h3><p>Once you're booking calls well, learn to close them.</p></li>
       </ol>
     </div>
@@ -891,28 +902,10 @@ footer p { max-width: 72ch; }
     </div>
   </section>
 
-  <section>
-    <div class="wrap split">
-      <div>
-        <h2>The honest part</h2>
-        <p class="intro">Most remote setter and closer roles start commission-only. That means you get paid when calls you book turn into sales. There are no guarantees here. What you get out depends on the work you put in.</p>
-      </div>
-      <div>
-        <p class="honest-label" style="color:var(--black);font-weight:500;margin:0 0 4px">Your first 60 days, if you show up:</p>
-        <div class="span60 scene" aria-hidden="true"><i></i><span>Day 1</span><span>Day 60</span></div>
-        <div class="weeks">
-          <div class="week"><b>Weeks 1 to 2</b><p>Learn what a setter does and get comfortable with the scripts.</p></div>
-          <div class="week"><b>Weeks 3 to 4</b><p>Practise in the live sessions until a setting call doesn't scare you.</p></div>
-          <div class="week"><b>Weeks 5 to 8</b><p>Apply for roles. Expect a lot of no's. Keep your job while you do this.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="brown" id="pricing">
     <div class="wrap price-wrap">
       <div>
-        <h2>Join the waitlist.</h2>
+        <h2>What's included.</h2>
         <p class="intro">Doors aren't open yet. Join and you'll hear first when they are.</p>
       </div>
       <div class="price-card">
@@ -926,7 +919,6 @@ footer p { max-width: 72ch; }
           <li>Mindset training</li>
           <li>The community</li>
         </ul>
-        <a class="btn big" href="#join">Join the waitlist</a>
       </div>
     </div>
   </section>
@@ -939,7 +931,7 @@ footer p { max-width: 72ch; }
         <details><summary>How much time does it take each week?</summary><p>Plan for 4 to 6 hours of practice a week, plus the live session on Thursday evenings (South African time). You can do it around your job.</p></details>
         <details><summary>Is this a job?</summary><p>No. Art of Sales is training and a community. It doesn't employ you or pay you. It gets you ready to apply for remote sales roles.</p></details>
         <details><summary>Can I cancel?</summary><p>Yes, anytime. You pay month to month.</p></details>
-        <details><summary>What if I don't get hired?</summary><p>There's no guarantee you will. Most first roles are commission-only, and it can take a while. The skills stay with you either way, and you can keep practising with us.</p></details>
+        <details><summary>Will you get me a job?</summary><p>No, and nobody honest can. I teach the skill, give you practice and feedback, and help you apply. Whether you get hired depends on your effort and the market.</p></details>
         <details><summary>Who runs this?</summary><p>Me, Lliam Humphrey. I'm 20, based in Johannesburg, and I set calls remotely for a living.</p></details>
       </div>
     </div>
@@ -948,15 +940,16 @@ footer p { max-width: 72ch; }
   <section class="black join" id="join">
     <div class="wrap">
       <h2>Become a remote appointment setter without quitting your job.</h2>
+      <h3 class="next-title">What happens next</h3>
+      <ol class="next">
+        <li>You join the waitlist.</li>
+        <li>I message you on WhatsApp or email to say hi and ask a couple of questions.</li>
+        <li>When founding enrolment opens, waitlist people hear first, with all the details.</li>
+      </ol>
       <a class="btn big" href="#join">Join the waitlist</a>
     </div>
   </section>
 </main>
-
-<div class="sticky-join" aria-hidden="true">
-  <span>Free to join the waitlist.</span>
-  <a class="btn" href="#join" tabindex="-1">Join the waitlist</a>
-</div>
 
 <dialog class="modal" id="waitlist-modal" aria-labelledby="m-title">
   <button class="m-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -1062,24 +1055,6 @@ document.querySelectorAll('.gcard').forEach(function (c) {
   cards.forEach(function (c) { io.observe(c); });
 })();
 
-// Sticky join bar (phones): shows after the hero, hides near the final call to action and while the popup is open.
-(function () {
-  var bar = document.querySelector('.sticky-join'), hero = document.querySelector('.hero'), end = document.getElementById('join');
-  if (!bar || !('IntersectionObserver' in window)) return;
-  var heroGone = false, endVisible = false;
-  function set() {
-    var on = heroGone && !endVisible && !document.querySelector('dialog[open]');
-    bar.classList.toggle('on', on);
-    document.documentElement.classList.toggle('sticky-on', on);
-    bar.setAttribute('aria-hidden', on ? 'false' : 'true');
-    bar.querySelector('a').tabIndex = on ? 0 : -1;
-  }
-  new IntersectionObserver(function (e) { heroGone = !e[0].isIntersecting; set(); }).observe(hero);
-  new IntersectionObserver(function (e) { endVisible = e[0].isIntersecting; set(); }, { rootMargin: '0px 0px -10% 0px' }).observe(end);
-  var dlg = document.getElementById('waitlist-modal');
-  new MutationObserver(set).observe(dlg, { attributes: true, attributeFilter: ['open'] });
-})();
-
 // Scroll reveals.
 (function () {
   if (!document.documentElement.classList.contains('motion')) return;
@@ -1094,7 +1069,7 @@ document.querySelectorAll('.gcard').forEach(function (c) {
   });
 })();
 
-// Waitlist popup: every "Join the waitlist" button opens it (the top bar one scrolls to the final section first).
+// Waitlist popup: every "Join the waitlist" button opens it (the top bar "Join" link scrolls to the final section instead).
 // The form posts to /api/artofsales-waitlist, which adds the person to MailerLite; on success the form is swapped for a thank-you.
 (function () {
   function track(n, p) { if (window.posthog && posthog.capture) posthog.capture(n, p || {}); }
@@ -1114,8 +1089,8 @@ document.querySelectorAll('.gcard').forEach(function (c) {
   document.querySelectorAll('a[href="#join"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      // CTA locations: nav, hero, mid (pricing card and the "Is this you?" button), bottom (final section), sticky.
-      track('aos_cta_clicked', { location: a.closest('header') ? 'nav' : a.closest('.hero') ? 'hero' : a.closest('.sticky-join') ? 'sticky' : (a.closest('#pricing') || a.classList.contains('pains-join')) ? 'mid' : 'bottom' });
+      // CTA locations: nav (top bar scroll link), hero, mid (after "What this is, and what it isn't"), bottom (final section).
+      track('aos_cta_clicked', { location: a.closest('header') ? 'nav' : a.closest('.hero') ? 'hero' : a.closest('#honest') ? 'mid' : 'bottom' });
       // The top bar button scrolls down to the final section; every other button opens the popup.
       if (a.closest('header')) {
         document.getElementById('join').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

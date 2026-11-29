@@ -6,7 +6,8 @@ const { isIP } = require('net');
 const ML_URL = 'https://connect.mailerlite.com/api/subscribers';
 const GROUP_ID = '204422368730285945'; // AoS Waitlist. Keep as a string: it's too long for a JS number.
 
-const WOULD_PAY = ['Under R300', 'R300 to R500', 'R500 to R800', 'Not sure yet'];
+// "How much would you be ready to invest in learning a skill like this?" (once-off investment, replaced the monthly price question on 2026-11-29)
+const WOULD_PAY = ['Under R1,000', 'R1,000 to R2,000', 'R2,000 to R3,000', 'Over R3,000', 'Not sure yet'];
 const SITUATION = ['Employed full-time', 'Employed part-time or freelancing', 'Studying', 'Between jobs'];
 
 // Optional contact details. WhatsApp: spaces (and dashes/brackets) stripped, then 9 to 15 digits with an optional leading +.

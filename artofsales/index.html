@@ -695,6 +695,15 @@ footer p { max-width: 72ch; }
   .controls { padding-top: 12px; }
   .cap-line { font-size: .82rem; }
 }
+/* Laptops: hero copy on the left, the example sale on the right, both above the fold. */
+@media (min-width: 900px) {
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; text-align: left; }
+  .hero-copy { margin: 0; max-width: none; }
+  .hero h1 { font-size: clamp(2.4rem, 3.7vw, 3.4rem); }
+  .hero .sub, .hero .proof-line { margin-left: 0; margin-right: 0; }
+  .hero .sub { margin-top: 18px; margin-bottom: 24px; }
+  .hero .flow { margin: 0; width: 100%; }
+}
 </style>
 <script src="/artofsales/contact.js" defer></script>
 </head>
@@ -764,12 +773,11 @@ footer p { max-width: 72ch; }
       </div>
       <div>
         <h2>I was working in a hotel when I figured this out.</h2>
-        <p class="story-p">It was my gap year. Every day I watched managers in their 40s doing the exact same job I was doing. I decided that couldn't be me.</p>
-        <p class="story-p">So I started posting online. 100 days straight, no audience, no results. Then one honest video about my gap year hit 500K views, and the people who reached out after it got me my first sales role.</p>
-        <p class="story-p">That role was appointment setting: getting on calls with people who were interested, finding out what they needed, and booking them in with a closer. I didn't need a degree or experience. I needed to learn how to have the conversation.</p>
+        <p class="story-p">It was my gap year, and I watched managers in their 40s doing the same job as me. I decided that couldn't be me.</p>
+        <p class="story-p">I posted online for 100 days with no results. Then one video hit 500K views and got me my first sales role: appointment setting. No degree, no experience. I just had to learn the conversation.</p>
         <p class="quote">"Since March I've set the calls behind $200K+ in cash collected, working remotely as an appointment setter. I booked the calls, I didn't close them. I've earned six figures in rand doing it."</p>
         <p class="quote-note">This is cash collected from calls I set since March. Setter pay is commission-based. My results are not typical.</p>
-        <p class="story-p">Most people my age who are stuck where I was never get shown the door into remote sales. Not because they can't do it, but because nobody explains how it actually works. Art of Sales is that door. It's everything I wish someone had shown me back in that hotel.</p>
+        <p class="story-p">Most people my age never get shown the way into remote sales. Art of Sales is that door.</p>
       </div>
     </div>
   </section>
@@ -779,12 +787,12 @@ footer p { max-width: 72ch; }
       <h2>What this is, and what it isn't.</h2>
       <p class="intro honest-copy">Appointment setting is a skill, not a job offer. I can't promise you a role. Many setter roles are commission-only, so you earn when the calls you set turn into sales. What you get from me: the framework I use, real practice, feedback on your calls, and help applying.</p>
       <div class="honest-plan">
-        <p class="honest-label">Your first 60 days, if you show up:</p>
-        <div class="span60 scene" aria-hidden="true"><i></i><span>Day 1</span><span>Day 60</span></div>
+        <p class="honest-label">Your 12 weeks, if you show up:</p>
+        <div class="span60 scene" aria-hidden="true"><i></i><span>Week 1</span><span>Week 12</span></div>
         <div class="weeks">
-          <div class="week"><b>Weeks 1 to 2</b><p>Learn what a setter does and get comfortable with the scripts.</p></div>
-          <div class="week"><b>Weeks 3 to 4</b><p>Practise in the live sessions until a setting call doesn't scare you.</p></div>
-          <div class="week"><b>Weeks 5 to 8</b><p>Apply for roles. Expect a lot of no's. Keep your job while you do this.</p></div>
+          <div class="week"><b>Weeks 1 to 4</b><p>Learn what a setter does and the AOS Framework. Get comfortable with the scripts.</p></div>
+          <div class="week"><b>Weeks 5 to 8</b><p>Role-play in your pod and get feedback on your recorded calls until a setting call doesn't scare you.</p></div>
+          <div class="week"><b>Weeks 9 to 12</b><p>Outreach and applying for setter roles. Expect a lot of no's. Keep your job while you do this.</p></div>
         </div>
       </div>
       <a class="btn big mid-join" href="#join">Join the founding cohort waitlist</a>
@@ -908,11 +916,11 @@ footer p { max-width: 72ch; }
     <div class="wrap price-wrap">
       <div>
         <h2>The founding cohort.</h2>
-        <p class="intro offer">The Art of Sales founding cohort is a 12-week programme for employed South Africans aged 20 to 30 who want to learn remote appointment setting. It starts Thursday 7 January 2027. You learn the AOS Framework through a live session every Thursday at 7pm SAST, role-plays in small pods, and feedback on your recorded calls, and the final weeks focus on outreach and applying for setter roles. Founding price is R2,000, paid once or as 3 x R667. I can't promise a job, and many setter roles are commission-only, but you'll finish with the skill, real practice behind you, and applications sent.</p>
+        <p class="intro offer">A 12-week programme for employed South Africans aged 20 to 30. A live session every Thursday at 7pm SAST, role-plays in small pods, feedback on your recorded calls, and the final weeks on outreach and applying for setter roles. It starts soon, so keep your eyes out.</p>
       </div>
       <div class="price-card">
-        <p class="price-pilot">R2,000 founding price</p>
-        <p class="price-note">Paid once, or as 3 x R667. <a href="/artofsales/refunds">Refund policy</a></p>
+        <p class="price-pilot">Founding pricing goes to the waitlist first.</p>
+        <p class="price-note"><a href="/artofsales/refunds">Refund policy</a></p>
         <ul class="inc">
           <li>The course: everything that's worked for me</li>
           <li>Call and DM scripts</li>
@@ -947,8 +955,7 @@ footer p { max-width: 72ch; }
         <li>You join the waitlist.</li>
         <li>I message you on WhatsApp or email to say hi and ask a couple of questions.</li>
         <li>When founding enrolment opens, waitlist people hear first, with all the details.</li>
-        <!-- Start date: 7 January 2027. Fallback if the release checklist slips past mid-December: Thursday 14 January 2027. -->
-        <li>The cohort starts Thursday 7 January 2027, with the first live session at 7pm SAST.</li>
+        <li>The cohort starts soon, so keep your eyes out.</li>
       </ol>
       <a class="btn big" href="#join">Join the founding cohort waitlist</a>
     </div>
@@ -978,7 +985,7 @@ footer p { max-width: 72ch; }
     <h2>You're on the list<span class="m-name"></span>.</h2>
     <p class="m-sub">Two quick questions? They help me shape this. Both optional.</p>
     <form class="form" id="answers" novalidate>
-      <fieldset class="q"><legend>What would feel like a fair monthly price for a community like this?</legend><div class="pills"><label><input type="radio" name="would_pay" value="Under R300"><span>Under R300</span></label><label><input type="radio" name="would_pay" value="R300 to R500"><span>R300 to R500</span></label><label><input type="radio" name="would_pay" value="R500 to R800"><span>R500 to R800</span></label><label><input type="radio" name="would_pay" value="Not sure yet"><span>Not sure yet</span></label></div></fieldset>
+      <fieldset class="q"><legend>How much would you be ready to invest in learning a skill like this?</legend><div class="pills"><label><input type="radio" name="would_pay" value="Under R1,000"><span>Under R1,000</span></label><label><input type="radio" name="would_pay" value="R1,000 to R2,000"><span>R1,000 to R2,000</span></label><label><input type="radio" name="would_pay" value="R2,000 to R3,000"><span>R2,000 to R3,000</span></label><label><input type="radio" name="would_pay" value="Over R3,000"><span>Over R3,000</span></label><label><input type="radio" name="would_pay" value="Not sure yet"><span>Not sure yet</span></label></div></fieldset>
       <fieldset class="q"><legend>What best describes you right now?</legend><div class="pills"><label><input type="radio" name="current_situation" value="Employed full-time"><span>Employed full-time</span></label><label><input type="radio" name="current_situation" value="Employed part-time or freelancing"><span>Employed part-time or freelancing</span></label><label><input type="radio" name="current_situation" value="Studying"><span>Studying</span></label><label><input type="radio" name="current_situation" value="Between jobs"><span>Between jobs</span></label></div></fieldset>
       <label for="w-instagram">Instagram <span class="opt">(optional)</span></label>
       <input id="w-instagram" name="instagram" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="31" placeholder="@yourhandle">

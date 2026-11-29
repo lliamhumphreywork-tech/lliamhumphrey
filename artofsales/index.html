@@ -695,14 +695,42 @@ footer p { max-width: 72ch; }
   .controls { padding-top: 12px; }
   .cap-line { font-size: .82rem; }
 }
-/* Laptops: hero copy on the left, the example sale on the right, both above the fold. */
+/* Hero example: four emoji on a line, lit left to right. No card: they sit straight on the photo wash. */
+.sale { position: relative; width: min(100%, 560px); margin: 40px auto 0; }
+.sale-title { margin: 0 0 18px; font-size: .85rem; color: var(--muted); text-align: center; }
+.sale ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; position: relative; z-index: 1; }
+.sale li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.sale .em {
+  width: 60px; height: 60px; margin-bottom: 8px; border-radius: 50%; display: grid; place-items: center; font-size: 1.75rem; line-height: 1;
+  background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(16px) saturate(180%); backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.85); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 14px 30px -14px rgba(90,40,15,.4);
+  opacity: .5; filter: grayscale(1); transform: scale(.86); transition: opacity .5s var(--ease), filter .5s var(--ease), transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.sale li.on .em, .sale li.done .em { opacity: 1; filter: none; transform: none; }
+.sale li.on .em { transform: scale(1.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 6px rgba(226,162,90,.28), 0 18px 34px -14px rgba(90,40,15,.5); }
+.motion .sale li.on .em { animation: pop .55s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pop { 0% { transform: scale(.86); } 100% { transform: scale(1.14); } }
+.sale b { font-weight: 500; font-size: .95rem; color: var(--black); }
+.sale small { font-size: .74rem; line-height: 1.3; color: var(--muted); max-width: 11em; opacity: .55; transition: opacity .5s; }
+.sale li.on small, .sale li.done small { opacity: 1; }
+.sale-line { position: absolute; z-index: 0; left: 12.5%; right: 12.5%; top: calc(.85rem * 1.6 + 18px + 29px); height: 3px; border-radius: 3px; background: rgba(0,0,0,.08); }
+.sale-line i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--w-terra), var(--w-amber)); transition: width 1.2s var(--ease); }
+.motion .sale { animation: rise 1.2s var(--ease) .35s both; }
+@media (prefers-reduced-motion: reduce) { .sale .em, .sale-line i { transition: none; } }
+@media (min-width: 600px) {
+  .sale .em { width: 76px; height: 76px; font-size: 2.2rem; }
+  .sale-line { top: calc(.85rem * 1.6 + 18px + 37px); }
+  .sale small { font-size: .8rem; }
+}
+/* Small phones: keep "Join the founding cohort waitlist" on one line. */
+@media (max-width: 420px) { .btn.big { font-size: 1rem; padding: 0 18px; } }
+/* Laptops: everything stays centred; the emoji row sits under the hero copy, a bit bigger. */
 @media (min-width: 900px) {
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; text-align: left; }
-  .hero-copy { margin: 0; max-width: none; }
-  .hero h1 { font-size: clamp(2.4rem, 3.7vw, 3.4rem); }
-  .hero .sub, .hero .proof-line { margin-left: 0; margin-right: 0; }
-  .hero .sub { margin-top: 18px; margin-bottom: 24px; }
-  .hero .flow { margin: 0; width: 100%; }
+  .sale { width: min(100%, 640px); margin-top: 44px; }
+  .sale .em { width: 92px; height: 92px; font-size: 2.7rem; }
+  .sale-line { top: calc(.85rem * 1.6 + 18px + 45px); }
+  .sale b { font-size: 1.05rem; }
+  .sale small { font-size: .84rem; }
 }
 </style>
 <script src="/artofsales/contact.js" defer></script>
@@ -725,42 +753,15 @@ footer p { max-width: 72ch; }
       <a class="btn big" href="#join">Join the founding cohort waitlist</a>
       <p class="proof-line"><b>Lliam Humphrey, 20.</b> I've earned six figures in rand from appointment setting this year.</p>
     </div>
-    <div class="flow" aria-label="Example of how a setter's work turns into a sale: the setting call, the booking, the closer's call and the payment.">
-      <div class="win-bar flow-bar" aria-hidden="true"><i></i><i></i><i></i><span>how a sale happens</span><span class="ex">Example</span></div>
-      <ol class="flow-steps">
-        <li><button type="button" data-s="0" aria-pressed="true"><b>1</b>Call</button></li>
-        <li><button type="button" data-s="1" aria-pressed="false"><b>2</b>Booked</button></li>
-        <li><button type="button" data-s="2" aria-pressed="false"><b>3</b>Closer</button></li>
-        <li><button type="button" data-s="3" aria-pressed="false"><b>4</b>Cash</button></li>
+    <div class="sale" aria-label="How a sale happens, as an example: you set the call, it gets booked, the closer runs it, the deal closes.">
+      <p class="sale-title">How a sale happens</p>
+      <ol>
+        <li class="on"><span class="em" aria-hidden="true">📞</span><b>Call</b><small>You qualify the lead</small></li>
+        <li><span class="em" aria-hidden="true">📅</span><b>Booked</b><small>It goes in the closer's calendar</small></li>
+        <li><span class="em" aria-hidden="true">🤝</span><b>Closer</b><small>The closer runs the sale</small></li>
+        <li><span class="em" aria-hidden="true">💸</span><b>Cash</b><small>Commission for the setter</small></li>
       </ol>
-      <div class="flow-rail" aria-hidden="true"><i></i></div>
-      <div class="flow-stage">
-        <div class="fs is-on" data-s="0">
-          <div class="fs-head st" style="--i:0"><span class="who"><span class="av">J</span><span><b>Setting call</b><small>You and Jake</small></span></span><span class="pill"><span class="rec"></span>04:13</span></div>
-          <div class="eq st" style="--i:1"><i style="--v:40;--d:0"></i><i style="--v:70;--d:1"></i><i style="--v:55;--d:2"></i><i style="--v:90;--d:3"></i><i style="--v:35;--d:4"></i><i style="--v:75;--d:5"></i><i style="--v:60;--d:6"></i><i style="--v:95;--d:7"></i><i style="--v:45;--d:8"></i><i style="--v:80;--d:9"></i><i style="--v:50;--d:10"></i><i style="--v:65;--d:11"></i><i style="--v:85;--d:12"></i><i style="--v:40;--d:13"></i><i style="--v:70;--d:14"></i><i style="--v:55;--d:15"></i><i style="--v:90;--d:16"></i><i style="--v:60;--d:17"></i><i style="--v:45;--d:18"></i><i style="--v:75;--d:19"></i></div>
-          <p class="line st" style="--i:2"><b>You:</b> What's stopping you from getting clients right now?</p>
-          <p class="line st" style="--i:3"><b>Jake:</b> Honestly, no system. I just post and hope.</p>
-          <span class="chip st" style="--i:4">Qualified, a good fit for the closer</span>
-        </div>
-        <div class="fs" data-s="1" aria-hidden="true">
-          <div class="fs-head st" style="--i:0"><span class="who"><span class="av sq">31</span><span><b>Thursday</b><small>Calendar</small></span></span></div>
-          <div class="slots st" style="--i:1"><span>13:00</span><span class="slot-on"><b>14:00 Strategy call</b><small>Jake with Sam, the closer</small></span><span>15:00</span></div>
-          <span class="chip st" style="--i:2">Invite sent to Jake</span>
-        </div>
-        <div class="fs" data-s="2" aria-hidden="true">
-          <div class="fs-head st" style="--i:0"><span class="who"><span class="av">S</span><span><b>Closer call</b><small>Sam and Jake</small></span></span><span class="pill"><span class="rec"></span>Live</span></div>
-          <ul class="ticks">
-            <li class="st" style="--i:1">Goals confirmed</li>
-            <li class="st" style="--i:2">Objection handled: "I need to think about it"</li>
-            <li class="st" style="--i:3">Offer accepted</li>
-          </ul>
-        </div>
-        <div class="fs" data-s="3" aria-hidden="true">
-          <div class="paid st" style="--i:0"><span class="paid-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Payment received</b><small>Deal closed with Jake</small></span></div>
-          <span class="chip st" style="--i:1">Commission logged for the setter</span>
-          <p class="line st" style="--i:2">You booked the call. The closer closed it.</p>
-        </div>
-      </div>
+      <div class="sale-line" aria-hidden="true"><i></i></div>
     </div>
   </div>
   </div>
@@ -1025,24 +1026,20 @@ footer p { max-width: 72ch; }
   setInterval(function () { sec++; t.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }, 1000);
 })();
 
-// Hero example: auto-plays Call -> Booked -> Closer -> Cash while on screen. Tapping a step jumps to it.
+// Hero example: the four emoji light up left to right (Call -> Booked -> Closer -> Cash), hold, then start again.
 (function () {
-  var flow = document.querySelector('.flow'); if (!flow) return;
-  var stages = flow.querySelectorAll('.fs'), btns = flow.querySelectorAll('.flow-steps button'), rail = flow.querySelector('.flow-rail i');
-  var cur = 0, timer = null, visible = true, auto = document.documentElement.classList.contains('motion');
-  function show(n) {
-    cur = n;
-    stages.forEach(function (el, i) { el.classList.toggle('is-on', i === n); el.setAttribute('aria-hidden', i === n ? 'false' : 'true'); });
-    btns.forEach(function (b, i) { b.setAttribute('aria-pressed', i === n ? 'true' : 'false'); b.classList.toggle('done', i < n); });
-    rail.style.setProperty('--p', ((n + 1) / stages.length * 100) + '%');
+  var sale = document.querySelector('.sale'); if (!sale) return;
+  var steps = sale.querySelectorAll('li'), line = sale.querySelector('.sale-line i'), n = steps.length;
+  function show(k) {
+    steps.forEach(function (li, i) { li.classList.toggle('on', i === k); li.classList.toggle('done', i < k || k >= n); });
+    line.style.width = (Math.min(k, n - 1) / (n - 1) * 100) + '%';
   }
-  function tick() { show((cur + 1) % stages.length); }
-  function start() { stop(); if (auto && visible && !document.hidden) timer = setInterval(tick, 3600); }
+  if (!document.documentElement.classList.contains('motion')) { show(n); return; }
+  var k = 0, timer = null, visible = true;
+  function tick() { k = k >= n ? 0 : k + 1; show(k); }
+  function start() { stop(); if (visible && !document.hidden) timer = setInterval(tick, 1700); }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
-  btns.forEach(function (b, i) { b.addEventListener('click', function () { show(i); start(); }); });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? start() : stop(); }, { threshold: 0.3 }).observe(flow);
-  }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; visible ? start() : stop(); }, { threshold: 0.3 }).observe(sale);
   document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
   show(0); start();
 })();

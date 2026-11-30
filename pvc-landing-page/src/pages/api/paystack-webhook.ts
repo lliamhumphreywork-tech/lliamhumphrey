@@ -7,7 +7,7 @@ import { notionQuery, notionPatch, notionCreate, titleProp, textProp, emailProp,
 import { sendTemplate, enrollContact } from '../../lib/brevo';
 import { postWebhook } from '../../lib/slack';
 import { PADEL, buildPadelIcs } from '../../lib/padel-config';
-import { isArtOfSalesPayment, forwardToArtOfSales } from '../../lib/artofsales-payment';
+import { isArtOfSalesPayment, forwardToArtOfSales, describePaymentShape } from '../../lib/artofsales-payment';
 
 const NOTION_FINANCE_DB_ID  = import.meta.env.NOTION_FINANCE_DB_ID;
 const NOTION_CRM_DB_ID      = '872bd20eee31468f91bed1cd472e157a';
@@ -342,6 +342,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   // Art of Sales payments share this Paystack account: hand them to the Art of Sales handler and skip
   // every PVC step. See src/lib/artofsales-payment.ts for how they're recognised.
+  console.log(`[paystack-webhook] ${payload.data?.reference ?? ''} ${describePaymentShape(payload.data ?? {})}`);
   if (isArtOfSalesPayment(payload.data ?? {})) {
     console.log(`[paystack-webhook] Art of Sales payment ${payload.data?.reference ?? ''} - forwarding, no PVC action`);
     const accepted = await forwardToArtOfSales(body, signature);

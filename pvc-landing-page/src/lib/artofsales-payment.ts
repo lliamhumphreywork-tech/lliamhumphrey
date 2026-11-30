@@ -5,11 +5,17 @@
 // Anything without an Art of Sales marker stays on the normal PVC path, exactly as before.
 //
 // A payment counts as Art of Sales only if one of these says so:
+//   - its plan code is one of AOS_PLAN_CODES (the "Art Of Sales Payment Plan", R667 monthly)
+//   - its plan name contains "art of sales"
 //   - metadata.product is "artofsales"
-//   - the item name (metadata.item_name, custom field "item_name", or the plan name) contains "art of sales"
-//   - the Paystack payment page it came from (metadata.referrer) has "artofsales" or "art-of-sales" in its address
-// So every Art of Sales payment page or link must be named "Art of Sales ..." with a URL slug like
-// paystack.com/pay/art-of-sales-...
+//   - a product, item, page or plan name anywhere in the metadata contains "art of sales"
+//     (custom form answers and the payer's own name are never looked at)
+//   - a Paystack link in the metadata (e.g. referrer paystack.com/pay/... or /buy/...) contains
+//     "artofsales" or "art-of-sales"
+// So every Art of Sales product, page or plan in Paystack must have "Art of Sales" in its name.
+
+// Paystack plan codes that are always Art of Sales.
+const AOS_PLAN_CODES = ['PLN_1tf71tmfa6x1ft0']; // Art Of Sales Payment Plan, ZAR 667 monthly
 
 export const AOS_WEBHOOK_URL = 'https://lliamhumphrey.com/api/paystack-webhook';
 const AOS_FORWARD_TIMEOUT_MS = 8000;
@@ -26,19 +32,69 @@ function metadataOf(data: any): Record<string, any> {
 
 const norm = (v: unknown): string => (typeof v === 'string' ? v : '').toLowerCase().replace(/[\s_-]+/g, ' ').trim();
 
+const isAosName = (v: unknown): boolean => norm(v).includes('art of sales');
+const PAYSTACK_LINK_RE = /paystack\.(com|shop|co)\//i;
+const isAosLink = (v: unknown): boolean =>
+  typeof v === 'string' && PAYSTACK_LINK_RE.test(v) && /(artofsales|art-of-sales)/i.test(v);
+
+// Keys whose text values can name what was bought. Payer details and custom form answers are excluded.
+const NAME_KEY_RE = /(product|item|plan|page|title|name)/i;
+const SKIP_KEYS = new Set(['custom_fields', 'customer', 'email', 'first_name', 'last_name', 'phone', 'display_name', 'variable_name']);
+
+// Plan can arrive as an object ({ name, plan_code }), a bare code string, or an empty object.
+function planOf(data: any): { code: string; name: string } {
+  const p = data?.plan, po = data?.plan_object;
+  const code = typeof p === 'string' ? p : (p?.plan_code ?? po?.plan_code ?? '');
+  const name = (p && typeof p === 'object' ? p.name : '') || po?.name || '';
+  return { code: String(code || ''), name: String(name || '') };
+}
+
+// Walks the metadata (a few levels deep) looking for an Art of Sales product/item/page name or Paystack link.
+function metadataSaysAos(node: any, depth: number, key: string): boolean {
+  if (depth > 4 || node == null) return false;
+  if (typeof node === 'string') {
+    if (isAosLink(node)) return true;
+    // The top-level "name" is the payer's name in PVC's own checkouts; only nested names (e.g. a product's) count.
+    return NAME_KEY_RE.test(key) && !(depth === 1 && key === 'name') && isAosName(node);
+  }
+  if (Array.isArray(node)) return node.some((v) => metadataSaysAos(v, depth + 1, key));
+  if (typeof node === 'object') {
+    return Object.entries(node).some(([k, v]) => !SKIP_KEYS.has(k) && metadataSaysAos(v, depth + 1, k));
+  }
+  return false;
+}
+
 export function isArtOfSalesPayment(data: any): boolean {
+  const plan = planOf(data);
+  if (AOS_PLAN_CODES.includes(plan.code) || isAosName(plan.name)) return true;
+
   const meta = metadataOf(data);
   if (norm(meta.product).replace(/ /g, '') === 'artofsales') return true;
 
+  // Custom fields: only a field whose variable name is about the item/product counts (never form answers).
   const customFields: any[] = Array.isArray(meta.custom_fields) ? meta.custom_fields : [];
-  const itemField = customFields.find((f) => f && f.variable_name === 'item_name');
-  const names = [meta.item_name, itemField && itemField.value, data?.plan?.name, data?.plan_object?.name];
-  if (names.some((n) => norm(n).includes('art of sales'))) return true;
+  if (customFields.some((f) => f && /^(item|product)(_name)?$/.test(String(f.variable_name || '')) && isAosName(f.value))) return true;
 
-  const referrer = typeof meta.referrer === 'string' ? meta.referrer.toLowerCase() : '';
-  if (/paystack\.(com|shop)\//.test(referrer) && /(artofsales|art-of-sales)/.test(referrer)) return true;
+  return metadataSaysAos(meta, 0, '');
+}
 
-  return false;
+// A privacy-safe outline of a payment for the logs: metadata field names, Paystack links and the plan.
+// No names, emails, phone numbers or form answers. Used to check how Paystack describes each product.
+export function describePaymentShape(data: any): string {
+  const meta = metadataOf(data);
+  const keys: string[] = [];
+  const links: string[] = [];
+  const walk = (node: any, path: string, depth: number) => {
+    if (depth > 4 || node == null) return;
+    if (typeof node === 'string') { if (PAYSTACK_LINK_RE.test(node)) links.push(node.split('?')[0]); return; }
+    if (Array.isArray(node)) { node.slice(0, 5).forEach((v, i) => walk(v, `${path}[${i}]`, depth + 1)); return; }
+    if (typeof node === 'object') {
+      for (const [k, v] of Object.entries(node)) { keys.push(path ? `${path}.${k}` : k); if (k !== 'custom_fields') walk(v, path ? `${path}.${k}` : k, depth + 1); }
+    }
+  };
+  walk(meta, '', 0);
+  const plan = planOf(data);
+  return `metadata keys=[${keys.join(',')}] links=[${links.join(',')}] plan=${plan.code || '-'}${plan.name ? ` "${plan.name}"` : ''}`;
 }
 
 // Sends the untouched Paystack request on to the Art of Sales handler. Returns true only when it was

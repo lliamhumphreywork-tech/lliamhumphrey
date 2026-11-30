@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apply for a call | Art of Sales</title>
+<link rel="icon" href="/artofsales/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/artofsales/apple-touch-icon.png">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<script>
+  // Analytics: PostHog (EU), cookieless (memory persistence), no autocapture or recordings. Same setup as the main page.
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister identify reset get_distinct_id set_config opt_in_capturing opt_out_capturing".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init('phc_vLNSCyr3FYD3AZPU4eVvzbecZS5Mhq9vP9QgdUyQWR43', {
+    api_host: 'https://eu.i.posthog.com', persistence: 'memory', autocapture: false,
+    capture_pageview: true, capture_pageleave: true, disable_session_recording: true, person_profiles: 'identified_only'
+  });
+  posthog.register({ site: 'artofsales', page: 'apply' });
+  // Where the applicant came from: ?src= on the link (e.g. ?src=wa-community, ?src=email-launch), else the referring site, else "direct".
+  var APPLY_SOURCE = 'direct';
+  try {
+    var q = new URLSearchParams(location.search), tag = (q.get('src') || '').trim();
+    var host = ''; try { host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+    APPLY_SOURCE = sessionStorage.getItem('aos_apply_source') || tag || (host && host !== location.hostname ? host : '') || 'direct';
+    sessionStorage.setItem('aos_apply_source', APPLY_SOURCE.slice(0, 100));
+  } catch (e) {}
+  posthog.register({ apply_source: APPLY_SOURCE });
+</script>
+<style>
+/* Same look as the main Art of Sales page: white, black, Geist, glass pill buttons. One narrow column. */
+:root {
+  --black: #000; --white: #fff; --text: #171717; --muted: #6b6b6b; --line: #e5e5e5; --brown: #141414; --brown-2: #525252;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --w-terra: #d0603f; --w-amber: #e2a25a; --w-blush: #f0b18f;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--white); color: var(--text); font: 400 1.03rem/1.6 "Geist", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--brown-2); outline-offset: 3px; border-radius: 6px; }
+main { position: relative; isolation: isolate; width: min(100% - 32px, 560px); margin: 0 auto; padding: 20px 0 72px; }
+/* Soft colour pool behind the card, same palette as the main page. */
+main::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; left: -30%; right: -30%; top: 120px; height: 520px;
+  background:
+    radial-gradient(40% 50% at 30% 40%, rgba(208,96,63,.22), transparent 70%),
+    radial-gradient(40% 50% at 70% 55%, rgba(226,162,90,.22), transparent 70%),
+    radial-gradient(35% 40% at 50% 80%, rgba(240,177,143,.25), transparent 70%);
+}
+.mark { font-family: "Pinyon Script", cursive; font-size: 2.4rem; line-height: 1; color: var(--black); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.mark-word { font: 500 1rem/1 "Geist", sans-serif; letter-spacing: -.02em; }
+h1 { color: var(--black); font-weight: 500; letter-spacing: -.045em; font-size: clamp(2.2rem, 9vw, 3.2rem); line-height: 1.02; margin: 36px 0 12px; }
+.sub { color: var(--muted); margin: 0 0 24px; max-width: 30em; }
+.card {
+  border-radius: 28px; padding: 24px 20px;
+  background: linear-gradient(160deg, rgba(255,255,255,.82), rgba(255,255,255,.6));
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255,255,255,.8);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 30px 60px -30px rgba(120,60,30,.35);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .card { background: rgba(255,255,255,.96); } }
+@media (min-width: 640px) { .card { padding: 32px 30px; } }
+
+.form { display: grid; gap: 10px; }
+.form label { font-size: .88rem; color: var(--muted); }
+.form input:not([type="radio"]):not([type="checkbox"]), .form textarea {
+  width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid var(--line); background: var(--white);
+  color: var(--black); font: 400 1rem "Geist", sans-serif; padding: 0 16px;
+}
+.form textarea { padding: 14px 16px; min-height: 110px; resize: vertical; line-height: 1.5; }
+.form input::placeholder, .form textarea::placeholder { color: rgba(20,20,20,.4); }
+.form input:not([type="radio"]):not([type="checkbox"]):focus, .form textarea:focus { outline: 2px solid var(--brown); outline-offset: 1px; }
+.q { border: 0; margin: 14px 0 0; padding: 0; min-width: 0; }
+.q legend, .q-label { font-size: .98rem; color: var(--black); font-weight: 500; padding: 0; margin-bottom: 10px; }
+.q-label { display: block; margin: 14px 0 0; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pills label { position: relative; }
+.pills input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.pills span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); color: var(--black); font-size: .93rem; transition: background .2s, color .2s, border-color .2s; }
+.pills input:checked + span { background: var(--black); color: var(--white); border-color: var(--black); }
+.pills input:focus-visible + span { outline: 2px solid var(--brown); outline-offset: 2px; }
+.count { font-size: .8rem; color: var(--muted); justify-self: end; margin-top: -4px; }
+.consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; font-size: .85rem; line-height: 1.45; color: var(--muted); cursor: pointer; }
+.consent input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--brown); }
+.hp { position: absolute; left: -9999px; }
+.form-msg { font-size: .95rem; margin: 0; color: #a6382a; }
+.form-msg:empty { display: none; }
+
+.btn {
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 0 28px; margin-top: 10px;
+  border-radius: 999px; border: 0; cursor: pointer; text-decoration: none; color: var(--white);
+  font: 500 1rem/1 "Geist", sans-serif;
+  background: linear-gradient(180deg, #2a2a2a, #000);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 12px 28px -14px rgba(0,0,0,.6);
+  transition: transform .3s var(--ease);
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:disabled { opacity: .6; cursor: default; transform: none; }
+
+.result h2 { color: var(--black); font-weight: 500; letter-spacing: -.035em; font-size: 1.9rem; line-height: 1.1; margin: 0 0 10px; }
+.result p { margin: 0 0 1em; }
+.result .muted { color: var(--muted); }
+#cal { margin-top: 18px; min-height: 0; border-radius: 18px; overflow: hidden; }
+#cal.on { min-height: 560px; }
+.result[hidden], .form[hidden] { display: none; }
+
+footer { width: min(100% - 32px, 560px); margin: 0 auto; padding: 22px 0 48px; border-top: 1px solid rgba(20,20,20,.12); display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .88rem; }
+footer a { color: var(--brown); }
+</style>
+<script src="/artofsales/contact.js" defer></script>
+</head>
+<body>
+<main>
+  <a class="mark" href="/artofsales/" aria-label="Art of Sales home">A.<span class="mark-word" aria-hidden="true">Art of Sales</span></a>
+  <h1>Apply for a call</h1>
+  <p class="sub">A few quick questions before we talk. Takes about two minutes.</p>
+
+  <div class="card">
+    <form class="form" id="apply" novalidate>
+      <label for="a-name">First name</label>
+      <input id="a-name" name="name" autocomplete="given-name" maxlength="50" required>
+      <label for="a-email">Email</label>
+      <input id="a-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
+      <label for="a-whatsapp">WhatsApp number</label>
+      <input id="a-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+27 82 123 4567" required>
+
+      <fieldset class="q"><legend>How old are you?</legend><div class="pills">
+        <label><input type="radio" name="age_range" value="Under 18"><span>Under 18</span></label>
+        <label><input type="radio" name="age_range" value="18 to 24"><span>18 to 24</span></label>
+        <label><input type="radio" name="age_range" value="25 to 34"><span>25 to 34</span></label>
+        <label><input type="radio" name="age_range" value="35 or older"><span>35 or older</span></label>
+      </div></fieldset>
+
+      <fieldset class="q"><legend>What describes you right now?</legend><div class="pills">
+        <label><input type="radio" name="current_situation" value="Studying"><span>Studying</span></label>
+        <label><input type="radio" name="current_situation" value="Employed full-time"><span>Employed full-time</span></label>
+        <label><input type="radio" name="current_situation" value="Employed part-time or freelancing"><span>Employed part-time or freelancing</span></label>
+        <label><input type="radio" name="current_situation" value="Between jobs"><span>Between jobs</span></label>
+      </div></fieldset>
+
+      <fieldset class="q"><legend>How many hours a week could you give this?</legend><div class="pills">
+        <label><input type="radio" name="hours_per_week" value="Under 5"><span>Under 5</span></label>
+        <label><input type="radio" name="hours_per_week" value="5 to 10"><span>5 to 10</span></label>
+        <label><input type="radio" name="hours_per_week" value="10 to 20"><span>10 to 20</span></label>
+        <label><input type="radio" name="hours_per_week" value="20+"><span>20+</span></label>
+      </div></fieldset>
+
+      <label class="q-label" for="a-why">Why do you want to learn this now?</label>
+      <textarea id="a-why" name="why_now" maxlength="600" required></textarea>
+      <span class="count" aria-live="polite"><span id="a-why-count">0</span>/600</span>
+
+      <fieldset class="q"><legend>The founding cohort is a paid programme. If you're accepted, could you invest in it?</legend><div class="pills">
+        <label><input type="radio" name="can_invest" value="Yes, I'm ready"><span>Yes, I'm ready</span></label>
+        <label><input type="radio" name="can_invest" value="Yes, with a payment plan"><span>Yes, with a payment plan</span></label>
+        <label><input type="radio" name="can_invest" value="Not right now"><span>Not right now</span></label>
+      </div></fieldset>
+
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="consent"><input type="checkbox" name="consent" required><span>I agree to receive emails and WhatsApp messages from Lliam about Art of Sales and my application. <a href="/artofsales/privacy">Privacy</a></span></label>
+      <p class="form-msg" role="alert"></p>
+      <button class="btn" type="submit">Send my application</button>
+    </form>
+
+    <div class="result" id="yes" hidden tabindex="-1">
+      <h2>You're a fit<span class="r-name"></span>.</h2>
+      <p class="cal-ready" hidden>Pick a time for your call.</p>
+      <p class="cal-later muted" hidden>I'll WhatsApp you a link to pick a time for your call.</p>
+      <div id="cal"></div>
+    </div>
+
+    <div class="result" id="no" hidden tabindex="-1">
+      <h2>Thanks for applying<span class="r-name"></span>.</h2>
+      <p>The founding cohort isn't the right fit right now, but stay in the WhatsApp community. Free training goes out there, and you can apply again later.</p>
+    </div>
+  </div>
+</main>
+<footer>
+  <a href="/artofsales/">Art of Sales</a>
+  <a href="/artofsales/terms">Terms</a>
+  <a href="/artofsales/privacy">Privacy</a>
+  <a data-contact-email></a>
+</footer>
+<script>
+// The cal.com event for Art of Sales calls, as "username/event-slug" (e.g. "lliam-humphrey-q82xct/artofsales-call").
+// Leave empty until the event exists: qualified applicants are then told they'll get a link on WhatsApp.
+var CAL_LINK = 'lliam-humphrey-q82xct/aos-application-call';
+
+(function () {
+  function track(n, p) { if (window.posthog && posthog.capture) posthog.capture(n, p || {}); }
+  var form = document.getElementById('apply');
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var why = form.why_now, count = document.getElementById('a-why-count');
+  why.addEventListener('input', function () { count.textContent = why.value.length; });
+
+  var started = false;
+  form.addEventListener('focusin', function () { if (!started) { started = true; track('aos_apply_started'); } });
+
+  function val(n) { var el = form.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ''; }
+
+  function showCalendar(name, email) {
+    var box = document.getElementById('cal');
+    if (!CAL_LINK) { document.querySelector('.cal-later').hidden = false; return; }
+    document.querySelector('.cal-ready').hidden = false;
+    box.classList.add('on');
+    // cal.com inline embed (official loader), prefilled with their name and email.
+    (function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var d = C.document; C.Cal = C.Cal || function () { var cal = C.Cal; var ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement('script')).src = A; cal.loaded = true; } if (ar[0] === L) { var api = function () { p(api, arguments); }; var namespace = ar[1]; api.q = api.q || []; if (typeof namespace === 'string') { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ['initNamespace', namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, 'https://app.cal.com/embed/embed.js', 'init');
+    Cal('init', { origin: 'https://cal.com' });
+    Cal('inline', { elementOrSelector: '#cal', calLink: CAL_LINK, config: { name: name, email: email, layout: 'month_view' } });
+    Cal('ui', { hideEventTypeDetails: false, layout: 'month_view' });
+    var booked = false;
+    function onBooked() { if (!booked) { booked = true; track('aos_call_booked'); } }
+    Cal('on', { action: 'bookingSuccessful', callback: onBooked });
+    Cal('on', { action: 'bookingSuccessfulV2', callback: onBooked });
+    track('aos_booking_shown');
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = form.querySelector('.form-msg'), btn = form.querySelector('button[type="submit"]');
+    msg.textContent = '';
+    var d = {
+      name: form.name.value.trim(), email: form.email.value.trim(), whatsapp: form.whatsapp.value.replace(/[\s()-]/g, ''),
+      age_range: val('age_range'), current_situation: val('current_situation'), hours_per_week: val('hours_per_week'),
+      why_now: why.value.trim(), can_invest: val('can_invest')
+    };
+    function invalid(text, field) {
+      track('aos_apply_failed', { reason: 'validation' });
+      msg.textContent = text;
+      if (field) (field.focus ? field : form.querySelector('input[name="' + field + '"]')).focus();
+    }
+    if (!d.name) return invalid('Add your first name.', form.name);
+    if (!EMAIL_RE.test(d.email)) return invalid('That email doesn\'t look right.', form.email);
+    if (!/^\+?\d{9,15}$/.test(d.whatsapp)) return invalid('Check your WhatsApp number, e.g. +27 82 123 4567.', form.whatsapp);
+    if (!d.age_range) return invalid('Pick your age range.', 'age_range');
+    if (!d.current_situation) return invalid('Pick what describes you right now.', 'current_situation');
+    if (!d.hours_per_week) return invalid('Pick how many hours a week you could give this.', 'hours_per_week');
+    if (d.why_now.length < 10) return invalid('Tell me a little more about why now.', why);
+    if (!d.can_invest) return invalid('Pick an answer about investing.', 'can_invest');
+    if (!form.consent.checked) return invalid('Tick the box to agree to messages about your application.', form.consent);
+
+    d.consent = true; d.website = form.website.value; d.apply_source = APPLY_SOURCE;
+    btn.disabled = true; btn.textContent = 'Sending…';
+    fetch('/api/artofsales-apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); })
+      .then(function (j) {
+        if (!j.ok) { var er = new Error(j.error || 'Something went wrong. Try again.'); er.reason = j.status === 400 ? 'validation' : 'server'; throw er; }
+        track('aos_apply_submitted', {
+          qualified: !!j.qualified, reasons: j.reasons || [],
+          age_range: d.age_range, current_situation: d.current_situation, hours_per_week: d.hours_per_week, can_invest: d.can_invest
+        });
+        form.hidden = true;
+        var box = document.getElementById(j.qualified ? 'yes' : 'no');
+        box.querySelector('.r-name').textContent = ', ' + d.name;
+        box.hidden = false; box.focus();
+        box.scrollIntoView({ block: 'start', behavior: 'auto' });
+        if (j.qualified) showCalendar(d.name, d.email);
+      })
+      .catch(function (er) {
+        track('aos_apply_failed', { reason: (er && er.reason) || 'server' });
+        btn.disabled = false; btn.textContent = 'Send my application';
+        msg.textContent = er && er.message && er.message !== 'Failed to fetch' ? er.message : 'Couldn\'t connect. Check your signal and try again.';
+      });
+  });
+})();
+</script>
+</body>
+</html>

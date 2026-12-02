@@ -10,6 +10,12 @@ const ML_URL = 'https://connect.mailerlite.com/api/subscribers';
 const GROUP_ID = '204422368730285945'; // AoS Waitlist. Keep ids as strings: they're too long for a JS number.
 const GUIDE_GROUP_ID = '205734514939397671'; // AoS Guide.
 
+// Optional answers asked on the success screen, after the guide is already theirs (stage "answers").
+// "How much would you be ready to invest in learning a skill like this?": same options as the waitlist form.
+const WOULD_PAY = ['Under R1,000', 'R1,000 to R2,000', 'R2,000 to R3,000', 'Over R3,000', 'Not sure yet'];
+const WHATSAPP_RE = /^\+?\d{9,15}$/; // After spaces, dashes and brackets are stripped.
+const MAX_UNDERSTAND = 300; // "What do you most want to understand about remote sales?"
+
 const SITUATION = ['Employed full-time', 'Employed part-time or freelancing', 'Studying', 'Between jobs', 'Other'];
 
 // ?src= on the page link (e.g. "ig-guide"), or "guide-page" when there is none.
@@ -56,6 +62,10 @@ module.exports = async function handler(req, res) {
 
   // Honeypot: bots fill the hidden field. Pretend it worked and do nothing.
   if (str(body.website)) return res.status(200).json({ ok: true });
+
+  // Stage 2: optional answers from the success screen. Only updates someone already in the AoS Guide group
+  // (never creates a subscriber), and only the answers they gave, so a blank never wipes an earlier value.
+  if (body.stage === 'answers') return saveAnswers(req, res, body);
 
   const name = str(body.name);
   const email = str(body.email).toLowerCase();
@@ -114,3 +124,48 @@ module.exports = async function handler(req, res) {
     return fail(res, 502, 'Something went wrong. Try again.');
   }
 };
+
+async function saveAnswers(req, res, body) {
+  const email = str(body.email).toLowerCase();
+  const wouldPay = str(body.would_pay);
+  const whatsapp = str(body.whatsapp).replace(/[\s()-]/g, '');
+  const understand = str(body.wants_to_understand).replace(/\s+/g, ' ');
+
+  if (!email || email.length > MAX_EMAIL || !EMAIL_RE.test(email)) return fail(res, 400, 'Enter a valid email address.');
+  if (wouldPay && !WOULD_PAY.includes(wouldPay)) return fail(res, 400, 'Pick one of the options.');
+  if (whatsapp && !WHATSAPP_RE.test(whatsapp)) return fail(res, 400, 'Check your WhatsApp number, e.g. +27 82 123 4567.');
+  if (understand.length > MAX_UNDERSTAND) return fail(res, 400, `Keep it under ${MAX_UNDERSTAND} characters.`);
+
+  const fields = {};
+  if (wouldPay) fields.would_pay = wouldPay;
+  if (whatsapp) fields.whatsapp = whatsapp;
+  if (understand) fields.wants_to_understand = understand;
+  if (!Object.keys(fields).length) return fail(res, 400, 'Answer at least one question, or skip this.');
+
+  const apiKey = process.env.MAILERLITE_API_KEY;
+  if (!apiKey) {
+    console.error('artofsales-guide: MAILERLITE_API_KEY is not set');
+    return fail(res, 500, 'Something went wrong. Try again later.');
+  }
+  const headers = { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', Accept: 'application/json' };
+
+  try {
+    const found = await fetch(`${ML_URL}/${encodeURIComponent(email)}`, { headers });
+    if (found.status === 404) return res.status(200).json({ ok: true }); // Not signed up: nothing to update.
+    if (found.status !== 200) {
+      console.error('artofsales-guide answers: MailerLite lookup returned', found.status);
+      return fail(res, 502, 'Something went wrong. Try again.');
+    }
+    const sub = ((await found.json().catch(() => ({}))) || {}).data || {};
+    if (!(Array.isArray(sub.groups) && sub.groups.some((g) => String(g.id) === GUIDE_GROUP_ID))) {
+      return res.status(200).json({ ok: true }); // Not a guide signup: leave them alone.
+    }
+    const mlRes = await fetch(ML_URL, { method: 'POST', headers, body: JSON.stringify({ email, fields }) });
+    if (mlRes.status === 200 || mlRes.status === 201) return res.status(200).json({ ok: true });
+    console.error('artofsales-guide answers: MailerLite returned', mlRes.status);
+    return fail(res, 502, 'Something went wrong. Try again.');
+  } catch (err) {
+    console.error('artofsales-guide answers: request to MailerLite failed', err && err.name);
+    return fail(res, 502, 'Something went wrong. Try again.');
+  }
+}

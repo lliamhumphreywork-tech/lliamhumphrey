@@ -125,6 +125,30 @@ h1 { font-weight: 500; letter-spacing: -.045em; font-size: clamp(2.1rem, 9.2vw, 
 .done[hidden], .form[hidden] { display: none; }
 .done:focus { outline: none; }
 
+/* Optional questions under the download button. */
+.more { margin-top: 26px; padding-top: 24px; border-top: 1px solid rgba(10,10,10,.1); }
+.more h3 { font-weight: 500; letter-spacing: -.03em; font-size: 1.3rem; line-height: 1.2; margin: 0; }
+.more .opt { color: var(--muted); font-size: .92rem; margin: 4px 0 6px; }
+.more .q { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }
+.more .q legend, .more .q-label { font-size: .96rem; color: var(--black); font-weight: 500; padding: 0; margin: 12px 0 8px; display: block; }
+.more .q legend { margin-top: 0; }
+.more textarea {
+  width: 100%; min-height: 96px; border-radius: 14px; border: 1px solid var(--line); background: var(--white); resize: vertical;
+  color: var(--black); font: 400 1rem/1.5 "Geist", sans-serif; padding: 14px 16px;
+}
+.more textarea:focus { outline: 2px solid var(--black); outline-offset: 1px; }
+.more textarea::placeholder, .more input::placeholder { color: rgba(10,10,10,.4); }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pills label { position: relative; margin: 0; }
+.pills input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; min-height: 0; }
+.pills span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); color: var(--black); font-size: .93rem; transition: background .2s, color .2s, border-color .2s; }
+.pills input:checked + span { background: var(--black); color: var(--white); border-color: var(--black); }
+.pills input:focus-visible + span { outline: 2px solid var(--black); outline-offset: 2px; }
+.more .fine { margin: 6px 2px 0; }
+.done .thanks { font-size: 1rem; color: var(--black); margin: 22px 0 0; }
+.done .form-msg { color: #a6382a; margin: 4px 0 0; }
+.thanks[hidden], .more[hidden] { display: none; }
+
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 
 footer { width: min(100% - 32px, 520px); margin: 0 auto; padding: 22px 0 48px; border-top: 1px solid rgba(10,10,10,.12); display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .88rem; }
@@ -167,6 +191,30 @@ footer { width: min(100% - 32px, 520px); margin: 0 auto; padding: 22px 0 48px; b
       <h2>Here's your guide</h2>
       <a class="btn" id="download" href="/artofsales/Art-of-Sales-Beginners-Guide.pdf" target="_blank" rel="noopener">Download the guide</a>
       <p>I've also emailed you a copy. Check promotions or spam if you don't see it.</p>
+
+      <form class="form more" id="more" novalidate>
+        <h3>Three quick questions so I know how to help you</h3>
+        <p class="opt">All optional. Answer what you like.</p>
+
+        <label class="q-label" for="m-understand">What do you most want to understand about remote sales?</label>
+        <textarea id="m-understand" name="wants_to_understand" maxlength="300" placeholder="e.g. how setters find clients, what a day looks like"></textarea>
+
+        <fieldset class="q"><legend>How much would you be ready to invest in learning a skill like this?</legend><div class="pills">
+          <label><input type="radio" name="would_pay" value="Under R1,000"><span>Under R1,000</span></label>
+          <label><input type="radio" name="would_pay" value="R1,000 to R2,000"><span>R1,000 to R2,000</span></label>
+          <label><input type="radio" name="would_pay" value="R2,000 to R3,000"><span>R2,000 to R3,000</span></label>
+          <label><input type="radio" name="would_pay" value="Over R3,000"><span>Over R3,000</span></label>
+          <label><input type="radio" name="would_pay" value="Not sure yet"><span>Not sure yet</span></label>
+        </div></fieldset>
+
+        <label class="q-label" for="m-whatsapp">WhatsApp number</label>
+        <input id="m-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+27 82 123 4567">
+        <p class="fine">Art of Sales happens in the WhatsApp community first. I'll only message you about that. Reply STOP any time.</p>
+
+        <p class="form-msg" role="alert"></p>
+        <button class="btn" type="submit">Send my answers</button>
+      </form>
+      <p class="thanks" id="thanks" hidden tabindex="-1">Thanks<span class="t-name"></span>. I read every answer, and it helps me help you.</p>
     </div>
   </div>
 </main>
@@ -218,6 +266,38 @@ footer { width: min(100% - 32px, 520px); margin: 0 auto; padding: 22px 0 48px; b
   });
 
   document.getElementById('download').addEventListener('click', function () { track('guide_download_click'); });
+
+  // Optional answers after signup. Uses the email they just signed up with.
+  var more = document.getElementById('more');
+  var mMsg = more.querySelector('.form-msg'), mBtn = more.querySelector('button[type="submit"]');
+  more.addEventListener('submit', function (e) {
+    e.preventDefault();
+    mMsg.textContent = '';
+    var picked = more.querySelector('input[name="would_pay"]:checked');
+    var a = {
+      stage: 'answers', email: form.email.value.trim(),
+      wants_to_understand: more.wants_to_understand.value.trim(),
+      would_pay: picked ? picked.value : '',
+      whatsapp: more.whatsapp.value.replace(/[\s()-]/g, '')
+    };
+    if (!a.wants_to_understand && !a.would_pay && !a.whatsapp) { mMsg.textContent = 'Answer at least one question, or skip this.'; return; }
+    if (a.whatsapp && !/^\+?\d{9,15}$/.test(a.whatsapp)) { mMsg.textContent = 'Check your WhatsApp number, e.g. +27 82 123 4567.'; more.whatsapp.focus(); return; }
+    mBtn.disabled = true; mBtn.textContent = 'Sending…';
+    fetch('/api/artofsales-guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(a) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        if (!j.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+        track('guide_answers_submit', { would_pay: a.would_pay || null, has_whatsapp: !!a.whatsapp, has_understand: !!a.wants_to_understand });
+        more.hidden = true;
+        var t = document.getElementById('thanks');
+        t.querySelector('.t-name').textContent = form.name.value.trim() ? ', ' + form.name.value.trim() : '';
+        t.hidden = false; t.focus();
+      })
+      .catch(function (er) {
+        mBtn.disabled = false; mBtn.textContent = 'Send my answers';
+        mMsg.textContent = er && er.message && er.message !== 'Failed to fetch' ? er.message : 'Couldn\'t connect. Check your signal and try again.';
+      });
+  });
 })();
 </script>
 </body>

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free beginner's guide to remote appointment setting</title>
+<meta name="description" content="For anyone with a job who wants to try remote sales on the side.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/artofsales/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/artofsales/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Art of Sales">
+<meta property="og:url" content="https://lliamhumphrey.com/artofsales/guide">
+<meta property="og:title" content="Free beginner's guide to remote appointment setting">
+<meta property="og:description" content="For anyone with a job who wants to try remote sales on the side.">
+<meta property="og:image" content="https://lliamhumphrey.com/artofsales/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free beginner's guide to remote appointment setting">
+<meta name="twitter:description" content="For anyone with a job who wants to try remote sales on the side.">
+<meta name="twitter:image" content="https://lliamhumphrey.com/artofsales/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<script>
+  // Analytics: PostHog (EU), cookieless (memory persistence), no autocapture or recordings. Same setup as the other pages.
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister identify reset get_distinct_id set_config opt_in_capturing opt_out_capturing".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init('phc_vLNSCyr3FYD3AZPU4eVvzbecZS5Mhq9vP9QgdUyQWR43', {
+    api_host: 'https://eu.i.posthog.com', persistence: 'memory', autocapture: false,
+    capture_pageview: true, capture_pageleave: true, disable_session_recording: true, person_profiles: 'identified_only'
+  });
+  // Where the visitor came from: ?src= on the link (Instagram links use ?src=ig-guide), else "guide-page".
+  var GUIDE_SRC = 'guide-page';
+  try {
+    var tag = (new URLSearchParams(location.search).get('src') || '').trim().replace(/\s+/g, '-').replace(/[^A-Za-z0-9._~+\/-]/g, '').slice(0, 100);
+    GUIDE_SRC = sessionStorage.getItem('aos_guide_src') || tag || 'guide-page';
+    sessionStorage.setItem('aos_guide_src', GUIDE_SRC);
+  } catch (e) {}
+  posthog.register({ site: 'artofsales', page: 'guide', src: GUIDE_SRC });
+  posthog.capture('guide_page_view', { src: GUIDE_SRC });
+</script>
+<style>
+:root {
+  --black: #0a0a0a; --white: #fff; --muted: #6b6b6b; --line: #e3e3e3;
+  --coral: #E9735A; --peach: #F7CDAA; --sage: #A9B98B;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--white); color: var(--black); font: 400 1.03rem/1.6 "Geist", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--black); outline-offset: 3px; border-radius: 6px; }
+
+main { position: relative; isolation: isolate; width: min(100% - 32px, 520px); margin: 0 auto; padding: 20px 0 64px; }
+/* The colour wash: coral, peach and sage pooled behind the form. */
+main::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; left: -35%; right: -35%; top: 300px; height: 560px;
+  background:
+    radial-gradient(38% 46% at 28% 38%, rgba(233,115,90,.26), transparent 70%),
+    radial-gradient(40% 48% at 72% 50%, rgba(247,205,170,.55), transparent 70%),
+    radial-gradient(36% 40% at 45% 82%, rgba(169,185,139,.34), transparent 70%);
+}
+
+.mark { font-family: "Pinyon Script", cursive; font-size: 2.4rem; line-height: 1; color: var(--black); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+.mark-word { font: 500 1rem/1 "Geist", sans-serif; letter-spacing: -.02em; }
+
+h1 { font-weight: 500; letter-spacing: -.045em; font-size: clamp(2.1rem, 9.2vw, 3.1rem); line-height: 1.03; margin: 40px 0 14px; text-wrap: balance; }
+.sub { color: var(--muted); font-size: 1.08rem; margin: 0 0 22px; max-width: 28em; }
+
+.covers { list-style: none; margin: 0 0 30px; padding: 0; display: grid; gap: 12px; }
+.covers li { position: relative; padding-left: 30px; line-height: 1.45; }
+.covers li::before {
+  content: ""; position: absolute; left: 0; top: .1em; width: 20px; height: 20px; border-radius: 50%; background: var(--sage);
+}
+.covers li::after {
+  content: ""; position: absolute; left: 6px; top: calc(.1em + 5px); width: 8px; height: 5px;
+  border-left: 2px solid var(--black); border-bottom: 2px solid var(--black); transform: rotate(-45deg);
+}
+
+.card {
+  border-radius: 28px; padding: 24px 20px;
+  background: linear-gradient(160deg, rgba(255,255,255,.85), rgba(255,255,255,.62));
+  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 30px 60px -32px rgba(140,70,40,.35);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .card { background: rgba(255,255,255,.96); } }
+@media (min-width: 640px) { .card { padding: 30px 28px; } }
+
+.form { display: grid; gap: 8px; }
+.form label { font-size: .88rem; color: var(--muted); margin-top: 6px; }
+.form label:first-child { margin-top: 0; }
+.form input, .form select {
+  width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid var(--line); background: var(--white);
+  color: var(--black); font: 400 1rem "Geist", sans-serif; padding: 0 16px;
+}
+.form select {
+  -webkit-appearance: none; appearance: none; padding-right: 44px; cursor: pointer;
+  background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230a0a0a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 18px center / 12px 8px no-repeat;
+}
+.form select:invalid { color: rgba(10,10,10,.45); }
+.form select option { color: var(--black); }
+.form input:focus, .form select:focus { outline: 2px solid var(--black); outline-offset: 1px; }
+.form [aria-invalid="true"] { border-color: #b3412c; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.form-msg { font-size: .95rem; margin: 4px 0 0; color: #a6382a; }
+.form-msg:empty { display: none; }
+.fine { font-size: .84rem; line-height: 1.45; color: var(--muted); margin: 6px 2px 0; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 0 28px; margin-top: 12px;
+  border-radius: 999px; border: 0; cursor: pointer; text-decoration: none; color: var(--white);
+  font: 500 1rem/1 "Geist", sans-serif;
+  background: linear-gradient(180deg, #2a2a2a, #000);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 12px 28px -14px rgba(0,0,0,.6);
+  transition: transform .3s var(--ease);
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:disabled { opacity: .6; cursor: default; transform: none; }
+
+.done h2 { font-weight: 500; letter-spacing: -.04em; font-size: 2rem; line-height: 1.08; margin: 0 0 6px; }
+.done p { color: var(--muted); margin: 14px 2px 0; font-size: .95rem; }
+.done[hidden], .form[hidden] { display: none; }
+.done:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+
+footer { width: min(100% - 32px, 520px); margin: 0 auto; padding: 22px 0 48px; border-top: 1px solid rgba(10,10,10,.12); display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: .88rem; }
+</style>
+<script src="/artofsales/contact.js" defer></script>
+</head>
+<body>
+<main>
+  <a class="mark" href="/artofsales/" aria-label="Art of Sales home">A.<span class="mark-word" aria-hidden="true">Art of Sales</span></a>
+  <h1>The free beginner's guide to remote appointment setting</h1>
+  <p class="sub">For anyone with a job who wants to try remote sales on the side.</p>
+  <ul class="covers">
+    <li>What the job actually is</li>
+    <li>How to qualify people so you stop booking everyone</li>
+    <li>How commission works, and a 7-day plan you can run around your job</li>
+  </ul>
+
+  <div class="card">
+    <form class="form" id="guide" novalidate>
+      <label for="g-name">First name</label>
+      <input id="g-name" name="name" autocomplete="given-name" maxlength="50" required>
+      <label for="g-email">Email</label>
+      <input id="g-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
+      <label for="g-situation">What best describes you right now?</label>
+      <select id="g-situation" name="current_situation" required>
+        <option value="" disabled selected>Choose one</option>
+        <option>Employed full-time</option>
+        <option>Employed part-time or freelancing</option>
+        <option>Studying</option>
+        <option>Between jobs</option>
+        <option>Other</option>
+      </select>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="form-msg" role="alert"></p>
+      <button class="btn" type="submit">Get the guide</button>
+      <p class="fine">I'll send you the guide, plus the odd email about the Art of Sales cohort. Unsubscribe any time.</p>
+    </form>
+
+    <div class="done" id="done" hidden tabindex="-1">
+      <h2>Here's your guide</h2>
+      <a class="btn" id="download" href="/artofsales/Art-of-Sales-Beginners-Guide.pdf" target="_blank" rel="noopener">Download the guide</a>
+      <p>I've also emailed you a copy. Check promotions or spam if you don't see it.</p>
+    </div>
+  </div>
+</main>
+<footer>
+  <a href="/artofsales/">Art of Sales</a>
+  <a href="/artofsales/privacy">Privacy</a>
+  <a data-contact-email></a>
+</footer>
+<script>
+(function () {
+  function track(n, p) { if (window.posthog && posthog.capture) posthog.capture(n, Object.assign({ src: GUIDE_SRC }, p || {})); }
+  var form = document.getElementById('guide');
+  var msg = form.querySelector('.form-msg'), btn = form.querySelector('button[type="submit"]');
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function invalid(text, field) {
+    msg.textContent = text;
+    field.setAttribute('aria-invalid', 'true');
+    field.focus();
+  }
+  form.addEventListener('input', function (e) { e.target.removeAttribute('aria-invalid'); });
+  form.addEventListener('change', function (e) { e.target.removeAttribute('aria-invalid'); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    msg.textContent = '';
+    var d = {
+      name: form.name.value.trim(), email: form.email.value.trim(),
+      current_situation: form.current_situation.value, website: form.website.value, signup_source: GUIDE_SRC
+    };
+    if (!d.name) return invalid('Add your first name.', form.name);
+    if (!EMAIL_RE.test(d.email)) return invalid('That email doesn\'t look right. Check it and try again.', form.email);
+    if (!d.current_situation) return invalid('Pick what best describes you right now.', form.current_situation);
+
+    btn.disabled = true; btn.textContent = 'Sending…';
+    fetch('/api/artofsales-guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) {
+        if (!j.ok) throw new Error(j.error || 'Something went wrong. Try again.');
+        track('guide_form_submit', { current_situation: d.current_situation });
+        form.hidden = true;
+        var done = document.getElementById('done');
+        done.hidden = false; done.focus();
+      })
+      .catch(function (er) {
+        btn.disabled = false; btn.textContent = 'Get the guide';
+        msg.textContent = er && er.message && er.message !== 'Failed to fetch' ? er.message : 'Couldn\'t connect. Check your signal and try again.';
+      });
+  });
+
+  document.getElementById('download').addEventListener('click', function () { track('guide_download_click'); });
+})();
+</script>
+</body>
+</html>

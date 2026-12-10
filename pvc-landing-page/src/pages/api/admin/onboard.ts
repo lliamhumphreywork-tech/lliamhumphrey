@@ -3,7 +3,7 @@ import type { APIRoute } from 'astro';
 import {
   notionQuery, notionPatch, notionCreate,
   getTitle, getText, getSelect, getEmail,
-  titleProp, textProp, selectProp, checkProp,
+  titleProp, textProp, selectProp, checkProp, dateProp,
 } from '../../../lib/notion';
 import { sendTemplate } from '../../../lib/brevo';
 import { postWebhook } from '../../../lib/slack';
@@ -75,7 +75,8 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify({ error: 'Invalid JSON' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
   }
 
-  const { email, name, pageId: explicitPageId, tier: forceTier, notes } = body;
+  const { email, name, pageId: explicitPageId, tier: forceTier, notes, source } = body;
+  const onboardingSource: string = ['Application', 'Event', 'Trial', 'Manual'].includes(source) ? source : 'Manual';
   if (!email && !name && !explicitPageId) {
     return new Response(JSON.stringify({ error: 'Provide email, name, or pageId' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
   }
@@ -107,11 +108,21 @@ export const POST: APIRoute = async ({ request }) => {
     const steps: string[] = [];
     const warnings: string[] = [];
 
-    // 2. Flip CRM status to Member
+    // 2. Flip CRM status to Member, stamp payment date and source
+    const today = new Date().toISOString().split('T')[0];
     if (currentStatus === 'Accepted') {
-      await notionPatch(crmPageId, { Status: selectProp('Member') });
-      steps.push('CRM status → Member');
+      await notionPatch(crmPageId, {
+        Status: selectProp('Member'),
+        'Payment Date': dateProp(today),
+        'Onboarding Source': selectProp(onboardingSource),
+      });
+      steps.push(`CRM status → Member (source: ${onboardingSource})`);
     } else {
+      // Already a member — still record source if not already set
+      const existingSource = getSelect(p, 'Onboarding Source');
+      if (!existingSource) {
+        await notionPatch(crmPageId, { 'Onboarding Source': selectProp(onboardingSource) });
+      }
       steps.push('CRM status already Member');
     }
 

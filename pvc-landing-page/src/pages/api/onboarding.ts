@@ -6,6 +6,8 @@ import { postWebhook } from '../../lib/slack';
 const NOTION_MI_DB   = 'd7f078c6-fd75-4feb-aba1-6d5d41d5c956';
 const NOTION_TOKEN   = import.meta.env.NOTION_TOKEN ?? '';
 const SLACK_OPS_URL  = import.meta.env.SLACK_MEMBER_INTEL_URL ?? '';
+const POSTHOG_HOST   = 'https://eu.posthog.com';
+const POSTHOG_API_KEY = import.meta.env.POSTHOG_API_KEY ?? '';
 
 function richText(content: string) {
   return [{ type: 'text', text: { content: content || '' } }];
@@ -133,6 +135,20 @@ export const POST: APIRoute = async ({ request }) => {
       `*Brings:* ${what_you_bring || 'Not provided'}`,
     ].filter(Boolean).join('\n');
     await postWebhook(SLACK_OPS_URL, msg).catch(() => {});
+  }
+
+  // PostHog server-side capture
+  if (POSTHOG_API_KEY && email) {
+    fetch(`${POSTHOG_HOST}/capture/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        api_key: POSTHOG_API_KEY,
+        event: 'onboarding_form_completed',
+        distinct_id: email,
+        properties: { email, name: full_name, $set: { email, name: full_name } },
+      }),
+    }).catch(() => {});
   }
 
   return new Response(JSON.stringify({ ok: true }), {

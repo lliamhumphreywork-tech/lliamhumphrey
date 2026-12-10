@@ -4,7 +4,7 @@
     {
       "name": "lliamhumphrey",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "3456"],
+      "runtimeArgs": ["-m", "http.server", "3456", "--directory", "/Users/lliam/Documents/lliamhumphrey"],
       "port": 3456
     },
     {

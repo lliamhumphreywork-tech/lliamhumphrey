@@ -2,6 +2,7 @@
 export const prerender = false;
 const PS_KEY = import.meta.env.PUBLIC_PAYSTACK_KEY ?? '';
 const PS_MONTHLY_PLAN = 'PLN_xcnrxx0avql0p5h';
+const PVC_BOOKING_URL = import.meta.env.PVC_BOOKING_URL ?? 'https://cal.com/lliam-humphrey-q82xct/pvcintegrationcall';
 ---
 
 <!DOCTYPE html>
@@ -267,10 +268,9 @@ const PS_MONTHLY_PLAN = 'PLN_xcnrxx0avql0p5h';
   <a href="/legal">Terms &amp; Conditions</a> · <a href="/legal#privacy">Privacy Policy</a> · <a href="/legal#refunds">Refund Policy</a>
 </footer>
 
-<script is:inline define:vars={{ PS_KEY, PS_MONTHLY_PLAN }}>
+<script is:inline define:vars={{ PS_KEY, PS_MONTHLY_PLAN, PVC_BOOKING_URL }}>
   if (window.location.search.includes('success=1')) {
-    document.getElementById('form-section').style.display = 'none';
-    document.getElementById('success-state').style.display = 'block';
+    window.location.href = PVC_BOOKING_URL;
   }
   document.getElementById('pay-btn').addEventListener('click', function () {
     var name  = document.getElementById('name').value.trim();
@@ -286,8 +286,7 @@ const PS_MONTHLY_PLAN = 'PLN_xcnrxx0avql0p5h';
       ref: 'pvc_monthly_' + Date.now(),
       metadata: { name: name, item_name: 'PVC Membership: Monthly' },
       callback: function () {
-        document.getElementById('form-section').style.display = 'none';
-        document.getElementById('success-state').style.display = 'block';
+        window.location.href = PVC_BOOKING_URL;
       },
       onClose: function () {},
     });

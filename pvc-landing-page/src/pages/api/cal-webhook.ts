@@ -1,13 +1,15 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
 import crypto from 'crypto';
-import { notionQuery, notionPatch, selectProp } from '../../lib/notion';
+import { notionQuery, notionPatch, selectProp, checkProp, dateProp } from '../../lib/notion';
 
 const CAL_WEBHOOK_SECRET      = import.meta.env.CAL_WEBHOOK_SECRET ?? '';
 const BREVO_API_KEY           = import.meta.env.BREVO_API_KEY ?? '';
 const SLACK_BOOKED_CALLS_URL  = import.meta.env.SLACK_BOOKED_CALLS_URL ?? '';
 const ADMIN_URL               = 'https://privatevictoriesclub.com/admin';
 const NOTION_CRM_DB           = '872bd20eee31468f91bed1cd472e157a';
+const POSTHOG_HOST            = 'https://eu.posthog.com';
+const POSTHOG_API_KEY         = import.meta.env.POSTHOG_API_KEY ?? '';
 
 function verifySignature(body: string, signature: string | null): boolean {
   if (!CAL_WEBHOOK_SECRET || !signature) return !CAL_WEBHOOK_SECRET;
@@ -44,6 +46,38 @@ async function markCallBookedNotion(email: string): Promise<void> {
   } catch (e: any) {
     console.error('[cal-webhook] Notion update error:', e.message);
   }
+}
+
+async function markIntegrationCallBooked(email: string): Promise<void> {
+  if (!email) return;
+  try {
+    const pages = await notionQuery(NOTION_CRM_DB, {
+      property: 'Email', email: { equals: email },
+    });
+    const page = pages[0];
+    if (!page) return;
+    const status = page.properties['Status']?.select?.name ?? '';
+    if (!['Member', 'Founding Member', 'Membership Activated'].includes(status)) return;
+    await notionPatch(page.id, { 'Onboarding Call Booked': checkProp(true) });
+  } catch (e: any) {
+    console.error('[cal-webhook] Integration call Notion update error:', e.message);
+  }
+}
+
+async function captureIntegrationCallBooked(email: string, name: string, startTime: string): Promise<void> {
+  if (!POSTHOG_API_KEY || !email) return;
+  try {
+    await fetch(`${POSTHOG_HOST}/capture/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        api_key: POSTHOG_API_KEY,
+        event: 'integration_call_booked',
+        distinct_id: email,
+        properties: { email, name, start_time: startTime, $set: { email, name } },
+      }),
+    });
+  } catch { /* non-fatal */ }
 }
 
 function formatSAST(iso: string): string {
@@ -106,10 +140,20 @@ export const POST: APIRoute = async ({ request }) => {
   const startTime       = p.startTime ?? new Date().toISOString();
   const callTitle       = p.title ?? p.eventTitle ?? 'Private Victories Call';
   const meetingUrl      = p.metadata?.videoCallUrl ?? p.videoCallUrl ?? '';
+  const eventTypeSlug   = (p.eventTypeSlug ?? p.slug ?? '').toLowerCase();
+
+  const isIntegrationCall =
+    eventTypeSlug === 'pvcintegrationcall' ||
+    callTitle.toLowerCase().includes('integration call');
 
   await Promise.allSettled([
     attendeeEmail ? markCallBookedBrevo(attendeeEmail, startTime) : Promise.resolve(),
-    attendeeEmail ? markCallBookedNotion(attendeeEmail) : Promise.resolve(),
+    attendeeEmail ? (isIntegrationCall
+      ? markIntegrationCallBooked(attendeeEmail)
+      : markCallBookedNotion(attendeeEmail)) : Promise.resolve(),
+    isIntegrationCall && attendeeEmail
+      ? captureIntegrationCallBooked(attendeeEmail, attendeeName, startTime)
+      : Promise.resolve(),
     postSlack(attendeeName, attendeeEmail, callTitle, startTime, meetingUrl),
   ]);
 

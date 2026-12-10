@@ -101,20 +101,32 @@ async function updateCRMPaymentStatus(
 
   if (results.length) {
     const pageId = results[0].id;
-    await notionPatch(pageId, { Status: selectProp(newStatus) });
+    const patch: Record<string, any> = { Status: selectProp(newStatus) };
+    if (paymentType === 'Membership') {
+      const existingPaymentDate = results[0].properties['Payment Date']?.date?.start;
+      const existingSource      = results[0].properties['Onboarding Source']?.select?.name;
+      if (!existingPaymentDate) patch['Payment Date'] = dateProp(new Date().toISOString().split('T')[0]);
+      if (!existingSource)      patch['Onboarding Source'] = selectProp('Application');
+    }
+    await notionPatch(pageId, patch);
     return pageId;
   }
 
   if (!opts.createIfMissing) return null;
 
   // No existing record — create one for retargeting
-  const page = await notionCreate(NOTION_CRM_DB_ID, {
+  const newProps: Record<string, any> = {
     'Name':             titleProp(opts.name || email),
     'Email':            emailProp(email),
     'Status':           selectProp(newStatus),
     'Last Interaction': selectProp('Paid'),
     'Paid?':            checkProp(true),
-  });
+  };
+  if (paymentType === 'Membership') {
+    newProps['Payment Date']     = dateProp(new Date().toISOString().split('T')[0]);
+    newProps['Onboarding Source'] = selectProp('Unknown');
+  }
+  const page = await notionCreate(NOTION_CRM_DB_ID, newProps);
   console.log(`[paystack-webhook] Created new CRM record for ${email} (${newStatus})`);
   return page.id;
 }

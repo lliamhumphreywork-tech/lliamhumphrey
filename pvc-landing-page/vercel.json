@@ -9,6 +9,7 @@
     { "path": "/api/admin/portal-invite-check",       "schedule": "0 8 * * *"   },
     { "path": "/api/admin/member-intel-sweep",        "schedule": "0 9 * * *"   },
     { "path": "/api/admin/whatsapp-export-reminder",  "schedule": "0 7 * * 1"   },
-    { "path": "/api/admin/booking-followup",            "schedule": "0 7 * * *"   }
+    { "path": "/api/admin/booking-followup",            "schedule": "0 7 * * *"   },
+    { "path": "/api/admin/onboarding-followup",         "schedule": "0 8 * * *"   }
   ]
 }

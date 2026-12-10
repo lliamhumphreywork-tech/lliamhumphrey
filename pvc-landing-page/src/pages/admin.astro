@@ -853,6 +853,7 @@ function loadHome() {
     (results[1] || []).forEach(function(l) { appData.leadsMap[l.id] = l; });
     renderHome(results[0], results[1], results[2], results[3]);
     loadNeedsBooking();
+    loadStalledOnboarding();
   }).catch(function(e) {
     el.innerHTML = '<div class="empty-state"><p>Failed to load: ' + esc(e.message) + '</p></div>';
   });
@@ -915,6 +916,38 @@ function loadNeedsBooking() {
         list.map(function(r) { return buildRow(r, false); }).join('');
     }
     el.innerHTML = html;
+    el.style.display = 'block';
+  }).catch(function() { el.style.display = 'none'; });
+}
+
+function loadStalledOnboarding() {
+  var el = document.getElementById('stalled-onboarding-panel');
+  if (!el) return;
+  api('/api/admin/stalled-onboarding').then(function(data) {
+    var list = data.stalled || [];
+    if (!list.length) { el.style.display = 'none'; return; }
+    var rows = list.map(function(m) {
+      var daysSince = m.daysSincePayment || '?';
+      var callBadge = m.callBooked
+        ? '<span style="font-size:10px;padding:2px 6px;border-radius:4px;background:#d1fae5;color:#065f46;font-weight:700;">Call booked</span>'
+        : '<span style="font-size:10px;padding:2px 6px;border-radius:4px;background:#fee2e2;color:#991b1b;font-weight:700;">No call</span>';
+      var formBadge = m.formDone
+        ? '<span style="font-size:10px;padding:2px 6px;border-radius:4px;background:#d1fae5;color:#065f46;font-weight:700;">Form done</span>'
+        : '<span style="font-size:10px;padding:2px 6px;border-radius:4px;background:#fee2e2;color:#991b1b;font-weight:700;">No form</span>';
+      return '<div style="padding:9px 0;border-bottom:1px solid #fed7aa;display:flex;align-items:center;gap:10px;">' +
+        '<div style="flex:1;">' +
+          '<span style="font-weight:600;font-size:14px;color:var(--text-primary);">' + esc(m.name) + '</span>' +
+          '<span style="font-size:11px;color:var(--text-muted);margin-left:8px;">' + esc(m.email) + '</span>' +
+        '</div>' +
+        '<span style="font-size:12px;font-weight:700;color:#c2410c;min-width:50px;text-align:right;">' + daysSince + 'd since payment</span>' +
+        callBadge + formBadge +
+      '</div>';
+    }).join('');
+    el.innerHTML =
+      '<div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#c2410c;margin-bottom:10px;">' +
+        'Stalled Onboarding <span style="font-weight:400;font-size:10px;margin-left:4px;">(' + list.length + ')</span>' +
+      '</div>' +
+      rows;
     el.style.display = 'block';
   }).catch(function() { el.style.display = 'none'; });
 }
@@ -1000,11 +1033,12 @@ function renderHome(rev, leads, mems, brief) {
   '</div>';
 
   var needsBookingPanel = '<div id="needs-booking-panel" style="display:none;background:var(--surface-l);border:1px solid var(--border-l);border-radius:14px;padding:22px 24px;margin-bottom:16px;"></div>';
+  var stalledPanel = '<div id="stalled-onboarding-panel" style="display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:22px 24px;margin-bottom:16px;"></div>';
 
   el.innerHTML =
     '<div class="page-title">Home</div>' +
     '<div class="page-sub">Your business at a glance</div>' +
-    stats + priority + needsBookingPanel + grid;
+    stats + priority + needsBookingPanel + stalledPanel + grid;
 }
 
 function postBriefToSlack(btn) {

@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 const PS_KEY = import.meta.env.PUBLIC_PAYSTACK_KEY ?? '';
+const PVC_BOOKING_URL = import.meta.env.PVC_BOOKING_URL ?? 'https://cal.com/lliam-humphrey-q82xct/pvcintegrationcall';
 ---
 
 <!DOCTYPE html>
@@ -144,7 +145,7 @@ const PS_KEY = import.meta.env.PUBLIC_PAYSTACK_KEY ?? '';
   <a href="/legal">Terms &amp; Conditions</a> · <a href="/legal#privacy">Privacy Policy</a> · <a href="/legal#refunds">Refund Policy</a>
 </footer>
 
-<script is:inline define:vars={{ PS_KEY }}>
+<script is:inline define:vars={{ PS_KEY, PVC_BOOKING_URL }}>
   if (window.location.search.includes('success=1')) {
     document.getElementById('form-section').style.display = 'none';
     document.getElementById('success-state').style.display = 'block';
@@ -163,8 +164,7 @@ const PS_KEY = import.meta.env.PUBLIC_PAYSTACK_KEY ?? '';
       ref: 'pvc_4mo_' + Date.now(),
       metadata: { name: name, item_name: 'PVC Membership: 4-Month Plan' },
       callback: function () {
-        document.getElementById('form-section').style.display = 'none';
-        document.getElementById('success-state').style.display = 'block';
+        window.location.href = PVC_BOOKING_URL;
       },
       onClose: function () {},
     });

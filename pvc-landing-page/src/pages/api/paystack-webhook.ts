@@ -496,8 +496,12 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     // 6. Slack payment notification (padel has its own in handlePadelPurchase)
+    // Suppress @channel for test payments (ref starts with "test_")
     if (!isPadel) try {
-      await postWebhook(SLACK_FINANCE_URL, `<!channel> 💰 *New Payment (Paystack) - R${amountRands}*\n*${name}* (${email})\n*Type:* ${paymentType} | *Item:* ${itemName}\n*Ref:* ${paymentId}`);
+      const isTest = paymentId.startsWith('test_');
+      const mention = isTest ? '' : '<!channel> ';
+      const testTag = isTest ? ' [TEST]' : '';
+      await postWebhook(SLACK_FINANCE_URL, `${mention}💰 *New Payment (Paystack) - R${amountRands}${testTag}*\n*${name}* (${email})\n*Type:* ${paymentType} | *Item:* ${itemName}\n*Ref:* ${paymentId}`);
     } catch (e: any) {
       console.error(`[paystack-webhook] [${ref}] Slack notify failed:`, e.message);
     }

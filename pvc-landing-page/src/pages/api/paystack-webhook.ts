@@ -19,7 +19,9 @@ const PVC_WHATSAPP_GROUP_URL  = 'https://chat.whatsapp.com/DuGhsjERYRPCsnxWSUU17
 const PVC_ONBOARDING_FORM_URL = 'https://privatevictoriesclub.com/onboardingform';
 const PVC_BOOKING_URL         = import.meta.env.PVC_BOOKING_URL ?? 'https://cal.com/lliam-humphrey-q82xct/pvcintegrationcall';
 
-const TEMPLATE_MEMBERSHIP_ONBOARDING = 28;
+const TEMPLATE_MEMBERSHIP_ONBOARDING = import.meta.env.BREVO_ONBOARDING_TEMPLATE_V2
+  ? parseInt(import.meta.env.BREVO_ONBOARDING_TEMPLATE_V2, 10)
+  : 28;
 const TEMPLATE_EVENT_CONFIRMATION    = 29;
 const BREVO_LIST_4MONTH              = 14;
 

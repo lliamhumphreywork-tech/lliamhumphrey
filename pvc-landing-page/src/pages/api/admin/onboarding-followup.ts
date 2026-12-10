@@ -11,6 +11,9 @@ const SLACK_MEMBER_INTEL_URL = import.meta.env.SLACK_MEMBER_INTEL_URL ?? '';
 const ADMIN_URL              = 'https://privatevictoriesclub.com/admin';
 const PVC_BOOKING_URL        = import.meta.env.PVC_BOOKING_URL ?? 'https://cal.com/lliam-humphrey-q82xct/pvcintegrationcall';
 const PVC_ONBOARDING_FORM_URL = 'https://privatevictoriesclub.com/onboardingform';
+// DRY_RUN=true: logs what would be sent without sending emails or writing to Notion.
+// Defaults to true until explicitly set to 'false' in Vercel env vars.
+const DRY_RUN = (import.meta.env.DRY_RUN ?? 'true') !== 'false';
 
 function auth(req: Request): boolean {
   if (req.headers.get('x-vercel-cron')) return true;
@@ -197,10 +200,14 @@ export const GET: APIRoute = async ({ request }) => {
 
       // Mark stalled at day 7+ (after FU3)
       if (daysSincePayment >= 7 && fuCount >= 3) {
-        await notionPatch(pageId, { 'Onboarding Stalled': checkProp(true) });
-        await postWebhook(SLACK_MEMBER_INTEL_URL,
-          `⚠️ *Onboarding stalled — ${nameParts}* (${email})\nPayment was ${daysSincePayment} days ago. Call booked: ${callBooked ? 'yes' : 'no'}. Form done: ${formDone ? 'yes' : 'no'}.\n<${ADMIN_URL}|Open CRM>`
-        ).catch(() => {});
+        if (DRY_RUN) {
+          console.log(`[onboarding-followup] DRY_RUN — would mark stalled: ${nameParts} (${email}), day ${daysSincePayment}`);
+        } else {
+          await notionPatch(pageId, { 'Onboarding Stalled': checkProp(true) });
+          await postWebhook(SLACK_MEMBER_INTEL_URL,
+            `⚠️ *Onboarding stalled — ${nameParts}* (${email})\nPayment was ${daysSincePayment} days ago. Call booked: ${callBooked ? 'yes' : 'no'}. Form done: ${formDone ? 'yes' : 'no'}.\n<${ADMIN_URL}|Open CRM>`
+          ).catch(() => {});
+        }
         processed++;
         continue;
       }
@@ -222,13 +229,21 @@ export const GET: APIRoute = async ({ request }) => {
 
       if (!content) { skipped++; continue; }
 
-      await sendEmail(email, nameParts, content.subject, content.html);
-      await notionPatch(pageId, {
-        'Onboarding Followup Count': numProp(fuCount + 1),
-        'Last Onboarding Followup':  dateProp(today),
-      });
+      if (DRY_RUN) {
+        console.log(
+          `[onboarding-followup] DRY_RUN — FU${fuCount + 1} to ${email}\n` +
+          `  Subject: ${content.subject}\n` +
+          `  Call booked: ${callBooked}, Form done: ${formDone}, Day ${daysSincePayment}`
+        );
+      } else {
+        await sendEmail(email, nameParts, content.subject, content.html);
+        await notionPatch(pageId, {
+          'Onboarding Followup Count': numProp(fuCount + 1),
+          'Last Onboarding Followup':  dateProp(today),
+        });
+      }
 
-      console.log(`[onboarding-followup] FU${fuCount + 1} sent to ${email}`);
+      console.log(`[onboarding-followup] ${DRY_RUN ? 'DRY_RUN' : 'SENT'} FU${fuCount + 1} → ${email}`);
       processed++;
 
     } catch (e: any) {
@@ -237,8 +252,8 @@ export const GET: APIRoute = async ({ request }) => {
     }
   }
 
-  console.log(`[onboarding-followup] done — processed:${processed} skipped:${skipped} errors:${errors}`);
-  return new Response(JSON.stringify({ ok: true, processed, skipped, errors }), {
+  console.log(`[onboarding-followup] done — dry_run:${DRY_RUN} processed:${processed} skipped:${skipped} errors:${errors}`);
+  return new Response(JSON.stringify({ ok: true, dry_run: DRY_RUN, processed, skipped, errors }), {
     headers: { 'Content-Type': 'application/json' },
   });
 };

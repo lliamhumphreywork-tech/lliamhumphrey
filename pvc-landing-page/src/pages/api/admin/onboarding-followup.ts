@@ -59,9 +59,9 @@ function buildFU1(firstName: string, callBooked: boolean, formDone: boolean): Fo
       subject: `One step left, ${firstName}`,
       html: emailHtml([
         p(`Hi ${firstName},`),
-        p('Your membership is confirmed. The first step is to book your onboarding call.'),
+        p('Your membership is confirmed. The first step is to book your integration call.'),
         p("It's a short conversation where we find out what you're building and what's in the way. That's what lets us set you up properly and make the right introductions."),
-        btn(PVC_BOOKING_URL, 'Book your onboarding call'),
+        btn(PVC_BOOKING_URL, 'Book your integration call'),
         p('If anything has come up, reply and let us know.'),
         sig(),
       ].join('')),
@@ -86,8 +86,8 @@ function buildFU2(firstName: string, callBooked: boolean, formDone: boolean): Fo
       subject: `Following up, ${firstName}`,
       html: emailHtml([
         p(`Hi ${firstName},`),
-        p("We haven't seen your onboarding call booked yet. It's a quick conversation and it's what gets you fully set up."),
-        btn(PVC_BOOKING_URL, 'Book your onboarding call'),
+        p("We haven't seen your integration call booked yet. It's a quick conversation and it's what gets you fully set up."),
+        btn(PVC_BOOKING_URL, 'Book your integration call'),
         p("If you're stuck or something came up, just reply."),
         sig(),
       ].join('')),
@@ -97,7 +97,7 @@ function buildFU2(firstName: string, callBooked: boolean, formDone: boolean): Fo
     subject: `One thing before your call, ${firstName}`,
     html: emailHtml([
       p(`Hi ${firstName},`),
-      p('Your onboarding call is coming up. The short form helps us prepare so we can make the right introductions from day one.'),
+      p('Your integration call is coming up. The short form helps us prepare so we can make the right introductions from day one.'),
       btn(PVC_ONBOARDING_FORM_URL, 'Complete your onboarding form'),
       sig(),
     ].join('')),
@@ -106,7 +106,7 @@ function buildFU2(firstName: string, callBooked: boolean, formDone: boolean): Fo
 
 function buildFU3(firstName: string, callBooked: boolean, formDone: boolean): FollowUpContent {
   const links: string[] = [];
-  if (!callBooked) links.push(btn(PVC_BOOKING_URL, 'Book your onboarding call'));
+  if (!callBooked) links.push(btn(PVC_BOOKING_URL, 'Book your integration call'));
   if (!formDone)   links.push(btn(PVC_ONBOARDING_FORM_URL, 'Complete your onboarding form'));
 
   return {

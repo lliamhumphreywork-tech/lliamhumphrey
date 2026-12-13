@@ -629,6 +629,9 @@ nav.scrolled {
   font-size: 11px; font-weight: 500; letter-spacing: 0.5px;
   color: rgba(196,184,192,0.35);
 }
+.speakers-video { margin-top: 48px; }
+.speakers-video-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border: 1px solid rgba(196,184,192,0.08); }
+.speakers-video-wrap iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 .speakers-cta { margin-top: 40px; }
 .speakers-link {
   font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;

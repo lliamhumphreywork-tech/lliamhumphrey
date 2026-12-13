@@ -99,21 +99,19 @@ nav.scrolled {
 /* statement row */
 .hero-statement {
   flex: 1;
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; justify-content: space-between; align-items: flex-end;
   padding: 130px 80px 56px;
   gap: 80px;
 }
-.hero-statement-left { flex: 0 0 auto; }
-.hero-statement-right { flex: 0 0 400px; display: flex; flex-direction: column; gap: 28px; }
+.hero-statement-body { flex: 1; max-width: 820px; }
+.hero-statement-cta { flex: 0 0 auto; display: flex; flex-direction: column; gap: 20px; align-items: flex-start; padding-bottom: 6px; }
 
-.hero-eyebrow { margin-bottom: 28px; display: flex; align-items: center; gap: 14px; color: var(--lavender-dim); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+.hero-eyebrow { margin-bottom: 32px; display: flex; align-items: center; gap: 14px; color: var(--lavender-dim); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
 .hero-eyebrow::before { content: ''; width: 24px; height: 1px; background: var(--plum); }
-.hero-title {
-  font-size: clamp(52px, 5.2vw, 86px); font-weight: 800; letter-spacing: -3px;
-  text-transform: uppercase; line-height: 0.87; color: var(--white);
+.hero-headline {
+  font-size: clamp(28px, 3.2vw, 52px); font-weight: 300; letter-spacing: -0.5px;
+  color: var(--white); line-height: 1.25; max-width: 18ch;
 }
-.hero-title .lt { font-weight: 300; }
-.hero-line { font-size: 15px; font-weight: 300; color: rgba(196,184,192,0.6); line-height: 1.85; }
 
 /* photo strip */
 .hero-strip {
@@ -948,9 +946,9 @@ footer {
   .pvc-modal-panel { padding: 20px; max-height: 92vh; border-radius: 24px 24px 16px 16px; }
   .pvc-modal-close { width: 44px; height: 44px; top: 16px; right: 16px; }
   #hero { min-height: 100svh; }
-  .hero-statement { flex-direction: column; align-items: flex-start; padding: 100px 24px 40px; gap: 32px; }
-  .hero-statement-right { flex: 0 0 auto; width: 100%; }
-  .hero-title { font-size: clamp(44px, 12vw, 64px); letter-spacing: -2px; }
+  .hero-statement { flex-direction: column; align-items: flex-start; padding: 100px 24px 40px; gap: 36px; }
+  .hero-statement-body { max-width: 100%; }
+  .hero-headline { font-size: clamp(24px, 7vw, 36px); max-width: 100%; }
   .hero-strip { height: 160px; grid-template-columns: repeat(2, 1fr); }
   .hero-strip-cell:nth-child(n+3) { display: none; }
   .premise-inner { grid-template-columns: 1fr; }

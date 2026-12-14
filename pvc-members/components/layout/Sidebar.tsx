@@ -71,7 +71,8 @@ function NavItem({
     fontWeight: active ? 500 : 400,
     textDecoration: "none",
     transition: "background 0.12s, color 0.12s",
-    background: active ? "rgba(255,255,255,0.06)" : "transparent",
+    background: active ? "rgba(123,45,110,0.18)" : "transparent",
+    borderLeft: active ? "2px solid var(--plum-mid)" : "2px solid transparent",
     letterSpacing: "0.01em",
   }
 

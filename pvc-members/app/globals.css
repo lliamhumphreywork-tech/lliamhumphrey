@@ -2,43 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap');
 
 :root {
-  /* Off-black monochrome */
-  --bg-base: #111111;
-  --bg-surface: #0a0a0a;
-  --bg-elevated: #1a1a1a;
-  --bg-hover: #222222;
+  /* Deep plum dark palette */
+  --bg-base: #0D0613;
+  --bg-surface: #110818;
+  --bg-elevated: #1a0f22;
+  --bg-hover: #221530;
 
-  --border-subtle: rgba(255,255,255,0.05);
-  --border: rgba(255,255,255,0.08);
-  --border-strong: rgba(255,255,255,0.14);
+  --border-subtle: rgba(123,45,110,0.12);
+  --border: rgba(123,45,110,0.2);
+  --border-strong: rgba(123,45,110,0.35);
 
-  --text-primary: #f5f5f5;
-  --text-secondary: #999999;
-  --text-muted: #555555;
+  --text-primary: #F4F1EE;
+  --text-secondary: #b8a8c8;
+  --text-muted: #6b5880;
 
-  /* Nav accent — white/grey */
-  --nav-accent: #e2e2e2;
-  --nav-accent-dim: rgba(255, 255, 255, 0.06);
+  /* Nav accent — plum */
+  --nav-accent: #c9a8d4;
+  --nav-accent-dim: rgba(123,45,110,0.14);
 
-  /* Content accent — monochrome */
-  --accent: #d4d4d4;
-  --accent-hover: #f0f0f0;
-  --accent-dim: rgba(255, 255, 255, 0.07);
+  /* Content accent — blush/lavender */
+  --accent: #d4b8e0;
+  --accent-hover: #e8d4f0;
+  --accent-dim: rgba(196,160,220,0.1);
 
-  /* VIP = white, GA = mid-grey */
-  --vip: #ffffff;
-  --vip-dim: rgba(255, 255, 255, 0.06);
-  --ga: #6b7280;
-  --ga-dim: rgba(107, 114, 128, 0.06);
+  /* VIP = cream, GA = muted lavender */
+  --vip: #F4F1EE;
+  --vip-dim: rgba(244,241,238,0.06);
+  --ga: #9480a8;
+  --ga-dim: rgba(148,128,168,0.06);
 
-  /* Plum — neutral */
-  --plum: #e2e2e2;
-  --plum-soft: #9ca3af;
-  --plum-dim: rgba(255, 255, 255, 0.04);
-  --plum-glow: rgba(255, 255, 255, 0.04);
+  /* Plum — brand */
+  --plum: #7B2D6E;
+  --plum-mid: #9B4D8E;
+  --plum-soft: #c9a8d4;
+  --plum-dim: rgba(123,45,110,0.1);
+  --plum-glow: rgba(123,45,110,0.15);
 
   --success: #22c55e;
   --danger: #ef4444;
@@ -70,7 +71,7 @@ body {
   overflow: hidden;
   background: var(--bg-base);
   color: var(--text-primary);
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -84,7 +85,7 @@ body::before {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: none;
+  background: radial-gradient(ellipse 60% 40% at 20% 0%, rgba(123,45,110,0.08) 0%, transparent 70%);
 }
 
 .portal-layout, main, .sidebar, .right-rail {
@@ -106,11 +107,11 @@ a {
 
 button {
   cursor: pointer;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Syne', sans-serif;
 }
 
 input, textarea {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Syne', sans-serif;
 }
 
 ::-webkit-scrollbar {
@@ -207,7 +208,7 @@ input, textarea {
   font-size: 15px;
   line-height: 1.7;
   color: var(--text-primary);
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Syne', sans-serif;
   text-align: left;
 }
 .pvc-editor [style*="text-align"] { text-align: left !important; }
@@ -224,8 +225,8 @@ input, textarea {
 .prose [style*="text-align"] { text-align: left !important; }
 .prose p { margin: 0 0 10px; }
 .prose p:last-child { margin-bottom: 0; }
-.prose h2 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin: 16px 0 8px; }
-.prose h3 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin: 14px 0 6px; }
+.prose h2 { font-size: 18px; font-weight: 700; margin: 16px 0 8px; }
+.prose h3 { font-size: 15px; font-weight: 700; margin: 14px 0 6px; }
 .prose strong { font-weight: 600; }
 .prose em { font-style: italic; }
 .prose u { text-decoration: underline; }
@@ -341,7 +342,7 @@ input, textarea {
     padding-top: env(safe-area-inset-top, 0px);
     align-items: center;
     justify-content: center;
-    background: rgba(8,8,8,0.9);
+    background: rgba(13,6,19,0.92);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border-bottom: 1px solid rgba(255,255,255,0.05);
@@ -416,6 +417,7 @@ input, textarea {
   /* Prevent iOS auto-zoom on any input < 16px */
   input, textarea, select, [contenteditable="true"] {
     font-size: 16px !important;
+    font-family: 'Syne', sans-serif !important;
   }
 
   /* Rich text editor: keep toolbar as a non-wrapping scroll strip on mobile */

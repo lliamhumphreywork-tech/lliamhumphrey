@@ -9,7 +9,7 @@ const getMembers = unstable_cache(
     orderBy: [{ isOnline: "desc" }, { createdAt: "desc" }],
     include: { _count: { select: { posts: true } } },
   }),
-  ["members-list"],
+  ["members-list-v2"],
   { revalidate: 30, tags: ["members"] }
 )
 

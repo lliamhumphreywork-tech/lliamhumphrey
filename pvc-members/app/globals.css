@@ -5,41 +5,41 @@
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap');
 
 :root {
-  /* Deep plum dark palette */
-  --bg-base: #0D0613;
-  --bg-surface: #110818;
-  --bg-elevated: #1a0f22;
-  --bg-hover: #221530;
+  /* Off-black monochrome */
+  --bg-base: #111111;
+  --bg-surface: #0a0a0a;
+  --bg-elevated: #1a1a1a;
+  --bg-hover: #222222;
 
-  --border-subtle: rgba(123,45,110,0.12);
-  --border: rgba(123,45,110,0.2);
-  --border-strong: rgba(123,45,110,0.35);
+  --border-subtle: rgba(255,255,255,0.05);
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.14);
 
-  --text-primary: #F4F1EE;
-  --text-secondary: #b8a8c8;
-  --text-muted: #6b5880;
+  --text-primary: #f5f5f5;
+  --text-secondary: #999999;
+  --text-muted: #555555;
 
-  /* Nav accent — plum */
-  --nav-accent: #c9a8d4;
-  --nav-accent-dim: rgba(123,45,110,0.14);
+  /* Nav accent */
+  --nav-accent: #e2e2e2;
+  --nav-accent-dim: rgba(255,255,255,0.06);
 
-  /* Content accent — blush/lavender */
-  --accent: #d4b8e0;
-  --accent-hover: #e8d4f0;
-  --accent-dim: rgba(196,160,220,0.1);
+  /* Content accent */
+  --accent: #d4d4d4;
+  --accent-hover: #f0f0f0;
+  --accent-dim: rgba(255,255,255,0.07);
 
-  /* VIP = cream, GA = muted lavender */
-  --vip: #F4F1EE;
-  --vip-dim: rgba(244,241,238,0.06);
-  --ga: #9480a8;
-  --ga-dim: rgba(148,128,168,0.06);
+  /* VIP = white, GA = mid-grey */
+  --vip: #ffffff;
+  --vip-dim: rgba(255,255,255,0.06);
+  --ga: #6b7280;
+  --ga-dim: rgba(107,114,128,0.06);
 
-  /* Plum — brand */
+  /* Plum — brand accent only */
   --plum: #7B2D6E;
   --plum-mid: #9B4D8E;
   --plum-soft: #c9a8d4;
-  --plum-dim: rgba(123,45,110,0.1);
-  --plum-glow: rgba(123,45,110,0.15);
+  --plum-dim: rgba(123,45,110,0.12);
+  --plum-glow: rgba(123,45,110,0.08);
 
   --success: #22c55e;
   --danger: #ef4444;
@@ -85,7 +85,7 @@ body::before {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 60% 40% at 20% 0%, rgba(123,45,110,0.08) 0%, transparent 70%);
+  background: none;
 }
 
 .portal-layout, main, .sidebar, .right-rail {
@@ -342,7 +342,7 @@ input, textarea {
     padding-top: env(safe-area-inset-top, 0px);
     align-items: center;
     justify-content: center;
-    background: rgba(13,6,19,0.92);
+    background: rgba(8,8,8,0.9);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border-bottom: 1px solid rgba(255,255,255,0.05);

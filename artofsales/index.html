@@ -20,9 +20,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://lliamhumphrey.com/artofsales/og.png">
 <meta name="theme-color" content="#ffffff">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="preload" href="/artofsales/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/artofsales/fonts/pinyon-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Fonts are hosted here (no Google round trip), so text doesn't reflow when they arrive. */
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 300 600; font-display: swap; src: url(/artofsales/fonts/geist-latin.woff2) format("woff2"); }
+@font-face { font-family: "Pinyon Script"; font-style: normal; font-weight: 400; font-display: swap; src: url(/artofsales/fonts/pinyon-latin.woff2) format("woff2"); }
+/* Decorative loops stop while their section is off-screen (set by the script near the end of the page). */
+.paused, .paused *, .paused::before, .paused::after, .paused *::before, .paused *::after { animation-play-state: paused !important; }
+</style>
 <script>
   // Turn on animations only when they can run and the visitor hasn't asked for reduced motion.
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
@@ -1219,7 +1225,7 @@ document.querySelectorAll('.gcard').forEach(function (c) {
     var msg = signup.querySelector('.form-msg'), btn = signup.querySelector('button[type="submit"]');
     var name = signup.name.value.trim(), email = signup.email.value.trim();
     function err(text, field) { msg.textContent = text; msg.classList.add('err'); if (field) field.focus(); }
-    function invalid(text, field) { track('aos_form_submitted_failed', { reason: 'validation' }); err(text, field); }
+    function invalid(text, field) { track('aos_form_submitted_failed', { reason: 'validation', field: field && field.name || 'unknown' }); err(text, field); }
     msg.className = 'form-msg'; msg.textContent = '';
     if (!name) return invalid('Add your first name.', signup.name);
     if (!EMAIL_RE.test(email)) return invalid('That email doesn\'t look right.', signup.email);
@@ -1261,6 +1267,27 @@ document.querySelectorAll('.gcard').forEach(function (c) {
   });
   modal.querySelector('.m-skip').addEventListener('click', function () { track('aos_waitlist_answers', { skipped: true }); done(); });
   function val2(n) { var el = answers.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ''; }
+})();
+</script>
+<script>
+// Which sections people reach (one event each, once per visit), and pause decorative animations in sections that are off-screen.
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var names = ['hero', 'story', 'honest', 'is-this-you', 'why-setting', 'the-work', 'need', 'what-you-get', 'pricing', 'faq', 'join'];
+  var hero = document.querySelector('.hero-bg');
+  var els = [hero].concat([].slice.call(document.querySelectorAll('main > section')));
+  var seen = {};
+  els.forEach(function (el, i) { if (el) el.setAttribute('data-sec', names[i] || ('s' + i)); });
+  var reach = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var n = e.target.getAttribute('data-sec');
+      if (e.isIntersecting && !seen[n]) { seen[n] = 1; if (window.posthog && posthog.capture) posthog.capture('aos_section_reached', { section: n, order: names.indexOf(n) }); }
+    });
+  }, { rootMargin: '0px 0px -30% 0px' });
+  var pause = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { e.target.classList.toggle('paused', !e.isIntersecting); });
+  }, { rootMargin: '120px 0px' });
+  els.forEach(function (el) { if (el) { reach.observe(el); pause.observe(el); } });
 })();
 </script>
 </body>

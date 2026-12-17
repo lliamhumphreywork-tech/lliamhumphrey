@@ -74,6 +74,8 @@ module.exports = async function handler(req, res) {
   if (!name) return fail(res, 400, 'Add your first name.');
   if (name.length > MAX_NAME) return fail(res, 400, 'That name is too long.');
   if (!email || email.length > MAX_EMAIL || !EMAIL_RE.test(email)) return fail(res, 400, 'Enter a valid email address.');
+  // The number is required on the signup step (the answers step doesn't carry it).
+  if (!isAnswers && !whatsapp) return fail(res, 400, 'Add your WhatsApp number, e.g. +27 82 123 4567.');
   if (whatsapp && !WHATSAPP_RE.test(whatsapp)) return fail(res, 400, 'Check your WhatsApp number, e.g. +27 82 123 4567.');
   if (instagram && !IG_RE.test(instagram)) return fail(res, 400, 'Check your Instagram handle, e.g. @yourhandle.');
   // The two questions are optional, but only the exact options are accepted.

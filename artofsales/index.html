@@ -1063,13 +1063,13 @@ footer p { max-width: 72ch; }
       <input id="w-name" name="name" autocomplete="given-name" maxlength="50" placeholder="Thabo" required>
       <label for="w-email">Email</label>
       <input id="w-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@email.com" required>
-      <label for="w-whatsapp">WhatsApp <span class="opt">(optional)</span></label>
-      <input id="w-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" placeholder="WhatsApp number, e.g. +27 82 123 4567">
+      <label for="w-whatsapp">WhatsApp number</label>
+      <input id="w-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" placeholder="WhatsApp number, e.g. +27 82 123 4567" required aria-required="true">
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="consent"><input type="checkbox" name="consent" required><span>I agree to receive emails and WhatsApp messages from Lliam about Art of Sales. You can unsubscribe anytime. <a href="/artofsales/privacy">Privacy</a></span></label>
       <button class="btn big" type="submit">Join the founding cohort waitlist</button>
       <p class="form-msg" role="status" aria-live="polite"></p>
-      <p class="form-note">I'll only use your number to message you about the waitlist.</p>
+      <p class="form-note">I'll use your number to add you to the WhatsApp community and message you about the waitlist.</p>
     </form>
   </div>
   <div class="step" data-step="2" hidden>
@@ -1230,7 +1230,8 @@ document.querySelectorAll('.gcard').forEach(function (c) {
     if (!name) return invalid('Add your first name.', signup.name);
     if (!EMAIL_RE.test(email)) return invalid('That email doesn\'t look right.', signup.email);
     var whatsapp = signup.whatsapp.value.replace(/[\s()-]/g, '');
-    if (whatsapp && !/^\+?\d{9,15}$/.test(whatsapp)) return invalid('Check your WhatsApp number, e.g. +27 82 123 4567.', signup.whatsapp);
+    if (!whatsapp) return invalid('Add your WhatsApp number, e.g. +27 82 123 4567.', signup.whatsapp);
+    if (!/^\+?\d{9,15}$/.test(whatsapp)) return invalid('Check your WhatsApp number, e.g. +27 82 123 4567.', signup.whatsapp);
     if (!signup.consent.checked) return invalid('Tick the box to agree to emails.', signup.consent);
     btn.disabled = true; btn.textContent = 'Joining…';
     post({ name: name, email: email, whatsapp: whatsapp, consent: true, website: signup.website.value, signup_source: firstTouch() })

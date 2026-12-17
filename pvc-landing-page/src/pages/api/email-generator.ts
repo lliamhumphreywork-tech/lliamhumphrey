@@ -92,7 +92,7 @@ Respond ONLY with valid JSON in this exact format — no markdown, no explanatio
         name: campaignName,
         subject: email.subject,
         previewText: email.previewText ?? '',
-        sender: { name: 'Lliam', email: 'lliamhumphreywork@gmail.com' },
+        sender: { name: 'Lliam', email: 'lliam@privatevictoriesclub.com' },
         htmlContent: email.htmlContent,
         recipients: { listIds: [2, 3, 6, 10] },
       }),

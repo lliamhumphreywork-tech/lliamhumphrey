@@ -45,7 +45,7 @@ async function handleSend(email: string, firstName: string) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        sender: { name: 'Lliam', email: 'lliamhumphreywork@gmail.com' },
+        sender: { name: 'Lliam', email: 'lliam@privatevictoriesclub.com' },
         to: [{ email, name: firstName }],
         subject: "Let's hop on a call",
         htmlContent: `<p>Hey ${firstName},</p><p>Thanks for filling out the form — appreciate you taking the time to actually share where you're at.</p><p>Based on what you shared, I'd like to hop on a quick call, 30 minutes, to understand your business a bit more and see if Private Victories is the right fit for you right now.</p><p>Here's my calendar, grab whatever time works:</p><p><a href="${CALENDLY}">${CALENDLY}</a></p><p>Talk soon,<br>Lliam</p>`,

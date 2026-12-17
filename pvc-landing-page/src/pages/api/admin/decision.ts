@@ -32,7 +32,7 @@ async function sendApprovalEmail(email: string, firstName: string): Promise<void
     method: 'POST',
     headers: { 'api-key': BREVO_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      sender:      { name: 'Lliam', email: 'lliamhumphreywork@gmail.com' },
+      sender:      { name: 'Lliam', email: 'lliam@privatevictoriesclub.com' },
       to:          [{ email, name }],
       subject,
       htmlContent: approvalHtml(name),

@@ -47,7 +47,7 @@ async function sendEmail(email: string, name: string, followupNum: number): Prom
     method: 'POST',
     headers: { 'api-key': BREVO_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      sender:      { name: 'Lliam', email: 'lliamhumphreywork@gmail.com' },
+      sender:      { name: 'Lliam', email: 'lliam@privatevictoriesclub.com' },
       to:          [{ email, name }],
       subject,
       htmlContent: html,

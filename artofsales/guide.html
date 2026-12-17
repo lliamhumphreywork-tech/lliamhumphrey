@@ -181,6 +181,8 @@ footer { width: min(100% - 32px, 520px); margin: 0 auto; padding: 22px 0 48px; b
       <input id="g-name" name="name" autocomplete="given-name" maxlength="50" required>
       <label for="g-email">Email</label>
       <input id="g-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
+      <label for="g-whatsapp">WhatsApp number</label>
+      <input id="g-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" placeholder="+27 82 123 4567" required aria-required="true">
       <label for="g-situation">What best describes you right now?</label>
       <select id="g-situation" name="current_situation" required>
         <option value="" disabled selected>Choose one</option>
@@ -193,7 +195,7 @@ footer { width: min(100% - 32px, 520px); margin: 0 auto; padding: 22px 0 48px; b
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="form-msg" role="alert"></p>
       <button class="btn" type="submit">Get the guide</button>
-      <p class="fine">I'll send you the guide, plus the odd email about the Art of Sales cohort. Unsubscribe any time.</p>
+      <p class="fine">I'll send you the guide, add you to the Art of Sales WhatsApp community with your number, and send the odd email about the cohort. Unsubscribe any time.</p>
     </form>
 
     <div class="done" id="done" hidden tabindex="-1">
@@ -206,7 +208,7 @@ footer { width: min(100% - 32px, 520px); margin: 0 auto; padding: 22px 0 48px; b
       </div>
 
       <form class="form more" id="more" novalidate>
-        <h3>Three quick questions so I know how to help you</h3>
+        <h3>Two quick questions so I know how to help you</h3>
         <p class="opt">All optional. Answer what you like.</p>
 
         <label class="q-label" for="m-understand">What do you most want to understand about remote sales?</label>
@@ -219,10 +221,6 @@ footer { width: min(100% - 32px, 520px); margin: 0 auto; padding: 22px 0 48px; b
           <label><input type="radio" name="would_pay" value="Over R3,000"><span>Over R3,000</span></label>
           <label><input type="radio" name="would_pay" value="Not sure yet"><span>Not sure yet</span></label>
         </div></fieldset>
-
-        <label class="q-label" for="m-whatsapp">WhatsApp number</label>
-        <input id="m-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+27 82 123 4567">
-        <p class="fine">Art of Sales happens in the WhatsApp community first. I'll only message you about that. Reply STOP any time.</p>
 
         <p class="form-msg" role="alert"></p>
         <button class="btn" type="submit">Send my answers</button>
@@ -244,6 +242,7 @@ footer { width: min(100% - 32px, 520px); margin: 0 auto; padding: 22px 0 48px; b
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   function invalid(text, field) {
+    track('guide_form_failed', { field: field && field.name || 'unknown' });
     msg.textContent = text;
     field.setAttribute('aria-invalid', 'true');
     field.focus();
@@ -256,10 +255,13 @@ footer { width: min(100% - 32px, 520px); margin: 0 auto; padding: 22px 0 48px; b
     msg.textContent = '';
     var d = {
       name: form.name.value.trim(), email: form.email.value.trim(),
+      whatsapp: form.whatsapp.value.replace(/[\s()-]/g, ''),
       current_situation: form.current_situation.value, website: form.website.value, signup_source: GUIDE_SRC
     };
     if (!d.name) return invalid('Add your first name.', form.name);
     if (!EMAIL_RE.test(d.email)) return invalid('That email doesn\'t look right. Check it and try again.', form.email);
+    if (!d.whatsapp) return invalid('Add your WhatsApp number, e.g. +27 82 123 4567.', form.whatsapp);
+    if (!/^\+?\d{9,15}$/.test(d.whatsapp)) return invalid('Check your WhatsApp number, e.g. +27 82 123 4567.', form.whatsapp);
     if (!d.current_situation) return invalid('Pick what best describes you right now.', form.current_situation);
 
     btn.disabled = true; btn.textContent = 'Sending…';
@@ -267,7 +269,7 @@ footer { width: min(100% - 32px, 520px); margin: 0 auto; padding: 22px 0 48px; b
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
         if (!j.ok) throw new Error(j.error || 'Something went wrong. Try again.');
-        track('guide_form_submit', { current_situation: d.current_situation });
+        track('guide_form_submit', { current_situation: d.current_situation, gave_whatsapp: true });
         form.hidden = true;
         var done = document.getElementById('done');
         done.hidden = false; done.focus();
@@ -290,17 +292,15 @@ footer { width: min(100% - 32px, 520px); margin: 0 auto; padding: 22px 0 48px; b
     var a = {
       stage: 'answers', email: form.email.value.trim(),
       wants_to_understand: more.wants_to_understand.value.trim(),
-      would_pay: picked ? picked.value : '',
-      whatsapp: more.whatsapp.value.replace(/[\s()-]/g, '')
+      would_pay: picked ? picked.value : ''
     };
-    if (!a.wants_to_understand && !a.would_pay && !a.whatsapp) { mMsg.textContent = 'Answer at least one question, or skip this.'; return; }
-    if (a.whatsapp && !/^\+?\d{9,15}$/.test(a.whatsapp)) { mMsg.textContent = 'Check your WhatsApp number, e.g. +27 82 123 4567.'; more.whatsapp.focus(); return; }
+    if (!a.wants_to_understand && !a.would_pay) { mMsg.textContent = 'Answer at least one question, or skip this.'; return; }
     mBtn.disabled = true; mBtn.textContent = 'Sending…';
     fetch('/api/artofsales-guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(a) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (j) {
         if (!j.ok) throw new Error(j.error || 'Something went wrong. Try again.');
-        track('guide_answers_submit', { would_pay: a.would_pay || null, has_whatsapp: !!a.whatsapp, has_understand: !!a.wants_to_understand });
+        track('guide_answers_submit', { would_pay: a.would_pay || null, has_understand: !!a.wants_to_understand });
         more.hidden = true;
         var t = document.getElementById('thanks');
         t.querySelector('.t-name').textContent = form.name.value.trim() ? ', ' + form.name.value.trim() : '';

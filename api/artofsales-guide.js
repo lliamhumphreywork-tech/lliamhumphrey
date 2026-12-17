@@ -71,10 +71,13 @@ module.exports = async function handler(req, res) {
   const email = str(body.email).toLowerCase();
   const situation = str(body.current_situation);
   const signupSource = cleanSource(str(body.signup_source));
+  const whatsapp = str(body.whatsapp).replace(/[\s()-]/g, '');
 
   if (!name) return fail(res, 400, 'Add your first name.');
   if (name.length > MAX_NAME) return fail(res, 400, 'That name is too long.');
   if (!email || email.length > MAX_EMAIL || !EMAIL_RE.test(email)) return fail(res, 400, 'Enter a valid email address.');
+  if (!whatsapp) return fail(res, 400, 'Add your WhatsApp number, e.g. +27 82 123 4567.');
+  if (!WHATSAPP_RE.test(whatsapp)) return fail(res, 400, 'Check your WhatsApp number, e.g. +27 82 123 4567.');
   if (!SITUATION.includes(situation)) return fail(res, 400, 'Pick what best describes you right now.');
 
   const apiKey = process.env.MAILERLITE_API_KEY;
@@ -84,7 +87,7 @@ module.exports = async function handler(req, res) {
   }
 
   const headers = { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', Accept: 'application/json' };
-  const fields = { name, current_situation: situation, signup_source: signupSource };
+  const fields = { name, current_situation: situation, signup_source: signupSource, whatsapp };
   const subscriber = { email, fields, groups: [GROUP_ID, GUIDE_GROUP_ID] };
 
   try {

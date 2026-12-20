@@ -25,6 +25,9 @@
 <style>
 /* Fonts are hosted here (no Google round trip), so text doesn't reflow when they arrive. */
 @font-face { font-family: "Geist"; font-style: normal; font-weight: 300 600; font-display: swap; src: url(/artofsales/fonts/geist-latin.woff2) format("woff2"); }
+/* Stand-in faces sized to match Geist, so text doesn't reflow if Geist arrives after the first paint (slow phones). */
+@font-face { font-family: "Geist Fallback"; src: local("Arial"), local("Helvetica Neue"), local("Helvetica"); size-adjust: 103%; font-weight: 300 700; }
+@font-face { font-family: "Geist Fallback R"; src: local("Roboto"); size-adjust: 113.5%; font-weight: 300 700; }
 @font-face { font-family: "Pinyon Script"; font-style: normal; font-weight: 400; font-display: swap; src: url(/artofsales/fonts/pinyon-latin.woff2) format("woff2"); }
 /* Decorative loops stop while their section is off-screen (set by the script near the end of the page). */
 .paused, .paused *, .paused::before, .paused::after, .paused *::before, .paused *::after { animation-play-state: paused !important; }
@@ -86,7 +89,7 @@
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0; background: var(--cream); color: var(--text);
-  font: 400 1.03rem/1.6 "Geist", system-ui, -apple-system, sans-serif;
+  font: 400 1.03rem/1.6 "Geist", "Geist Fallback", "Geist Fallback R", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 .page { overflow: hidden; overflow: clip; }
@@ -101,7 +104,7 @@ p { margin: 0 0 1em; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px;
   border-radius: 999px; background: var(--accent); color: var(--white); text-decoration: none;
-  font: 500 1rem/1 "Geist", sans-serif; border: 0; cursor: pointer; transition: transform .3s var(--ease), background .3s;
+  font: 500 1rem/1 "Geist", "Geist Fallback", "Geist Fallback R", sans-serif; border: 0; cursor: pointer; transition: transform .3s var(--ease), background .3s;
 }
 .btn:hover { transform: translateY(-1px); background: var(--accent-hover); }
 .brown .btn, .black .btn { background: var(--white); color: var(--accent); }
@@ -124,7 +127,7 @@ p { margin: 0 0 1em; }
   box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(20,20,20,.06), 0 10px 30px -12px rgba(20,20,20,.28);
 }
 .mark { font-family: "Pinyon Script", cursive; font-size: 2.4rem; line-height: 1; color: var(--black); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
-.mark-word { font: 500 1rem/1 "Geist", sans-serif; letter-spacing: -.02em; }
+.mark-word { font: 500 1rem/1 "Geist", "Geist Fallback", "Geist Fallback R", sans-serif; letter-spacing: -.02em; }
 .top-link { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 999px; text-decoration: none; font-weight: 500; font-size: .92rem; color: var(--black); }
 .top-link:hover { background: rgba(20,20,20,.06); }
 
@@ -319,7 +322,7 @@ section { padding: 52px 0; }
 .form .opt { opacity: .7; }
 .form input:not([type="radio"]):not([type="checkbox"]) {
   width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid var(--line); background: var(--white);
-  color: var(--black); font: 400 1rem "Geist", sans-serif; padding: 0 16px;
+  color: var(--black); font: 400 1rem "Geist", "Geist Fallback", "Geist Fallback R", sans-serif; padding: 0 16px;
 }
 .form input::placeholder { color: rgba(20,20,20,.4); }
 .form input:not([type="radio"]):not([type="checkbox"]):focus { outline: 2px solid var(--brown); outline-offset: 1px; }
@@ -599,7 +602,7 @@ main > section:nth-of-type(9)::before { --g1: var(--w-olive); --g2: var(--w-blus
 .flow-bar .ex { margin-left: auto; }
 .flow-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .flow-steps button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 4px; border: 0; background: none; cursor: pointer;
-  font: 500 .86rem/1 "Geist", sans-serif; color: var(--muted); border-radius: 10px; transition: color .3s, background .3s; }
+  font: 500 .86rem/1 "Geist", "Geist Fallback", "Geist Fallback R", sans-serif; color: var(--muted); border-radius: 10px; transition: color .3s, background .3s; }
 .flow-steps button b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; border: 1px solid var(--line); background: var(--white); color: var(--muted); transition: background .3s, color .3s, border-color .3s; }
 .flow-steps button[aria-pressed="true"], .flow-steps button.done { color: var(--black); }
 .flow-steps button[aria-pressed="true"] b, .flow-steps button.done b { background: var(--black); color: var(--white); border-color: var(--black); }
@@ -870,6 +873,7 @@ footer p { max-width: 72ch; }
         <p class="quote">"Since March I've set the calls behind $200K+ in cash collected, working remotely as an appointment setter. I booked the calls, I didn't close them. I've earned six figures in rand doing it."</p>
         <p class="quote-note">This is cash collected from calls I set since March. Setter pay is commission-based. My results are not typical.</p>
         <p class="story-p">Most people my age never get shown the way into remote sales. Art of Sales is that door.</p>
+        <a class="btn big mid-join" href="#join">Join the founding cohort waitlist</a>
       </div>
     </div>
   </section>
@@ -1189,8 +1193,8 @@ document.querySelectorAll('.gcard').forEach(function (c) {
   document.querySelectorAll('a[href="#join"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      // CTA locations: nav (top bar scroll link), hero, mid (after "What this is, and what it isn't"), bottom (final section).
-      track('aos_cta_clicked', { location: a.closest('header') ? 'nav' : a.closest('.hero') ? 'hero' : a.closest('#honest') ? 'mid' : 'bottom' });
+      // CTA locations: nav (top bar scroll link), hero, story (after the founder story), mid (after "What this is, and what it isn't"), bottom (final section).
+      track('aos_cta_clicked', { location: a.closest('header') ? 'nav' : a.closest('.hero') ? 'hero' : a.closest('.about') ? 'story' : a.closest('#honest') ? 'mid' : 'bottom' });
       // The top bar button scrolls down to the final section; every other button opens the popup.
       if (a.closest('header')) {
         document.getElementById('join').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

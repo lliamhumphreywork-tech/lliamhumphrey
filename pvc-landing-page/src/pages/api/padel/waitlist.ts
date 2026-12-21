@@ -3,11 +3,15 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { notionCreate, titleProp, emailProp, dateProp } from '../../../lib/notion';
 import { enrollContact } from '../../../lib/brevo';
-import { PADEL } from '../../../lib/padel-config';
+import { PADEL, isEventOver } from '../../../lib/padel-config';
 
 const NOTION_WAITLIST_DB_ID = import.meta.env.NOTION_PADEL_WAITLIST_DB_ID ?? '';
 
 export const POST: APIRoute = async ({ request }) => {
+  if (isEventOver()) {
+    return err(410, 'This event has ended. The waitlist is closed.');
+  }
+
   let body: any;
   try { body = await request.json(); } catch { return err(400, 'Invalid JSON'); }
 

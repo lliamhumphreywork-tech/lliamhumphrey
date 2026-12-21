@@ -1,6 +1,8 @@
 ---
 export const prerender = false;
 import '../styles/global.css';
+import { isEventOver } from '../lib/padel-config';
+const eventOver = isEventOver();
 const PS_KEY = import.meta.env.PUBLIC_PAYSTACK_KEY ?? '';
 const PH_KEY = import.meta.env.PUBLIC_POSTHOG_KEY ?? '';
 // Member ticket URL param — not linked from this page, shared privately only
@@ -41,7 +43,7 @@ const NOISE = (id: string) => `
   <a href="https://privatevictoriesclub.com" class="pd-nav-logo">
     <span>Private Victories</span>
   </a>
-  <a href="#tickets" class="pd-nav-cta scroll-to-tickets">Reserve Your Spot</a>
+  <a href="#tickets" class="pd-nav-cta scroll-to-tickets">{eventOver ? 'Event ended' : 'Reserve Your Spot'}</a>
 </nav>
 
 <!-- HERO -->
@@ -53,7 +55,7 @@ const NOISE = (id: string) => `
     <p class="pd-hero-label reveal">Johannesburg · December 2026</p>
     <h1 class="pd-hero-word reveal d1">Padel</h1>
     <p class="pd-hero-sub reveal d2">A Private Victories Social</p>
-    <a href="#tickets" class="pd-hero-cta scroll-to-tickets reveal d3">Reserve My Spot</a>
+    <a href="#tickets" class="pd-hero-cta scroll-to-tickets reveal d3">{eventOver ? 'Event ended' : 'Reserve My Spot'}</a>
     <div class="pd-hero-meta reveal d4">
       <span>11 Dec</span>
       <span class="pd-hero-dot">·</span>
@@ -67,7 +69,7 @@ const NOISE = (id: string) => `
 <!-- STICKY BAR -->
 <div class="pd-sticky-bar" id="pd-sticky">
   <span class="pd-sticky-label">Johannesburg · 11 Dec</span>
-  <a href="#tickets" class="pd-sticky-cta scroll-to-tickets">Reserve Your Spot</a>
+  <a href="#tickets" class="pd-sticky-cta scroll-to-tickets">{eventOver ? 'Event ended' : 'Reserve Your Spot'}</a>
 </div>
 
 <!-- PREVIOUS EVENTS HEADER -->
@@ -99,7 +101,7 @@ const NOISE = (id: string) => `
 </div>
 
 <!-- COUNTDOWN -->
-<section class="pd-countdown-bar">
+<section class="pd-countdown-bar" style={eventOver ? 'display:none' : undefined}>
   <div class="pd-countdown-inner">
     <div class="pd-countdown-label">Founders' Padel Social · 11 Dec 2026</div>
     <div class="pd-countdown-units" id="pd-cd">
@@ -226,7 +228,7 @@ const NOISE = (id: string) => `
       <li class="reveal d4" data-num="03">You'd rather play than sit through another panel.</li>
     </ul>
     <div class="pd-who-cta reveal d4">
-      <a href="#tickets" class="pd-who-cta-link scroll-to-tickets">Your spot is waiting &rarr;</a>
+      <a href="#tickets" class="pd-who-cta-link scroll-to-tickets">{eventOver ? 'Event ended' : 'Your spot is waiting →'}</a>
     </div>
   </div>
 </section>
@@ -255,11 +257,23 @@ const NOISE = (id: string) => `
 </section>
 
 <!-- TICKETS -->
-<section id="tickets" class="pd-tickets-section">
+<section id="tickets" class="pd-tickets-section" data-ended={eventOver ? 'true' : 'false'}>
   <svg class="noise-layer" xmlns="http://www.w3.org/2000/svg" set:html={NOISE('pd4')} />
   <div class="pd-tickets-inner">
 
-    <div id="pd-tier-view">
+    {eventOver && (
+      <div id="pd-ended-view" class="pd-tickets-head">
+        <div class="pd-label" style="justify-content:center;">Event Ended</div>
+        <p class="pd-tickets-closing">The Founders' Padel Social took place on 11 December 2026. Ticket sales are closed.</p>
+        <div class="pd-spots-pill">
+          <span class="pd-spots-dot" style="background:#ef4444;"></span>
+          <span>Event ended</span>
+        </div>
+        <p class="pd-tickets-note">Follow Private Victories Club for the next one.</p>
+      </div>
+    )}
+
+    <div id="pd-tier-view" style={eventOver ? 'display:none' : undefined}>
       <div class="pd-tickets-head">
         <div class="pd-label reveal" style="justify-content:center;">Get Your Ticket</div>
         <p class="pd-tickets-closing reveal d1">You've read the page. You know what this is. 35 spots are going to 35 people who decided to be in the room. Be one of them.</p>
@@ -311,7 +325,7 @@ const NOISE = (id: string) => `
     </div>
 
     <!-- PAYMENT FORM -->
-    <div id="pd-form-view" style="display:none;" class="pd-form-wrap">
+    <div id="pd-form-view" style="display:none;" class="pd-form-wrap" hidden={eventOver}>
       <button class="pd-back-btn" id="pd-back">&larr; Back</button>
       <div class="pd-form-eyebrow">Founders Padel Social · Johannesburg</div>
       <div class="pd-form-field">
@@ -356,7 +370,7 @@ const NOISE = (id: string) => `
     </div>
 
     <!-- SOLD OUT — WAITLIST -->
-    <div id="pd-waitlist-view" style="display:none;" class="pd-waitlist-wrap">
+    <div id="pd-waitlist-view" style="display:none;" class="pd-waitlist-wrap" hidden={eventOver}>
       <div class="pd-success-mark">✗</div>
       <h2 class="pd-success-title">Sold Out</h2>
       <p class="pd-success-body">All 40 spots are taken. Leave your email and we'll let you know if a spot opens up.</p>
@@ -388,7 +402,7 @@ const NOISE = (id: string) => `
   <svg class="noise-layer" xmlns="http://www.w3.org/2000/svg" set:html={NOISE('pd5')} />
   <div class="pd-inner pd-close-inner">
     <p class="pd-close-quote reveal">The wins you have in public are proportionate to the victories you have in private.</p>
-    <a href="#tickets" class="cta-btn scroll-to-tickets reveal d1">Reserve Your Spot</a>
+    <a href="#tickets" class="cta-btn scroll-to-tickets reveal d1">{eventOver ? 'Event ended' : 'Reserve Your Spot'}</a>
     <p class="cta-note reveal d2">40 spots only. Friday 11 December.</p>
   </div>
 </section>
@@ -405,7 +419,7 @@ const NOISE = (id: string) => `
   </div>
 </footer>
 
-<script define:vars={{ PS_KEY }}>
+<script define:vars={{ PS_KEY, EVENT_OVER: eventOver }}>
   // Smooth scroll
   document.querySelectorAll('.scroll-to-tickets').forEach((a) => {
     a.addEventListener('click', (e) => {
@@ -530,6 +544,7 @@ const NOISE = (id: string) => `
     gaPrice: 400, memberPrice: 200, nextGaPrice: 500 };
 
   async function loadCaps() {
+    if (EVENT_OVER) return;
     try {
       const res = await fetch('/api/padel/caps', { cache: 'no-store' });
       if (res.ok) capsData = await res.json();
@@ -652,6 +667,7 @@ const NOISE = (id: string) => `
 
   // Pay flow
   document.getElementById('pd-pay-btn')?.addEventListener('click', () => {
+    if (EVENT_OVER) return;
     document.getElementById('pd-tier-view').style.display = 'none';
     document.getElementById('pd-form-view').style.display = 'block';
     document.getElementById('pd-form-view').scrollIntoView({ behavior: 'smooth', block: 'start' });

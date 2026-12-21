@@ -106,6 +106,11 @@ export function dateSAST(d: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 }
 
+/** True once the event has started. Ticket sales and the waitlist are closed from then on. */
+export function isEventOver(now: Date = new Date()): boolean {
+  return now >= new Date(PADEL.EVENT_DATE_UTC);
+}
+
 /** Check if a refund is within the allowed window (before REFUND_CUTOFF_UTC). */
 export function isRefundAllowed(now: Date = new Date()): boolean {
   return now < new Date(PADEL.REFUND_CUTOFF_UTC);

@@ -2,7 +2,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { notionQuery } from '../../../lib/notion';
-import { PADEL, resolveTier, getPrice } from '../../../lib/padel-config';
+import { PADEL, resolveTier, getPrice, isEventOver } from '../../../lib/padel-config';
 
 export const GET: APIRoute = async () => {
   // Block sales if any venue detail is still placeholder
@@ -32,7 +32,8 @@ export const GET: APIRoute = async () => {
       playerCap:   PADEL.PLAYER_CAP,
       totalFull:   total  >= PADEL.TICKET_CAP,
       playerFull:  players >= PADEL.PLAYER_CAP,
-      blocked:     false,
+      blocked:     isEventOver(),
+      ended:       isEventOver(),
       // Tier info
       tier,
       earlyRemaining,

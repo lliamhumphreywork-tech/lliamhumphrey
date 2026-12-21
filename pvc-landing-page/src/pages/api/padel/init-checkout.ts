@@ -2,12 +2,17 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { notionQuery } from '../../../lib/notion';
-import { PADEL, resolveTier, getPrice, getItemName } from '../../../lib/padel-config';
+import { PADEL, resolveTier, getPrice, getItemName, isEventOver } from '../../../lib/padel-config';
 
 const PAYSTACK_SECRET = import.meta.env.PAYSTACK_SECRET_KEY ?? '';
 const ALLOWED_ORIGIN  = 'https://privatevictoriesclub.com';
 
 export const POST: APIRoute = async ({ request }) => {
+  // Hard stop: the event has happened, so no new tickets can be bought.
+  if (isEventOver()) {
+    return err(410, 'This event has ended. Ticket sales are closed.');
+  }
+
   // Block checkout if any venue detail is still placeholder
   const missingDetail =
     !PADEL.ADDRESS || PADEL.ADDRESS.includes('TBC') ||

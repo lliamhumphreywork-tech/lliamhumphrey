@@ -12,7 +12,6 @@ export const PADEL = {
   PRICE_EARLY_MEMBER:   20000,           // R200 early PVC member (50 % off)
   PRICE_STANDARD_GA:    50000,           // R500 standard public
   PRICE_STANDARD_MEMBER: 25000,          // R250 standard PVC member (50 % off)
-  MEMBER_DISCOUNT_PCT:  50,              // kept for display — always 50 % off public tier
 
   // ── Break-even ──
   BREAK_EVEN:         23,                // guests to cover venue cost (shown in admin)

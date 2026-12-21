@@ -986,3 +986,9 @@ footer {
   .faq-label { letter-spacing: -2px; }
   .member-card-cta { flex-direction: column; align-items: flex-start; gap: 16px; }
 }
+
+/* Membership card, stacked layout: keep light text off the pale gradient edge */
+@media (max-width: 880px) {
+  .member-card-left { background: var(--blush); }
+  .member-card-right { background: linear-gradient(to bottom, var(--plum-deep), var(--pure-black)); }
+}

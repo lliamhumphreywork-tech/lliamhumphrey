@@ -435,6 +435,23 @@ nav.scrolled .nav-apply:hover { background: var(--plum-mid); }
   text-transform: uppercase; color: var(--white); line-height: 1.45;
 }
 
+.member-groups { border-top: 1px solid rgba(255,255,255,0.1); }
+.member-group {
+  display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px;
+  padding: 26px 0 8px; border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.member-group-title {
+  font-family: var(--d); font-size: 22px; font-weight: 700; letter-spacing: -0.5px;
+  line-height: 1.1; color: var(--white); margin: 0; padding-top: 4px;
+}
+.member-group-title em { font-style: italic; font-weight: 400; color: var(--lavender); letter-spacing: -0.3px; }
+.member-group .member-list { border-top: none; }
+.member-group .member-list-item:first-child { padding-top: 6px; }
+.member-group .member-list-item:last-child { border-bottom: none; }
+@media (max-width: 680px) {
+  .member-group { grid-template-columns: 1fr; gap: 6px; padding-top: 22px; }
+}
+
 .member-card-cta {
   display: flex; align-items: center; gap: 24px; padding-top: 32px; margin-top: auto;
 }

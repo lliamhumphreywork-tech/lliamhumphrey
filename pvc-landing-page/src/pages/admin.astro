@@ -641,6 +641,28 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     .an-live .tm { margin-left:auto; color:var(--text-muted); font-size:12px; flex:none; }
     @media (max-width: 1000px) { .an-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width: 760px) { .an-grid2 { grid-template-columns:minmax(0,1fr); } .an-funnel { gap:8px; } .an-step .bar-wrap { height:110px; } .an-step .n { font-size:16px; } }
+    /* ── Content tab ── */
+    .ct-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
+    .ct-two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
+    .ct-item { display:flex; gap:10px; align-items:baseline; padding:9px 0; border-top:1px solid var(--border-ll); font-size:13px; }
+    .ct-item:first-of-type { border-top:0; }
+    .ct-item .t { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-primary); }
+    .ct-item a, .ct-item .t a { color:var(--text-primary); text-decoration:none; }
+    .ct-item a:hover { text-decoration:underline; }
+    .ct-item .n { font-weight:700; font-variant-numeric:tabular-nums; }
+    .ct-item .n.up { color:#1f9d6b; } .ct-item .n.down { color:#c94a5c; }
+    .ct-table { width:100%; border-collapse:collapse; font-size:13px; }
+    .ct-table th { text-align:left; font-weight:600; font-size:12px; color:var(--text-secondary); padding:8px 10px; border-bottom:1px solid var(--border-l); cursor:pointer; white-space:nowrap; }
+    .ct-table th.r, .ct-table td.r { text-align:right; }
+    .ct-table td { padding:9px 10px; border-bottom:1px solid var(--border-ll); vertical-align:top; color:var(--text-primary); }
+    .ct-table td a { color:var(--text-primary); text-decoration:none; }
+    .ct-table td a:hover { text-decoration:underline; }
+    .ct-pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:99px; background:var(--border-ll); color:var(--text-secondary); }
+    .ct-pill.warn { background:#fff8ec; color:#7a5b12; }
+    .ct-scroll { overflow-x:auto; }
+    .ct-sub { font-size:12px; color:var(--text-muted); margin-top:4px; }
+    @media (max-width:1000px) { .ct-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:760px) { .ct-two { grid-template-columns:minmax(0,1fr); } }
   </style>
 </head>
 <body>
@@ -691,6 +713,7 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
       <button class="tab-btn" data-tab="analytics">Analytics</button>
       <button class="tab-btn" data-tab="agent">Susan</button>
       <button class="tab-btn" data-tab="revenue">Revenue</button>
+      <button class="tab-btn" data-tab="content">Content</button>
       <button class="tab-btn" data-tab="partners">Partners</button>
     </nav>
     <div class="header-end">
@@ -705,6 +728,7 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     <div id="tab-analytics" class="tab-panel"><div class="spinner"></div></div>
     <div id="tab-agent"     class="tab-panel"><div class="spinner"></div></div>
     <div id="tab-revenue"   class="tab-panel"><div class="spinner"></div></div>
+    <div id="tab-content"   class="tab-panel"><div class="spinner"></div></div>
     <div id="tab-partners"  class="tab-panel"><div class="spinner"></div></div>
   </main>
 </div>
@@ -770,6 +794,7 @@ function loadTab(id) {
     case 'analytics': loadAnalytics(); break;
     case 'agent':     loadAgent();     break;
     case 'revenue':   loadRevenue();   break;
+    case 'content':   loadContent();   break;
     case 'partners':  loadPartners();  break;
   }
 }
@@ -1351,6 +1376,90 @@ function renderAnalytics(d) {
     '<div class="an-grid2"><div class="an-card"><div class="an-title">Traffic by time <span style="font-weight:400;color:var(--text-muted)">(last 30 days)</span></div>' +
     '<div class="an-busy">' + busyTxt + '</div>' + heatHTML + '</div>' +
     '<div class="an-card"><div class="an-title">Live events</div>' + liveHTML + '</div></div>';
+}
+
+
+// ── Content ──
+var ctSort = { key: 'at', dir: -1 }, ctFormat = 'All';
+function loadContent() {
+  var el = document.getElementById('tab-content');
+  el.innerHTML = '<div class="spinner"></div>';
+  api('/api/admin/content').catch(function(e) { return { error: e.message }; }).then(function(d) {
+    appData.content = d; renderContent(d);
+  });
+}
+function ctNum(n, dp) { return n == null ? '<span style="color:var(--text-muted)">·</span>' : Number(n).toLocaleString(undefined, { maximumFractionDigits: dp || 0 }); }
+function ctSigned(n) { return n == null ? '<span style="color:var(--text-muted)">·</span>' : (n > 0 ? '+' : '') + Number(n).toLocaleString(undefined, { maximumFractionDigits: 1 }); }
+function ctSetSort(k) { ctSort = { key: k, dir: ctSort.key === k ? -ctSort.dir : -1 }; renderContent(appData.content); }
+function ctSetFormat(f) { ctFormat = f; renderContent(appData.content); }
+
+function renderContent(d) {
+  var el = document.getElementById('tab-content');
+  var head = '<div class="an-head"><div><div class="page-title" style="margin-bottom:2px">Content</div>' +
+    '<div class="page-sub" style="margin-bottom:0">Which posts brought visits and applications. Credit is the lift in the 72 hours after posting, an estimate not a count.</div></div>' +
+    '<button class="refresh-btn" onclick="loadContent()">Refresh</button></div>';
+  if (!d || d.error) { el.innerHTML = head + '<div class="an-card"><div class="empty-state" style="padding:20px"><p>' + esc((d && d.error) || 'No data') + '</p></div></div>'; return; }
+
+  var posts = (d.posts || []).map(function(p) { p.eng = p.views ? ((p.likes || 0) + (p.comments || 0) + (p.shares || 0) + (p.saves || 0)) / p.views * 100 : null; return p; });
+  var now = Date.now(), wk = now - 7 * 864e5, mo = now - 30 * 864e5;
+  var lastWeek = posts.filter(function(p) { return p.at && Date.parse(p.at) >= wk; });
+  var last30 = posts.filter(function(p) { return p.at && Date.parse(p.at) >= mo; });
+  function sum(a, k) { return a.reduce(function(s, p) { return s + (p[k] || 0); }, 0); }
+  var withLift = posts.filter(function(p) { return p.extraVisits != null; });
+
+  var cards = '<div class="ct-cards">' +
+    '<div class="an-card"><div class="an-label">Posts last 7 days</div><div class="an-num">' + lastWeek.length + '</div><div class="ct-sub">' + ctNum(sum(lastWeek, 'views')) + ' views</div></div>' +
+    '<div class="an-card"><div class="an-label">Extra visits last 7 days</div><div class="an-num">' + ctSigned(Math.round(sum(lastWeek, 'extraVisits'))) + '</div><div class="ct-sub">vs the usual level</div></div>' +
+    '<div class="an-card"><div class="an-label">Extra applications, 30 days</div><div class="an-num">' + ctSigned(Math.round(sum(last30, 'extraApps') * 10) / 10) + '</div><div class="ct-sub">' + last30.length + ' posts</div></div>' +
+    '<div class="an-card"><div class="an-label">Posts tracked</div><div class="an-num">' + posts.length + '</div><div class="ct-sub">' + withLift.length + ' with lift data</div></div></div>';
+
+  // Do more of / do better: simple rules on the lift numbers
+  var ranked = withLift.filter(function(p) { return !p.overlaps; }).slice().sort(function(a, b) { return (b.extraVisits || 0) - (a.extraVisits || 0); });
+  var doMore = ranked.slice(0, 3);
+  var viewsSorted = withLift.map(function(p) { return p.views || 0; }).sort(function(a, b) { return a - b; });
+  var viewsHi = viewsSorted.length ? viewsSorted[Math.floor(viewsSorted.length * 0.6)] : 0;
+  var doBetter = withLift.filter(function(p) { return (p.views || 0) >= viewsHi && (p.extraVisits || 0) <= 5; }).sort(function(a, b) { return (b.views || 0) - (a.views || 0); }).slice(0, 3);
+  function item(p, val, cls) { return '<div class="ct-item"><span class="t">' + (p.link ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.post) + '</a>' : esc(p.post)) + '</span><span class="n ' + (cls || '') + '">' + val + '</span></div>'; }
+  var rec = '<div class="ct-two">' +
+    '<div class="an-card"><div class="an-title">Do more of</div><div class="ct-sub" style="margin:-8px 0 8px">Biggest lift in site visits, posts that did not overlap another</div>' +
+      (doMore.length ? doMore.map(function(p) { return item(p, ctSigned(p.extraVisits) + ' visits', 'up'); }).join('') : '<div class="ct-sub">No lift data yet</div>') + '</div>' +
+    '<div class="an-card"><div class="an-title">Do better</div><div class="ct-sub" style="margin:-8px 0 8px">Strong views but little lift. Try a clearer reason to click the link in bio</div>' +
+      (doBetter.length ? doBetter.map(function(p) { return item(p, ctNum(p.views) + ' views', 'down'); }).join('') : '<div class="ct-sub">Nothing flagged</div>') + '</div></div>';
+
+  // Scoreboard
+  var formats = ['All'].concat(Array.from(new Set(posts.map(function(p) { return p.format; }).filter(Boolean))));
+  var filt = posts.filter(function(p) { return ctFormat === 'All' || p.format === ctFormat; });
+  filt.sort(function(a, b) {
+    var x = a[ctSort.key], y = b[ctSort.key];
+    if (ctSort.key === 'at') { x = Date.parse(x || 0); y = Date.parse(y || 0); }
+    x = x == null ? -Infinity : x; y = y == null ? -Infinity : y;
+    return (x > y ? 1 : x < y ? -1 : 0) * ctSort.dir;
+  });
+  function th(k, label, r) { return '<th class="' + (r ? 'r' : '') + '" onclick="ctSetSort(\'' + k + '\')">' + label + (ctSort.key === k ? (ctSort.dir < 0 ? ' ▼' : ' ▲') : '') + '</th>'; }
+  var rows = filt.map(function(p) {
+    var when = p.at ? new Date(p.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+    return '<tr><td style="max-width:300px">' + (p.link ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.post) + '</a>' : esc(p.post)) +
+      (p.overlaps ? ' <span class="ct-pill warn" title="' + esc(p.overlapNote) + '">overlap</span>' : '') + '</td>' +
+      '<td>' + when + '</td><td>' + esc(p.format || '') + '</td><td>' + esc(p.angle || '') + '</td>' +
+      '<td class="r">' + ctNum(p.views) + '</td><td class="r">' + ctNum(p.reach) + '</td><td class="r">' + (p.eng == null ? '·' : p.eng.toFixed(1) + '%') + '</td>' +
+      '<td class="r"><b>' + ctSigned(p.extraVisits) + '</b></td><td class="r">' + ctSigned(p.extraApps) + '</td></tr>';
+  }).join('');
+  var fmtBtns = '<div class="an-seg">' + formats.map(function(f) { return '<button class="' + (ctFormat === f ? 'on' : '') + '" onclick="ctSetFormat(\'' + esc(f) + '\')">' + esc(f) + '</button>'; }).join('') + '</div>';
+  var board = '<div class="an-card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div class="an-title" style="margin:0">Post scoreboard</div>' + fmtBtns + '</div>' +
+    '<div class="ct-scroll"><table class="ct-table"><thead><tr>' + th('post', 'Post') + th('at', 'Posted') + th('format', 'Format') + th('angle', 'Angle') + th('views', 'Views', 1) + th('reach', 'Reach', 1) + th('eng', 'Engagement', 1) + th('extraVisits', 'Extra visits', 1) + th('extraApps', 'Extra apps', 1) + '</tr></thead><tbody>' + (rows || '<tr><td colspan="9" style="color:var(--text-muted)">No posts yet</td></tr>') + '</tbody></table></div>' +
+    '<div class="ct-sub">Click a heading to sort. Extra visits and applications are the lift in the 72 hours after posting compared with the usual level. Posts before 22 Jul have no site data. Applications before 26 Oct come from Tally and are added separately.</div></div>';
+
+  // Wins, calls, ICP
+  var wins = (d.wins || []).filter(function(w) { return w.consent; });
+  var winsHTML = '<div class="an-card"><div class="an-title">Wins cleared for content <span class="ct-pill">' + wins.length + '</span></div>' +
+    (wins.length ? wins.map(function(w) { return '<div class="ct-item" style="display:block"><div style="font-weight:600">' + esc(w.win) + '</div><div class="ct-sub">' + esc(w.member) + (w.where ? ' · ' + esc(w.where) : '') + '</div></div>'; }).join('') : '<div class="ct-sub">None cleared yet</div>') + '</div>';
+  var calls = d.calls || [];
+  var callsHTML = '<div class="an-card"><div class="an-title">Call insights <span class="ct-pill">' + calls.length + '</span></div>' +
+    (calls.length ? calls.slice(0, 6).map(function(c) { return '<div class="ct-item" style="display:block"><div style="font-weight:600">' + esc(c.call) + '</div><div class="ct-sub">' + esc((c.reasons || c.objections || c.summary || '').slice(0, 140)) + '</div></div>'; }).join('') : '<div class="ct-sub">Call insights arrive once the Fathom key is connected</div>') + '</div>';
+  var icp = (d.icp || []).map(function(i) { return '<div class="ct-item"><span class="t"><a href="' + esc(i.url) + '" target="_blank" rel="noopener">' + esc(i.version) + '</a></span><span class="ct-pill">' + esc(i.status || '') + '</span></div>'; }).join('');
+  var icpHTML = '<div class="an-card"><div class="an-title">ICP versions</div>' + (icp || '<div class="ct-sub">None yet</div>') + '</div>';
+
+  el.innerHTML = head + cards + rec + board + '<div class="ct-two">' + winsHTML + callsHTML + '</div>' + icpHTML;
 }
 
 

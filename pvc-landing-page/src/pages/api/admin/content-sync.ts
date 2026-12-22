@@ -109,7 +109,7 @@ async function run(request: Request): Promise<Response> {
   const offset = Number(p.get('offset') ?? 0), limit = Math.min(Number(p.get('limit') ?? 15), 30);
   const log: string[] = [];
   try {
-    const media = (await listMedia(IG_TOKEN)).filter(m => m.media_product_type !== 'STORY');
+    const media = (await listMedia(IG_TOKEN, IG_USER)).filter(m => m.media_product_type !== 'STORY');
     const times: PostTime[] = media.map(m => ({ id: m.id, at: Date.parse(m.timestamp) }));
     const nameOf = new Map(media.map(m => [m.id, (m.caption ?? '').split('\n')[0].slice(0, 40) || m.id]));
     const earliest = new Date(Math.min(...times.map(t => t.at), Date.now()) - 15 * 864e5).toISOString().slice(0, 10);

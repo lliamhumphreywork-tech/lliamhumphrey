@@ -1,5 +1,7 @@
-// Instagram API with Instagram Login (graph.instagram.com). Token and user id come from env.
-const BASE = 'https://graph.instagram.com/v23.0';
+// Instagram API. Newer Meta apps use "Unified login" (Facebook Login for Business) with a
+// system-user token, which talks to graph.facebook.com using the Instagram business account id.
+// Set IG_API_BASE=https://graph.instagram.com/v23.0 only if you hold an Instagram Login token.
+const BASE = (import.meta.env.IG_API_BASE as string | undefined) ?? 'https://graph.facebook.com/v23.0';
 
 export interface IgMedia { id: string; caption?: string; media_type: string; media_product_type?: string; permalink: string; timestamp: string }
 
@@ -13,10 +15,10 @@ async function ig(path: string, token: string, params: Record<string, string> = 
   return json;
 }
 
-export async function listMedia(token: string, max = 500): Promise<IgMedia[]> {
+export async function listMedia(token: string, userId: string, max = 500): Promise<IgMedia[]> {
   const out: IgMedia[] = [];
   let next: string | null = null;
-  let page = await ig('/me/media', token, { fields: 'id,caption,media_type,media_product_type,permalink,timestamp', limit: '50' });
+  let page = await ig(`/${userId}/media`, token, { fields: 'id,caption,media_type,media_product_type,permalink,timestamp', limit: '50' });
   for (;;) {
     out.push(...(page.data ?? []));
     next = page.paging?.next ?? null;
@@ -56,11 +58,11 @@ export async function accountDay(userId: string, token: string, day: string) {
   };
   const [profileVisits, linkTaps] = await Promise.all([get('profile_views'), get('profile_links_taps')]);
   let followers: number | null = null;
-  try { followers = Number((await ig('/me', token, { fields: 'followers_count' })).followers_count ?? 0); } catch { /* ignore */ }
+  try { followers = Number((await ig(`/${userId}`, token, { fields: 'followers_count' })).followers_count ?? 0); } catch { /* ignore */ }
   return { profileVisits, linkTaps, followers };
 }
 
-// Long-lived tokens last 60 days. Returns the new token (must then be saved in Vercel env).
+// Only for Instagram Login tokens (60 days). System-user tokens never expire, so no refresh is needed.
 export async function refreshToken(token: string) {
   return ig('https://graph.instagram.com/refresh_access_token', token, { grant_type: 'ig_refresh_token' });
 }

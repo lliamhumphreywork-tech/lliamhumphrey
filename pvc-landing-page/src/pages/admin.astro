@@ -970,7 +970,7 @@ function esc(s) {
 }
 
 // ── Status select HTML ──
-var CRM_STATUSES = ['Pending Review','In Conversation','Accepted','Call Booked','Call Done','Lost / Dead Lead','Rejected','Member','Free Community Funnel','Applied','Invited','Confirmed','Paid','Attended','No-Show','Daily Briefing'];
+var CRM_STATUSES = ['Pending Review','In Conversation','Accepted','Call Booked','Call Done','Lost / Dead Lead','Not a Fit','Rejected','Member','Free Community Funnel','Applied','Invited','Confirmed','Paid','Attended','No-Show','Daily Briefing'];
 var MEMBER_STATUSES = ['Active','Alumni','Churned','Paused'];
 
 function statusSelect(id, current, options) {
@@ -990,6 +990,7 @@ function briefStatusBadge(status) {
     'Member':          'background:#ede9fe;color:#5b21b6',
     'Rejected':        'background:#fee2e2;color:#991b1b',
     'Lost / Dead Lead':'background:#e5e7eb;color:#111',
+    'Not a Fit':       'background:#e5e7eb;color:#111',
     'In Conversation': 'background:#dbeafe;color:#1e40af',
     'Call Booked':     'background:#dbeafe;color:#1e40af',
     'Call Done':       'background:#d1fae5;color:#065f46',
@@ -1240,7 +1241,7 @@ function pipelineGroup(l) {
   if (['Applied'].indexOf(st) >= 0) return 'New';
   if (['In Conversation','Accepted','Call Booked','Call Done','Invited','Confirmed'].indexOf(st) >= 0) return 'In conversation';
   if (['Paid','Member','Attended'].indexOf(st) >= 0) return 'Won';
-  if (['Rejected','No-Show','Lost / Dead Lead'].indexOf(st) >= 0) return 'Closed';
+  if (['Rejected','No-Show','Lost / Dead Lead','Not a Fit'].indexOf(st) >= 0) return 'Closed';
   return 'Other';
 }
 var PIPE_ORDER = ['Needs your decision','New','In conversation','Won','Other','Closed'];
@@ -2180,7 +2181,7 @@ function openAppDrawer(l) {
       actions.innerHTML =
         '<button class="action-btn action-btn-accept" id="onboard-btn-' + l.id + '" onclick="runOnboard(\'' + esc(l.id) + '\',\'' + email + '\',\'' + esc(l.n || '') + '\',this)">Onboard with Susan</button>' +
         '<span id="onboard-status-' + l.id + '" style="font-size:12px;color:var(--text-muted);align-self:center"></span>';
-    } else if (l.status !== 'Rejected' && l.status !== 'Member' && l.status !== 'Lost / Dead Lead') {
+    } else if (l.status !== 'Rejected' && l.status !== 'Member' && l.status !== 'Lost / Dead Lead' && l.status !== 'Not a Fit') {
       actions.innerHTML =
         '<button class="action-btn action-btn-accept" onclick="decideApplication(\'' + l.id + '\',\'accept\',\'' + email + '\',\'' + firstName + '\',this.closest(\'.drawer-actions\'))">Accept</button>' +
         '<button class="action-btn action-btn-conversation" onclick="decideApplication(\'' + l.id + '\',\'conversation\',\'' + email + '\',\'' + firstName + '\',this.closest(\'.drawer-actions\'))">In Conversation</button>' +

@@ -6,7 +6,7 @@ import { FORMS, fetchSubmissions, readSubmission, isTestEmail } from '../../../l
 
 // Daily sync: Instagram posts -> Content HQ Posts (numbers + lift). Does nothing until IG env vars exist.
 //   GET/POST /api/admin/content-sync                       recent posts (last 30 days) + yesterday's account numbers
-//   Each run also pulls in older posts that are not in Notion yet (up to ~12 per run), so the history
+//   Each run also pulls in older posts that are new or not yet scored with calls and closes (up to ~12 per run), so the history
 //   fills itself over a few runs. Press Run on the cron in Vercel to speed that up.
 //   .../content-sync?backfill=1&offset=0&limit=15          manual paging through every post (run until done:true)
 const ADMIN_KEY   = import.meta.env.ADMIN_KEY ?? '';
@@ -99,14 +99,15 @@ async function upsertPost(m: IgMedia, ins: Record<string, number>, lift: ReturnT
   return 'created';
 }
 
-async function existingMediaIds(): Promise<Set<string>> {
-  const ids = new Set<string>();
+// media id -> whether it already has funnel numbers (calls booked)
+async function existingMediaIds(): Promise<Map<string, boolean>> {
+  const ids = new Map<string, boolean>();
   let cursor: string | undefined;
   do {
     const r = await notion(`/databases/${POSTS_DB}/query`, 'POST', { page_size: 100, start_cursor: cursor });
     for (const pg of r.results ?? []) {
       const t = pg.properties?.['IG media ID']?.rich_text?.[0]?.plain_text;
-      if (t) ids.add(t);
+      if (t) ids.set(t, pg.properties?.['Calls booked']?.number != null);
     }
     cursor = r.has_more ? r.next_cursor : undefined;
   } while (cursor);
@@ -189,7 +190,7 @@ async function run(request: Request): Promise<Response> {
     } else {
       const recent = media.filter(m => Date.parse(m.timestamp) >= cutoff);
       const have = await existingMediaIds();
-      const older = media.filter(m => Date.parse(m.timestamp) < cutoff && !have.has(m.id)).slice(0, 12);
+      const older = media.filter(m => Date.parse(m.timestamp) < cutoff && (!have.has(m.id) || (have.get(m.id) === false && Date.parse(m.timestamp) >= SITE_DATA_FROM))).slice(0, 12);   // new, or not yet scored with calls and closes
       pool = [...recent, ...older];
       log.push(`recent ${recent.length}, older not yet in Notion ${older.length}`);
     }

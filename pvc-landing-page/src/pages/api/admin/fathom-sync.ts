@@ -5,8 +5,7 @@ import { classifyCall, redact } from '../../../lib/call-insights';
 
 // Fathom -> Content HQ > Call Insights. Application, onboarding and sales calls only, with phone numbers,
 // emails and money figures stripped before anything reaches Notion.
-//   GET/POST /api/admin/fathom-sync                          calls from the last 3 days (daily cron)
-//   .../fathom-sync?backfill=1                               everything since 1 Jul, up to 25 new calls per run (also automatic while the table is nearly empty)
+//   GET/POST /api/admin/fathom-sync    scans everything since 1 Jul, adds up to 25 new calls per run (daily cron or press Run)
 const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
 const CRON_SECRET = import.meta.env.CRON_SECRET ?? '';
 const FATHOM = import.meta.env.FATHOM_API_KEY ?? '';
@@ -66,13 +65,10 @@ async function run(request: Request): Promise<Response> {
   if (!FATHOM) return json({ configured: false, message: 'Set FATHOM_API_KEY to turn the Fathom sync on' });
 
   const p = new URL(request.url).searchParams;
-  // Backfill by request, or automatically while Call Insights is nearly empty (so one press of Run starts the history)
-  let backfill = p.get('backfill') === '1';
-  if (!backfill) {
-    const have = await notion(`/databases/${CALLS_DB}/query`, 'POST', { page_size: 10 }).catch(() => null);
-    if (have && (have.results ?? []).length < 10) backfill = true;
-  }
-  const createdAfter = backfill ? '2026-07-01T00:00:00Z' : new Date(Date.now() - 3 * 864e5).toISOString();
+  // Always scan from 1 Jul, newest first. Calls already in Notion are skipped, so a daily run only adds what is new
+  // and a first run works through the history 25 calls at a time.
+  const backfill = true;
+  const createdAfter = '2026-07-01T00:00:00Z';
   const counts = { created: 0, exists: 0, skipped: 0 };
   try {
     const started = Date.now();

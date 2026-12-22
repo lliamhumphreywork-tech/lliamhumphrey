@@ -53,7 +53,11 @@ function mapFormat(m: IgMedia): string {
   return m.media_type === 'CAROUSEL_ALBUM' ? 'Carousel' : 'Image';
 }
 
+// PostHog has no site data before this, so lift for older posts would read as a false zero
+const SITE_DATA_FROM = Date.parse('2026-07-22T00:00:00+02:00');
+
 async function upsertPost(m: IgMedia, ins: Record<string, number>, lift: ReturnType<typeof computeLift>, nameOf: Map<string, string>) {
+  const noData = Date.parse(m.timestamp) < SITE_DATA_FROM;
   const found = await notion(`/databases/${POSTS_DB}/query`, 'POST', {
     filter: { property: 'IG media ID', rich_text: { equals: m.id } }, page_size: 1,
   });
@@ -64,8 +68,8 @@ async function upsertPost(m: IgMedia, ins: Record<string, number>, lift: ReturnT
     'Shares': { number: ins.shares ?? null }, 'Saves': { number: ins.saved ?? null },
     'Views': { number: ins.views ?? null }, 'Reach': { number: ins.reach ?? null },
     'Profile visits': { number: ins.profile_visits ?? null }, 'Follows': { number: ins.follows ?? null },
-    'Baseline visits per hour': { number: lift.baselineVisitsPerHour },
-    'Extra site visits': { number: lift.extraVisits }, 'Extra applications': { number: lift.extraApplications },
+    'Baseline visits per hour': { number: noData ? null : lift.baselineVisitsPerHour },
+    'Extra site visits': { number: noData ? null : lift.extraVisits }, 'Extra applications': { number: noData ? null : lift.extraApplications },
     'Overlaps another post': { checkbox: lift.overlaps.length > 0 },
     'Overlap note': rt(lift.overlaps.length ? `Also went live inside this window: ${lift.overlaps.map(i => nameOf.get(i) ?? i).join('; ')}` : ''),
     'Last synced': { date: { start: new Date().toISOString() } },

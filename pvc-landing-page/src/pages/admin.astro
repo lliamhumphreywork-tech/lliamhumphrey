@@ -594,6 +594,48 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     .conn-match { font-family: var(--g); font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
     .conn-why { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; font-style: italic; }
     .conn-intro { font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5; }
+    /* ── Analytics (Whop-style) ── */
+    .an-head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+    .an-seg { display:inline-flex; background:#fff; border:1px solid var(--border-l); border-radius:10px; padding:3px; }
+    .an-seg button { font-family:var(--s); font-size:13px; color:var(--text-secondary); background:none; border:0; padding:6px 14px; border-radius:7px; cursor:pointer; }
+    .an-seg button.on { background:var(--navy); color:#fff; }
+    .an-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
+    .an-grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
+    .an-card { background:#fff; border:1px solid var(--border-l); border-radius:14px; padding:18px 20px; min-width:0; }
+    .an-label { font-size:13px; color:var(--text-secondary); margin-bottom:6px; }
+    .an-num { font-family:var(--g); font-size:30px; font-weight:700; color:var(--text-primary); line-height:1.1; font-variant-numeric:tabular-nums; }
+    .an-delta { display:inline-block; font-size:12px; font-weight:600; margin-top:6px; }
+    .an-delta.up { color:#1f9d6b; } .an-delta.down { color:#c94a5c; } .an-delta.flat { color:var(--text-muted); }
+    .an-kpi-row { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
+    .an-spark { width:92px; height:40px; flex:none; }
+    .an-title { font-size:14px; font-weight:600; color:var(--text-primary); margin-bottom:14px; }
+    .an-funnel { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; align-items:start; }
+    .an-step .bar-wrap { height:150px; display:flex; align-items:flex-end; background:var(--border-ll); border-radius:10px; overflow:hidden; }
+    .an-step .bar { width:100%; background:linear-gradient(to top,var(--navy),var(--blue)); border-radius:10px 10px 0 0; min-height:3px; }
+    .an-step .n { font-family:var(--g); font-size:20px; font-weight:700; margin-top:10px; color:var(--text-primary); font-variant-numeric:tabular-nums; }
+    .an-step .s { font-size:12px; color:var(--text-secondary); }
+    .an-step .p { font-size:11px; color:var(--text-muted); margin-top:2px; }
+    .an-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--border-ll); font-size:13px; }
+    .an-row:first-of-type { border-top:0; }
+    .an-row .nm { flex:1; font-weight:500; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-primary); }
+    .an-row .tr { flex:0 0 70px; height:5px; background:var(--border-ll); border-radius:99px; overflow:hidden; }
+    .an-row .tr i { display:block; height:100%; background:var(--blue); border-radius:99px; }
+    .an-row .pc { width:38px; text-align:right; color:var(--text-secondary); font-variant-numeric:tabular-nums; }
+    .an-row .ct { width:34px; text-align:right; font-weight:600; color:var(--text-primary); font-variant-numeric:tabular-nums; }
+    .an-colhead { display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted); padding-bottom:8px; border-bottom:1px solid var(--border-l); }
+    .an-heat { display:grid; grid-template-columns:repeat(24,1fr); gap:3px; }
+    .an-heat i { aspect-ratio:1; border-radius:3px; background:var(--border-ll); display:block; }
+    .an-heat-lbl { display:grid; grid-template-columns:30px 1fr; gap:6px; align-items:center; margin-bottom:3px; font-size:10px; color:var(--text-muted); }
+    .an-busy { font-family:var(--s); font-size:22px; font-weight:700; margin-bottom:12px; color:var(--text-primary); }
+    .an-busy span { color:var(--text-muted); }
+    .an-live { display:flex; gap:10px; padding:9px 0; border-top:1px solid var(--border-ll); font-size:13px; }
+    .an-live:first-of-type { border-top:0; }
+    .an-live .dot { width:8px; height:8px; border-radius:50%; background:#1f9d6b; margin-top:5px; flex:none; }
+    .an-live .what { font-weight:600; color:var(--text-primary); }
+    .an-live .sub { color:var(--text-muted); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .an-live .tm { margin-left:auto; color:var(--text-muted); font-size:12px; flex:none; }
+    @media (max-width: 1000px) { .an-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 760px) { .an-grid2 { grid-template-columns:minmax(0,1fr); } .an-funnel { gap:8px; } .an-step .bar-wrap { height:110px; } .an-step .n { font-size:16px; } }
   </style>
 </head>
 <body>
@@ -1182,188 +1224,113 @@ function parseAIAssessment(notes) {
 
 
 // ── Analytics ──
-function loadAnalytics() {
+var anRange = '7d';
+function loadAnalytics(range) {
+  if (range) anRange = range;
   var el = document.getElementById('tab-analytics');
   el.innerHTML = '<div class="spinner"></div>';
-  api('/api/admin/posthog').catch(function() { return { noKey: true }; }).then(function(ph) {
-    appData.posthog = ph;
-    renderAnalytics(ph);
-  }).catch(function(e) {
-    el.innerHTML = '<div class="empty-state"><p>' + esc(e.message) + '</p></div>';
+  api('/api/admin/analytics-overview?range=' + anRange).catch(function(e) { return { error: e.message }; }).then(function(d) {
+    appData.analytics = d;
+    renderAnalytics(d);
   });
 }
 
-function renderAnalytics(ph) {
+function renderAnalytics(d) {
   var el = document.getElementById('tab-analytics');
-  ph = ph || {};
+  d = d || {};
+  var head =
+    '<div class="an-head"><div><div class="page-title" style="margin-bottom:2px">Analytics</div>' +
+    '<div class="page-sub" style="margin-bottom:0">privatevictoriesclub.com, South Africa time</div></div>' +
+    '<div style="display:flex;gap:10px;align-items:center"><div class="an-seg">' +
+    [['today','Today'],['7d','7 days'],['30d','30 days']].map(function(p) {
+      return '<button class="' + (anRange === p[0] ? 'on' : '') + '" onclick="loadAnalytics(\'' + p[0] + '\')">' + p[1] + '</button>';
+    }).join('') + '</div><button class="refresh-btn" onclick="loadAnalytics()">Refresh</button></div></div>';
 
-  if (ph.noKey) {
-    el.innerHTML = '<div class="page-title">Analytics</div><div class="page-sub">Deep analytics via PostHog — landing page, apply funnel, UTMs</div>' +
-      '<div class="card"><div class="empty-state" style="padding:20px"><p>Add <code>POSTHOG_API_KEY</code> in Vercel to see analytics</p></div></div>';
+  if (d.noKey || d.error) {
+    el.innerHTML = head + '<div class="an-card"><div class="empty-state" style="padding:20px"><p>' +
+      (d.noKey ? 'Add <code>POSTHOG_API_KEY</code> in Vercel to see analytics' : 'PostHog error: ' + esc(d.error)) + '</p></div></div>';
     return;
   }
-  if (ph.error) {
-    el.innerHTML = '<div class="page-title">Analytics</div><div class="page-sub">Deep analytics via PostHog — landing page, apply funnel, UTMs</div>' +
-      '<div class="card"><div class="empty-state" style="padding:20px"><p>PostHog error: ' + esc(ph.error) + '</p></div></div>';
-    return;
+
+  function spark(points, color) {
+    var v = (points || []).map(function(p) { return p.v; });
+    if (v.length < 2) return '<svg class="an-spark" viewBox="0 0 92 40"></svg>';
+    var max = Math.max.apply(null, v), min = Math.min.apply(null, v), span = Math.max(1, max - min);
+    var pts = v.map(function(n, i) { return (i / (v.length - 1) * 90 + 1).toFixed(1) + ',' + (36 - ((n - min) / span) * 32).toFixed(1); });
+    return '<svg class="an-spark" viewBox="0 0 92 40" preserveAspectRatio="none"><polygon points="1,38 ' + pts.join(' ') + ' 91,38" fill="' + color + '" opacity="0.12"/>' +
+      '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+  function delta(cur, prev) {
+    if (!prev && !cur) return '<span class="an-delta flat">no change</span>';
+    if (!prev) return '<span class="an-delta up">new</span>';
+    var pct = Math.round((cur - prev) / prev * 100);
+    if (pct === 0) return '<span class="an-delta flat">no change</span>';
+    return '<span class="an-delta ' + (pct > 0 ? 'up' : 'down') + '">' + (pct > 0 ? '▲ ' : '▼ ') + Math.abs(pct) + '% vs prev.</span>';
+  }
+  function kpi(label, value, prev, series, color, text) {
+    return '<div class="an-card"><div class="an-label">' + label + '</div><div class="an-kpi-row"><div>' +
+      '<div class="an-num">' + (text != null ? text : Number(value).toLocaleString()) + '</div>' + delta(value, prev) + '</div>' + spark(series, color) + '</div></div>';
+  }
+  function listCard(title, colA, colB, rows, withPct) {
+    var max = Math.max.apply(null, rows.map(function(r) { return r.visitors; }).concat([1]));
+    var total = rows.reduce(function(a, r) { return a + r.visitors; }, 0) || 1;
+    return '<div class="an-card"><div class="an-title">' + title + '</div>' +
+      '<div class="an-colhead"><span>' + colA + '</span><span>' + colB + '</span></div>' +
+      (rows.length ? rows.map(function(r) {
+        return '<div class="an-row"><div class="nm">' + esc(r.name) + '</div><div class="tr"><i style="width:' + Math.round(r.visitors / max * 100) + '%"></i></div>' +
+          '<div class="pc">' + Math.round(r.visitors / total * 100) + '%</div><div class="ct">' + r.visitors.toLocaleString() + '</div></div>';
+      }).join('') : '<div style="padding:18px 0;color:var(--text-muted);font-size:13px">No data in this period</div>') + '</div>';
   }
 
-  // ── Helpers ──
-  function minibar(val, max) {
-    var pct = Math.max(4, Math.round((val / Math.max(1, max)) * 100));
-    return '<div style="flex:1;min-width:60px;background:var(--border);border-radius:99px;height:4px"><div style="width:' + pct + '%;background:var(--navy);border-radius:99px;height:4px"></div></div>';
-  }
-  function trendChart(trend, color) {
-    var max = Math.max(1, Math.max.apply(null, (trend || []).map(function(d) { return d.count; })));
-    return (trend || []).map(function(d) {
-      var pct = Math.max(6, Math.round((d.count / max) * 100));
-      return '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1">' +
-        '<div style="font-size:9px;color:var(--text-muted);font-variant-numeric:tabular-nums">' + d.count + '</div>' +
-        '<div style="display:flex;align-items:flex-end;height:32px;width:100%;justify-content:center">' +
-          '<div style="width:4px;background:' + (color || 'var(--navy)') + ';border-radius:99px;height:' + pct + '%;opacity:0.85"></div>' +
-        '</div>' +
-        '<div style="font-size:9px;color:var(--text-muted)">' + esc(d.date) + '</div>' +
-      '</div>';
-    }).join('');
-  }
-  function sectionLabel(t) {
-    return '<div style="font-family:var(--g);font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text-muted);margin:20px 0 10px">' + t + '</div>';
-  }
+  var k = d.kpis || {}, s = d.series || {};
+  var visitors = k.visitors || { value: 0, prev: 0 }, apps = k.applications || { value: 0, prev: 0 };
+  var conv = visitors.value ? (apps.value / visitors.value * 100) : 0;
+  var convPrev = visitors.prev ? (apps.prev / visitors.prev * 100) : 0;
+  var kpis = '<div class="an-kpis">' +
+    kpi('Visitors', visitors.value, visitors.prev, s.visitors, '#7c3f8a') +
+    kpi('Page views', (k.pageviews || {}).value || 0, (k.pageviews || {}).prev || 0, s.pageviews, '#7c3f8a') +
+    kpi('Applications', apps.value, apps.prev, s.applications, '#2da878') +
+    kpi('Visitor to application', conv, convPrev, null, '#7c3f8a', conv.toFixed(1) + '%') + '</div>';
 
-  // ── Funnel ──
-  var funnel = ph.funnel || [];
-  var funnelTop = funnel[0] ? funnel[0].count : 1;
-  var funnelHTML = funnel.map(function(step, i) {
-    var pct = funnelTop > 0 ? Math.round((step.count / funnelTop) * 100) : 0;
-    var fromPrev = (i > 0 && funnel[i-1].count > 0) ? Math.round((step.count / funnel[i-1].count) * 100) : null;
-    var dropLabel = fromPrev !== null ? '<span style="font-size:10px;color:' + (fromPrev < 50 ? '#ef4444' : '#10b981') + ';margin-left:8px">↓ ' + fromPrev + '% from prev</span>' : '';
-    return '<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)">' +
-      '<div style="width:160px;font-size:12px;color:var(--text)">' + esc(step.label) + dropLabel + '</div>' +
-      '<div style="flex:1">' + minibar(step.count, funnelTop) + '</div>' +
-      '<div style="width:50px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;font-size:13px">' + step.count.toLocaleString() + '</div>' +
-      '<div style="width:38px;text-align:right;font-size:11px;color:var(--text-muted)">' + pct + '%</div>' +
-    '</div>';
+  var fun = d.funnel || [], top = Math.max(1, fun[0] ? fun[0].count : 1);
+  var funnel = '<div class="an-card" style="margin-bottom:14px"><div class="an-title">Conversion</div><div class="an-funnel">' +
+    fun.map(function(f, i) {
+      var h = Math.max(2, Math.round(f.count / top * 100));
+      var fromPrev = i > 0 && fun[i - 1].count > 0 ? Math.round(f.count / fun[i - 1].count * 100) + '% of previous' : (i === 0 ? 'Start' : '');
+      return '<div class="an-step"><div class="bar-wrap"><div class="bar" style="height:' + h + '%"></div></div>' +
+        '<div class="n">' + f.count.toLocaleString() + '</div><div class="s">' + esc(f.label) + '</div><div class="p">' + fromPrev + '</div></div>';
+    }).join('') + '</div></div>';
+
+  var pages = (d.pages || []).map(function(p) { return { name: p.path, visitors: p.visitors }; });
+  var heat = d.heatmap || [], hmax = 1, grid = {}, busiest = null;
+  heat.forEach(function(h) { grid[h.dow + '-' + h.hour] = h.n; if (h.n > hmax) { hmax = h.n; busiest = h; } });
+  var days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var heatHTML = days.map(function(dn, di) {
+    var cells = '';
+    for (var h = 0; h < 24; h++) {
+      var n = grid[(di + 1) + '-' + h] || 0;
+      var a = n ? 0.18 + 0.82 * (n / hmax) : 0;
+      cells += '<i title="' + dn + ' ' + (h < 10 ? '0' : '') + h + ':00 · ' + n + ' views" style="' + (n ? 'background:rgba(124,63,138,' + a.toFixed(2) + ')' : '') + '"></i>';
+    }
+    return '<div class="an-heat-lbl"><span>' + dn + '</span><div class="an-heat">' + cells + '</div></div>';
   }).join('');
+  var busyTxt = busiest ? days[busiest.dow - 1] + ' ' + (busiest.hour < 10 ? '0' : '') + busiest.hour + ' <span>busiest time</span>' : '<span>No traffic yet</span>';
 
-  // ── Landing trend bars ──
-  var landing = ph.landing || {};
-  var apply   = ph.apply || {};
-  var landingTrendHTML = trendChart(landing.trend7, 'var(--navy)');
-  var applyTrendHTML   = trendChart(apply.trend7, '#6366f1');
+  var evName = { '$pageview': 'Visited page', application_submitted: 'Submitted application', call_booked: 'Booked a call',
+    payment_completed: 'Paid', apply_cta_scrolled_past: 'Reached the apply button' };
+  var liveHTML = (d.live || []).map(function(e) {
+    var path = e.url ? e.url.replace(/^https?:\/\/[^/]+/, '') || '/' : '';
+    var t = e.at ? e.at.slice(11, 16) : '';
+    return '<div class="an-live"><span class="dot"></span><div style="min-width:0"><div class="what">' + esc(evName[e.event] || e.event) + '</div>' +
+      '<div class="sub">' + esc(path) + (e.city ? ' · ' + esc(e.city) : '') + '</div></div><div class="tm">' + esc(e.at ? e.at.slice(5, 10) + ' ' + t : '') + '</div></div>';
+  }).join('') || '<div style="padding:18px 0;color:var(--text-muted);font-size:13px">No recent events</div>';
 
-  // ── UTM source table ──
-  var srcMax = Math.max(1, Math.max.apply(null, (ph.utmSources || []).map(function(r) { return r.views; })));
-  var utmSrcHTML = (ph.utmSources || []).map(function(r) {
-    var conv = r.views > 0 ? ((r.submitted / r.views) * 100).toFixed(1) : '0.0';
-    return '<tr>' +
-      '<td style="font-size:12px;padding:6px 0">' + esc(r.source) + '</td>' +
-      '<td style="padding:6px 8px">' + minibar(r.views, srcMax) + '</td>' +
-      '<td style="text-align:right;font-variant-numeric:tabular-nums;font-size:12px;padding:6px 0">' + r.views.toLocaleString() + '</td>' +
-      '<td style="text-align:right;font-size:12px;padding:6px 0 6px 12px;color:#6b7280">' + r.submitted + '</td>' +
-      '<td style="text-align:right;font-size:11px;padding:6px 0 6px 8px;color:' + (parseFloat(conv) > 5 ? '#10b981' : '#6b7280') + '">' + conv + '%</td>' +
-    '</tr>';
-  }).join('');
-
-  // ── UTM campaign table ──
-  var campMax = Math.max(1, Math.max.apply(null, (ph.utmCampaigns || []).map(function(r) { return r.views; })));
-  var utmCampHTML = (ph.utmCampaigns || []).map(function(r) {
-    var conv = r.views > 0 ? ((r.submitted / r.views) * 100).toFixed(1) : '0.0';
-    return '<tr>' +
-      '<td style="font-size:12px;padding:6px 0;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(r.campaign) + '</td>' +
-      '<td style="padding:6px 8px">' + minibar(r.views, campMax) + '</td>' +
-      '<td style="text-align:right;font-variant-numeric:tabular-nums;font-size:12px;padding:6px 0">' + r.views.toLocaleString() + '</td>' +
-      '<td style="text-align:right;font-size:12px;padding:6px 0 6px 12px;color:#6b7280">' + r.submitted + '</td>' +
-      '<td style="text-align:right;font-size:11px;padding:6px 0 6px 8px;color:' + (parseFloat(conv) > 5 ? '#10b981' : '#6b7280') + '">' + conv + '%</td>' +
-    '</tr>';
-  }).join('');
-
-  // ── UTM medium pills ──
-  var medMax = Math.max(1, Math.max.apply(null, (ph.utmMediums || []).map(function(r) { return r.views; })));
-  var utmMedHTML = (ph.utmMediums || []).map(function(r) {
-    var pct = Math.round((r.views / medMax) * 100);
-    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">' +
-      '<div style="width:80px;font-size:11px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(r.medium) + '</div>' +
-      '<div style="flex:1">' + minibar(r.views, medMax) + '</div>' +
-      '<div style="font-size:11px;font-variant-numeric:tabular-nums;color:var(--text-muted)">' + r.views.toLocaleString() + '</div>' +
-    '</div>';
-  }).join('');
-
-  el.innerHTML =
-    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">' +
-      '<div class="page-title" style="margin-bottom:0">Analytics</div>' +
-      '<button class="refresh-btn" onclick="loaded.analytics=false;loadAnalytics()">Refresh</button>' +
-    '</div>' +
-    '<div class="page-sub">Landing page, apply funnel, UTMs — last 30 days (PostHog)</div>' +
-
-    // ── Full Funnel ──
-    '<div class="card">' +
-      '<div class="card-title">Full Conversion Funnel — 30 days</div>' +
-      funnelHTML +
-    '</div>' +
-
-    // ── Landing Page ──
-    '<div class="card">' +
-      '<div class="card-title">Landing Page (/)</div>' +
-      '<div class="stat-grid" style="margin-bottom:16px">' +
-        '<div class="stat-card"><div class="stat-label">Pageviews (7d)</div><div class="stat-num">' + (landing.pv7 || 0).toLocaleString() + '</div></div>' +
-        '<div class="stat-card"><div class="stat-label">Pageviews (30d)</div><div class="stat-num">' + (landing.pv30 || 0).toLocaleString() + '</div></div>' +
-        '<div class="stat-card"><div class="stat-label">Unique visitors (30d)</div><div class="stat-num">' + (landing.uv30 || 0).toLocaleString() + '</div></div>' +
-        '<div class="stat-card"><div class="stat-label">CTA scrolled past (30d)</div><div class="stat-num">' + (landing.ctaScrolled30 || 0).toLocaleString() + '</div></div>' +
-        '<div class="stat-card"><div class="stat-label">CTA button clicks (30d)</div><div class="stat-num">' + (landing.ctaClicks30 || 0).toLocaleString() + '</div></div>' +
-        '<div class="stat-card"><div class="stat-label">CTA → Apply conv.</div><div class="stat-num">' + (landing.pv30 > 0 ? Math.round(((ph.apply || {}).pv30 || 0) / landing.pv30 * 100) : 0) + '%</div></div>' +
-      '</div>' +
-      sectionLabel('Daily visits — 7 days') +
-      '<div style="display:flex;align-items:stretch;gap:2px;padding:12px 8px;background:var(--bg-card);border-radius:8px">' + (landingTrendHTML || '<p class="td-muted" style="padding:8px">No trend data</p>') + '</div>' +
-    '</div>' +
-
-    // ── Apply Page ──
-    '<div class="card">' +
-      '<div class="card-title">Apply Page (/apply)</div>' +
-      '<div class="stat-grid" style="margin-bottom:16px">' +
-        '<div class="stat-card"><div class="stat-label">Visits (7d)</div><div class="stat-num">' + (apply.pv7 || 0).toLocaleString() + '</div></div>' +
-        '<div class="stat-card"><div class="stat-label">Visits (30d)</div><div class="stat-num">' + (apply.pv30 || 0).toLocaleString() + '</div></div>' +
-        '<div class="stat-card"><div class="stat-label">Submissions (30d)</div><div class="stat-num">' + (apply.submitted30 || 0).toLocaleString() + '</div></div>' +
-        '<div class="stat-card"><div class="stat-label">Visit → submit rate</div><div class="stat-num">' + (apply.convRate || 0) + '%</div></div>' +
-      '</div>' +
-      sectionLabel('Daily visits — 7 days') +
-      '<div style="display:flex;align-items:stretch;gap:2px;padding:12px 8px;background:var(--bg-card);border-radius:8px">' + (applyTrendHTML || '<p class="td-muted" style="padding:8px">No trend data</p>') + '</div>' +
-    '</div>' +
-
-    // ── UTM Sources ──
-    '<div class="card">' +
-      '<div class="card-title">UTM Sources — 30 days</div>' +
-      '<table style="width:100%;border-collapse:collapse">' +
-        '<thead><tr>' +
-          '<th style="text-align:left;font-size:10px;font-weight:600;color:var(--text-muted);padding-bottom:6px">Source</th>' +
-          '<th></th>' +
-          '<th style="text-align:right;font-size:10px;font-weight:600;color:var(--text-muted);padding-bottom:6px">Views</th>' +
-          '<th style="text-align:right;font-size:10px;font-weight:600;color:var(--text-muted);padding-bottom:6px;padding-left:12px">Apps</th>' +
-          '<th style="text-align:right;font-size:10px;font-weight:600;color:var(--text-muted);padding-bottom:6px;padding-left:8px">Conv%</th>' +
-        '</tr></thead>' +
-        '<tbody>' + (utmSrcHTML || '<tr><td colspan="5" style="color:var(--text-muted);padding:8px 0;font-size:12px">No UTM data</td></tr>') + '</tbody>' +
-      '</table>' +
-    '</div>' +
-
-    // ── UTM Campaigns ──
-    '<div class="card">' +
-      '<div class="card-title">UTM Campaigns — 30 days</div>' +
-      '<table style="width:100%;border-collapse:collapse">' +
-        '<thead><tr>' +
-          '<th style="text-align:left;font-size:10px;font-weight:600;color:var(--text-muted);padding-bottom:6px">Campaign</th>' +
-          '<th></th>' +
-          '<th style="text-align:right;font-size:10px;font-weight:600;color:var(--text-muted);padding-bottom:6px">Views</th>' +
-          '<th style="text-align:right;font-size:10px;font-weight:600;color:var(--text-muted);padding-bottom:6px;padding-left:12px">Apps</th>' +
-          '<th style="text-align:right;font-size:10px;font-weight:600;color:var(--text-muted);padding-bottom:6px;padding-left:8px">Conv%</th>' +
-        '</tr></thead>' +
-        '<tbody>' + (utmCampHTML || '<tr><td colspan="5" style="color:var(--text-muted);padding:8px 0;font-size:12px">No campaign data</td></tr>') + '</tbody>' +
-      '</table>' +
-    '</div>' +
-
-    // ── UTM Mediums ──
-    '<div class="card">' +
-      '<div class="card-title">UTM Mediums — 30 days</div>' +
-      (utmMedHTML || '<p class="td-muted">No medium data</p>') +
-    '</div>';
+  el.innerHTML = head + kpis + funnel +
+    '<div class="an-grid2">' + listCard('Sources', 'Channel', 'Visitors', d.sources || []) + listCard('Pages', 'Page', 'Visitors', pages) + '</div>' +
+    '<div class="an-grid2">' + listCard('Location', 'Country', 'Visitors', d.countries || []) + listCard('Environment', 'Device', 'Visitors', d.devices || []) + '</div>' +
+    '<div class="an-grid2"><div class="an-card"><div class="an-title">Traffic by time <span style="font-weight:400;color:var(--text-muted)">(last 30 days)</span></div>' +
+    '<div class="an-busy">' + busyTxt + '</div>' + heatHTML + '</div>' +
+    '<div class="an-card"><div class="an-title">Live events</div>' + liveHTML + '</div></div>';
 }
 
 

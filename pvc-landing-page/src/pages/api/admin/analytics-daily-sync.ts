@@ -1,5 +1,6 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
+import { normalizeSource } from '../../../lib/traffic-source';
 
 const ADMIN_KEY        = import.meta.env.ADMIN_KEY ?? '';
 const CRON_SECRET      = import.meta.env.CRON_SECRET ?? '';
@@ -23,50 +24,44 @@ interface EventCounts {
   sourceBreakdown: Record<string, number>;
 }
 
+async function hogql(query: string): Promise<any[][]> {
+  const res = await fetch(`${POSTHOG_HOST}/api/projects/${POSTHOG_PROJECT}/query/`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${POSTHOG_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: { kind: 'HogQLQuery', query } }),
+  });
+  if (!res.ok) throw new Error(`PostHog error ${res.status}: ${(await res.text()).slice(0, 160)}`);
+  return (await res.json()).results ?? [];
+}
+
 async function fetchPostHogCounts(date: string): Promise<EventCounts> {
-  const after  = `${date}T00:00:00Z`;
-  const before = `${date}T23:59:59Z`;
+  // One grouped query for the whole UTC day (no 1,000-event cap, no paging)
+  const rows = await hogql(`
+    SELECT event,
+           coalesce(toString(properties.page), '') AS pg,
+           coalesce(toString(properties.utm_source), '') AS us,
+           coalesce(toString(properties.referrer), '') AS ref,
+           count() AS n
+    FROM events
+    WHERE event IN ('page_viewed', 'apply_cta_scrolled_past', 'application_submitted')
+      AND timestamp >= toDateTime('${date} 00:00:00', 'UTC')
+      AND timestamp <  toDateTime('${date} 00:00:00', 'UTC') + toIntervalDay(1)
+    GROUP BY event, pg, us, ref`);
 
-  const query = async (event: string) => {
-    let url: string | null =
-      `${POSTHOG_HOST}/api/projects/${POSTHOG_PROJECT}/events/?event=${encodeURIComponent(event)}&after=${after}&before=${before}&limit=1000`;
-    const all: any[] = [];
-    for (let page = 0; url && page < 20; page++) {
-      const res = await fetch(url, { headers: { Authorization: `Bearer ${POSTHOG_API_KEY}` } });
-      if (!res.ok) throw new Error(`PostHog error ${res.status} for ${event}`);
-      const data = await res.json();
-      all.push(...((data.results ?? []) as any[]));
-      url = data.next ?? null;
-    }
-    return all;
-  };
-
-  const [pageviewEvents, applyPageEvents, ctaEvents, submittedEvents] = await Promise.all([
-    query('page_viewed'),
-    query('page_viewed'),   // filtered below by page prop
-    query('apply_cta_scrolled_past'),
-    query('application_submitted'),
-  ]);
-
-  // page_viewed with page='apply' are apply page visits; rest are homepage
-  const applyPageVisits = applyPageEvents.filter((e: any) => e.properties?.page === 'apply').length;
-  const pageviews       = pageviewEvents.filter((e: any) => e.properties?.page !== 'apply').length;
-
-  // Source breakdown from all page_viewed events
+  let pageviews = 0, applyPageVisits = 0, ctaScrolled = 0, applicationsSubmitted = 0;
   const sourceBreakdown: Record<string, number> = {};
-  for (const e of pageviewEvents) {
-    const src = e.properties?.utm_source || e.properties?.referrer || 'direct';
-    const key = src === 'direct' ? 'direct' : src;
-    sourceBreakdown[key] = (sourceBreakdown[key] ?? 0) + 1;
+
+  for (const [event, pg, us, ref, n] of rows) {
+    const count = Number(n);
+    if (event === 'page_viewed') {
+      if (pg === 'apply') applyPageVisits += count; else pageviews += count;
+      const src = normalizeSource(us, ref);
+      sourceBreakdown[src] = (sourceBreakdown[src] ?? 0) + count;
+    } else if (event === 'apply_cta_scrolled_past') ctaScrolled += count;
+    else if (event === 'application_submitted') applicationsSubmitted += count;
   }
 
-  return {
-    pageviews,
-    applyPageVisits,
-    ctaScrolled: ctaEvents.length,
-    applicationsSubmitted: submittedEvents.length,
-    sourceBreakdown,
-  };
+  return { pageviews, applyPageVisits, ctaScrolled, applicationsSubmitted, sourceBreakdown };
 }
 
 async function upsertNotionRecord(date: string, counts: EventCounts): Promise<void> {

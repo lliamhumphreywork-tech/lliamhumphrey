@@ -1,5 +1,6 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
+import { put, head } from '@vercel/blob';
 import { notionQuery, getTitle, getText, getSelect } from '../../../lib/notion';
 import { postWebhook } from '../../../lib/slack';
 
@@ -126,7 +127,7 @@ function derivePriority(apps: any[], pending: any[], renewals: any[], atRisk: an
   return 'All clear — clean slate today.';
 }
 
-async function run() {
+async function run(post = true) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
 
   const [apps, pending, renewals, atRisk] = await Promise.all([
@@ -194,26 +195,41 @@ async function run() {
   lines.push('');
   lines.push(`🎯 *Priority Today:* ${priority}`);
 
-  await postWebhook(SLACK_BRIEF_URL, lines.join('\n')).catch(() => {});
+  if (post) await postWebhook(SLACK_BRIEF_URL, lines.join('\n')).catch(() => {});
 
   return { apps, pending, renewals, atRisk, priority };
 }
 
-export const POST: APIRoute = async ({ request }) => {
-  const isCron  = request.headers.get('x-vercel-cron') === '1';
+// POST = "send the brief" (button or Susan): always posts to Slack.
+// GET = read the brief. The admin Home tab loads it on every open, so a GET posts at most ONCE a day (South Africa time),
+// and the scheduled cron GET always posts. Whichever posts first today marks the day, so refreshing never repeats it.
+const DAY_KEY = 'state/morning-brief-last-post.txt';
+const saDay = () => new Date(Date.now() + 2 * 3600_000).toISOString().slice(0, 10);
+async function postedToday(): Promise<boolean> {
+  try { const info = await head(DAY_KEY).catch(() => null); if (!info) return false; return (await (await fetch(info.url + '?t=' + Date.now())).text()).trim() === saDay(); } catch { return false; }
+}
+async function markPosted() {
+  try { await put(DAY_KEY, saDay(), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'text/plain' }); } catch { /* non-fatal */ }
+}
+const isCronReq = (request: Request) => request.headers.get('x-vercel-cron') === '1' || (!!import.meta.env.CRON_SECRET && request.headers.get('authorization') === `Bearer ${import.meta.env.CRON_SECRET}`);
+
+async function handle(request: Request, post: boolean) {
   const isAdmin = ADMIN_KEY && request.headers.get('x-admin-key') === ADMIN_KEY;
-  if (!isCron && !isAdmin) {
+  if (!isCronReq(request) && !isAdmin) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
   }
   try {
-    const result = await run();
+    if (post) await markPosted();
+    const result = await run(post);
     return new Response(JSON.stringify({ ok: true, ...result }), { headers: { 'Content-Type': 'application/json' } });
   } catch (e: any) {
     console.error('[members-morning-brief] Error:', e.message);
     return new Response(JSON.stringify({ ok: false, error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });
   }
-};
+}
 
+export const POST: APIRoute = async ({ request }) => handle(request, true);
 export const GET: APIRoute = async ({ request }) => {
-  return POST({ request } as any);
+  const post = isCronReq(request) || !(await postedToday());
+  return handle(request, post);
 };

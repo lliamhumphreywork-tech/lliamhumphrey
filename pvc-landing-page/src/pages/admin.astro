@@ -744,6 +744,7 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     .tab-btn:hover { color:#fff; }
     .grp-head { margin: 30px 0 12px; padding-bottom: 8px; border-bottom: 2px solid #000; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
     .grp-title { font-family: var(--g); font-size: 17px; font-weight: 700; color:#000; letter-spacing:-0.01em; }
+    .grp-caret { display:inline-block; width:14px; }
     .grp-sub { font-size: 13px; color:#222; }
     tr.grp-row td { background:#f3eef2 !important; color:#000; font-weight:700; font-size:12px; padding:9px 16px; border-top:1px solid var(--border-l); }
   </style>
@@ -969,7 +970,7 @@ function esc(s) {
 }
 
 // ── Status select HTML ──
-var CRM_STATUSES = ['Pending Review','In Conversation','Accepted','Call Booked','Call Done','Rejected','Member','Free Community Funnel','Applied','Invited','Confirmed','Paid','Attended','No-Show','Daily Briefing'];
+var CRM_STATUSES = ['Pending Review','In Conversation','Accepted','Call Booked','Call Done','Lost / Dead Lead','Rejected','Member','Free Community Funnel','Applied','Invited','Confirmed','Paid','Attended','No-Show','Daily Briefing'];
 var MEMBER_STATUSES = ['Active','Alumni','Churned','Paused'];
 
 function statusSelect(id, current, options) {
@@ -988,6 +989,7 @@ function briefStatusBadge(status) {
     'Accepted':        'background:#d1fae5;color:#065f46',
     'Member':          'background:#ede9fe;color:#5b21b6',
     'Rejected':        'background:#fee2e2;color:#991b1b',
+    'Lost / Dead Lead':'background:#e5e7eb;color:#111',
     'In Conversation': 'background:#dbeafe;color:#1e40af',
     'Call Booked':     'background:#dbeafe;color:#1e40af',
     'Call Done':       'background:#d1fae5;color:#065f46',
@@ -1119,17 +1121,11 @@ function renderHome(rev, leads, mems, brief) {
   var newApps       = (leads || []).filter(function(l) { return l.status === 'Applied'; }).length;
   var activeMembers = (mems || []).filter(function(m) { return m.status && m.status.toLowerCase().includes('active'); }).length;
 
-  var moneyStats = '<div class="stat-grid">' +
-    statCard('Total Revenue', fmt(rev.total || 0), 'All time') +
-    statCard('This Month', fmt(rev.thisMonth || 0), 'Current month') +
-  '</div>';
-  var leadStats = '<div class="stat-grid">' +
-    statCard('Total Leads', (leads || []).length, 'In pipeline') +
-    statCard('New Applications', newApps, 'Status: Applied') +
-    statCard('Hot Leads', hotLeads, 'Tier A') +
-  '</div>';
-  var memberStats = '<div class="stat-grid">' +
-    statCard('Active Members', activeMembers || (mems || []).length, 'Member Intelligence') +
+  var pendingN = (leads || []).filter(function(l) { return l.status === 'Pending Review'; }).length;
+  var kpis = '<div class="stat-grid">' +
+    statCard('Revenue this month', fmt(rev.thisMonth || 0), fmt(rev.total || 0) + ' all time') +
+    statCard('Active members', activeMembers || (mems || []).length, 'In the club') +
+    statCard('Awaiting your review', pendingN, newApps + ' new applications') +
   '</div>';
 
   var priorityIsAllClear = (brief.priority || '').toLowerCase().includes('all clear') || (brief.priority || '').toLowerCase().includes('clean slate');
@@ -1188,14 +1184,13 @@ function renderHome(rev, leads, mems, brief) {
       '<span style="font-size:11px;color:var(--text-muted);">' + esc(p.date) + '</span></div>';
   }).join('') : '<div style="color:var(--text-muted);font-size:13px;padding:8px 0;">No recent payments</div>';
 
-  var G = function(inner) { return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">' + inner + '</div>'; };
-  var grid =
-    groupHead('Leads', 'People who want in, and who is waiting on a decision') + leadStats +
-    G(panel('New Applications <span style="font-weight:400;color:var(--text-muted);font-size:10px;margin-left:4px;">(14 days)</span>', appsHTML) + panel('Accepted, No Payment', pendingHTML)) +
-    groupHead('Members', 'Who is in, who is due to renew, who has gone quiet') + memberStats +
-    G(panel('Renewals, Next 30 Days', renewalsHTML) + panel('At-Risk Members <span style="font-weight:400;color:var(--text-muted);font-size:10px;margin-left:4px;">(60+ days)</span>', atRiskHTML)) +
-    groupHead('Money', 'What has come in') + moneyStats +
-    G(panel('Recent Revenue', recentRevHTML));
+  var grid = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">' +
+    panel('New Applications <span style="font-weight:400;color:var(--text-muted);font-size:10px;margin-left:4px;">(14 days)</span>', appsHTML) +
+    panel('Accepted, No Payment', pendingHTML) +
+    panel('Renewals, Next 30 Days', renewalsHTML) +
+    panel('At-Risk Members <span style="font-weight:400;color:var(--text-muted);font-size:10px;margin-left:4px;">(60+ days)</span>', atRiskHTML) +
+    panel('Recent Revenue', recentRevHTML) +
+  '</div>';
 
   var needsBookingPanel = '<div id="needs-booking-panel" style="display:none;background:var(--surface-l);border:1px solid var(--border-l);border-radius:14px;padding:22px 24px;margin-bottom:16px;"></div>';
   var stalledPanel = '<div id="stalled-onboarding-panel" style="display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:22px 24px;margin-bottom:16px;"></div>';
@@ -1203,7 +1198,7 @@ function renderHome(rev, leads, mems, brief) {
   el.innerHTML =
     '<div class="page-title">Home</div>' +
     '<div class="page-sub">Your business at a glance</div>' +
-    groupHead('Needs you today', 'Do these first') + priority + needsBookingPanel + stalledPanel + grid;
+    kpis + priority + needsBookingPanel + stalledPanel + grid;
 }
 
 function postBriefToSlack(btn) {
@@ -1222,11 +1217,21 @@ function postBriefToSlack(btn) {
   });
 }
 
-function groupedRows(items, groupOf, order, rowFn, cols) {
+var GRP_SEQ = 0;
+function toggleGrp(id, hdr) {
+  var open = hdr.getAttribute('data-open') !== '1';
+  hdr.setAttribute('data-open', open ? '1' : '0');
+  hdr.querySelector('.grp-caret').textContent = open ? '\u25BE' : '\u25B8';
+  document.querySelectorAll('tr[data-grp="' + id + '"]').forEach(function(r) { r.style.display = open ? '' : 'none'; });
+}
+function groupedRows(items, groupOf, order, rowFn, cols, collapsed) {
   var buckets = {};
   items.forEach(function(it) { var g = groupOf(it); (buckets[g] = buckets[g] || []).push(it); });
+  collapsed = collapsed || [];
   return order.filter(function(g) { return buckets[g]; }).map(function(g) {
-    return '<tr class="grp-row"><td colspan="' + cols + '">' + g + ' <span style="font-weight:400">(' + buckets[g].length + ')</span></td></tr>' + buckets[g].map(rowFn).join('');
+    var id = 'g' + (++GRP_SEQ), closed = collapsed.indexOf(g) >= 0;
+    var rows = buckets[g].map(rowFn).join('').replace(/<tr /g, '<tr data-grp="' + id + '"' + (closed ? ' style="display:none"' : '') + ' ');
+    return '<tr class="grp-row" data-open="' + (closed ? '0' : '1') + '" onclick="toggleGrp(\'' + id + '\', this)" style="cursor:pointer"><td colspan="' + cols + '"><span class="grp-caret">' + (closed ? '\u25B8' : '\u25BE') + '</span> ' + g + ' <span style="font-weight:400">(' + buckets[g].length + ')</span></td></tr>' + rows;
   }).join('');
 }
 function pipelineGroup(l) {
@@ -1235,7 +1240,7 @@ function pipelineGroup(l) {
   if (['Applied'].indexOf(st) >= 0) return 'New';
   if (['In Conversation','Accepted','Call Booked','Call Done','Invited','Confirmed'].indexOf(st) >= 0) return 'In conversation';
   if (['Paid','Member','Attended'].indexOf(st) >= 0) return 'Won';
-  if (['Rejected','No-Show'].indexOf(st) >= 0) return 'Closed';
+  if (['Rejected','No-Show','Lost / Dead Lead'].indexOf(st) >= 0) return 'Closed';
   return 'Other';
 }
 var PIPE_ORDER = ['Needs your decision','New','In conversation','Won','Other','Closed'];
@@ -1337,7 +1342,7 @@ function renderPipeline(leads, filter, q) {
         '<td class="notes-cell"><span class="editable" onclick="editNotes(this, \'' + l.id + '\')">' + (esc(l.w) || '<span style="color:#9ca3af">Add notes...</span>') + '</span></td>' +
         '<td><button class="delete-btn" title="Archive" onclick="deleteEntry(\'' + l.id + '\', document.getElementById(\'row-' + l.id + '\'))">✕</button></td>' +
       '</tr>';
-    }, 7);
+    }, 7, ['Closed']);
     content = filtered.length
       ? '<div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Event</th><th>Revenue</th><th>Tier / Score</th><th>Status</th><th>Goals / Notes</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
       : '<div class="empty-state"><p>No leads found</p></div>';
@@ -1351,7 +1356,7 @@ function renderPipeline(leads, filter, q) {
       var calls = leads.filter(function(l) { return ['Call Booked', 'Discovery Call Booked', 'Call Done', 'In Conversation', 'Approved - Call Email Sent'].indexOf(l.status) >= 0; }).length;
       var won = leads.filter(function(l) { return ['Paid', 'Member', 'Membership Activated', 'Founding Member'].indexOf(l.status) >= 0; }).length;
       var card = function(label, n, sub) { return '<div class="stat-card"><div class="stat-label">' + label + '</div><div class="stat-num">' + n + '</div>' + (sub ? '<div class="stat-sub">' + sub + '</div>' : '') + '</div>'; };
-      return '<div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + card('All leads', leads.length) + card('Membership applicants', leads.filter(isMem).length) + card('Awaiting your review', pendingCount, pendingCount ? 'Decide on these first' : 'All caught up') + card('In calls or conversation', calls) + card('Won', won, 'Paid or active members') + '</div>';
+      return '<div class="stat-grid">' + card('Awaiting your review', pendingCount, pendingCount ? 'Decide on these first' : 'All caught up') + card('In calls or conversation', calls) + card('Won', won, 'Paid or active members') + '</div>';
     })() +
     '<div class="toolbar">' +
       '<input class="search-input" type="text" placeholder="Search name, business, email..." value="' + esc(q) + '" oninput="renderPipeline(appData.leads, \'' + filter + '\', this.value)" />' +
@@ -1785,7 +1790,7 @@ function renderMembersTab(members, subtab, q) {
       '<td class="notes-cell"><span class="editable" onclick="editNotes(this, \'' + m.id + '\')">' + (esc(m.notes) || '<span style="color:#9ca3af">—</span>') + '</span></td>' +
       '<td><button class="delete-btn" title="Archive" onclick="deleteEntry(\'' + m.id + '\', document.getElementById(\'mem-' + m.id + '\'))">✕</button></td>' +
     '</tr>';
-  }, 7);
+  }, 7, ['Alumni','Churned']);
 
   el.innerHTML =
     '<div class="page-title">Members</div>' +
@@ -1794,7 +1799,7 @@ function renderMembersTab(members, subtab, q) {
       var by = function(st) { return members.filter(function(m) { return m.status === st; }).length; };
       var stalled = members.filter(function(m) { return !m.checkin; }).length;
       var card = function(label, n, sub) { return '<div class="stat-card"><div class="stat-label">' + label + '</div><div class="stat-num">' + n + '</div>' + (sub ? '<div class="stat-sub">' + sub + '</div>' : '') + '</div>'; };
-      return '<div class="stat-grid">' + card('Members', members.length) + card('Active', by('Active')) + card('Paused', by('Paused')) + card('No check-in yet', stalled, 'Worth a nudge') + '</div>';
+      return '<div class="stat-grid">' + card('Active members', by('Active'), members.length + ' in total') + card('Paused', by('Paused')) + card('No check-in yet', stalled, 'Worth a nudge') + '</div>';
     })() +
     subtabNav +
     '<div class="toolbar">' +
@@ -2175,7 +2180,7 @@ function openAppDrawer(l) {
       actions.innerHTML =
         '<button class="action-btn action-btn-accept" id="onboard-btn-' + l.id + '" onclick="runOnboard(\'' + esc(l.id) + '\',\'' + email + '\',\'' + esc(l.n || '') + '\',this)">Onboard with Susan</button>' +
         '<span id="onboard-status-' + l.id + '" style="font-size:12px;color:var(--text-muted);align-self:center"></span>';
-    } else if (l.status !== 'Rejected' && l.status !== 'Member') {
+    } else if (l.status !== 'Rejected' && l.status !== 'Member' && l.status !== 'Lost / Dead Lead') {
       actions.innerHTML =
         '<button class="action-btn action-btn-accept" onclick="decideApplication(\'' + l.id + '\',\'accept\',\'' + email + '\',\'' + firstName + '\',this.closest(\'.drawer-actions\'))">Accept</button>' +
         '<button class="action-btn action-btn-conversation" onclick="decideApplication(\'' + l.id + '\',\'conversation\',\'' + email + '\',\'' + firstName + '\',this.closest(\'.drawer-actions\'))">In Conversation</button>' +

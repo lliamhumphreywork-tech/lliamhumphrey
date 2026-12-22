@@ -599,6 +599,11 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     .an-seg { display:inline-flex; background:#fff; border:1px solid var(--border-l); border-radius:10px; padding:3px; }
     .an-seg button { font-family:var(--s); font-size:13px; color:var(--text-secondary); background:none; border:0; padding:6px 14px; border-radius:7px; cursor:pointer; }
     .an-seg button.on { background:var(--navy); color:#fff; }
+    .an-range { display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+    .an-dates { display:flex; gap:6px; align-items:center; }
+    .an-dates input { font-family:var(--s); font-size:13px; padding:6px 8px; border:1px solid var(--border-l); border-radius:8px; background:#fff; color:var(--text-primary); }
+    .an-dates button { font-family:var(--s); font-size:13px; padding:6px 12px; border:0; border-radius:8px; background:var(--navy); color:#fff; cursor:pointer; }
+    .an-note { background:#fff8ec; border:1px solid #f0dfb8; color:#7a5b12; border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:14px; }
     .an-kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
     .an-grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-bottom:14px; }
     .an-card { background:#fff; border:1px solid var(--border-l); border-radius:14px; padding:18px 20px; min-width:0; }
@@ -1224,15 +1229,26 @@ function parseAIAssessment(notes) {
 
 
 // ── Analytics ──
-var anRange = '7d';
+var anRange = '7d', anFrom = '', anTo = '';
 function loadAnalytics(range) {
   if (range) anRange = range;
   var el = document.getElementById('tab-analytics');
   el.innerHTML = '<div class="spinner"></div>';
-  api('/api/admin/analytics-overview?range=' + anRange).catch(function(e) { return { error: e.message }; }).then(function(d) {
+  var qs = '?range=' + anRange + (anRange === 'custom' ? '&from=' + anFrom + '&to=' + anTo : '');
+  api('/api/admin/analytics-overview' + qs).catch(function(e) { return { error: e.message }; }).then(function(d) {
     appData.analytics = d;
     renderAnalytics(d);
   });
+}
+
+function anCustom() {
+  if (!anFrom) { var t = new Date(); anTo = t.toISOString().slice(0, 10); anFrom = new Date(t.getTime() - 29 * 864e5).toISOString().slice(0, 10); }
+  anRange = 'custom'; renderAnalytics(appData.analytics || {});
+}
+function anApply() {
+  var f = document.getElementById('an-from').value, t = document.getElementById('an-to').value;
+  if (!f || !t || f > t) { alert('Pick a start date on or before the end date'); return; }
+  anFrom = f; anTo = t; loadAnalytics('custom');
 }
 
 function renderAnalytics(d) {
@@ -1241,10 +1257,12 @@ function renderAnalytics(d) {
   var head =
     '<div class="an-head"><div><div class="page-title" style="margin-bottom:2px">Analytics</div>' +
     '<div class="page-sub" style="margin-bottom:0">privatevictoriesclub.com, South Africa time</div></div>' +
-    '<div style="display:flex;gap:10px;align-items:center"><div class="an-seg">' +
-    [['today','Today'],['7d','7 days'],['30d','30 days']].map(function(p) {
-      return '<button class="' + (anRange === p[0] ? 'on' : '') + '" onclick="loadAnalytics(\'' + p[0] + '\')">' + p[1] + '</button>';
-    }).join('') + '</div><button class="refresh-btn" onclick="loadAnalytics()">Refresh</button></div></div>';
+    '<div class="an-range"><div class="an-seg">' +
+    [['today','Today'],['7d','7 days'],['30d','30 days'],['90d','90 days'],['all','All time'],['custom','Custom']].map(function(p) {
+      return '<button class="' + (anRange === p[0] ? 'on' : '') + '" onclick="' + (p[0] === 'custom' ? 'anCustom()' : 'loadAnalytics(\'' + p[0] + '\')') + '">' + p[1] + '</button>';
+    }).join('') + '</div>' +
+    (anRange === 'custom' ? '<div class="an-dates"><input type="date" id="an-from" min="2026-07-22" value="' + esc(anFrom) + '"><span style="color:var(--text-muted)">to</span><input type="date" id="an-to" value="' + esc(anTo) + '"><button onclick="anApply()">Apply</button></div>' : '') +
+    '<button class="refresh-btn" onclick="loadAnalytics()">Refresh</button></div></div>';
 
   if (d.noKey || d.error) {
     el.innerHTML = head + '<div class="an-card"><div class="empty-state" style="padding:20px"><p>' +
@@ -1282,6 +1300,8 @@ function renderAnalytics(d) {
       }).join('') : '<div style="padding:18px 0;color:var(--text-muted);font-size:13px">No data in this period</div>') + '</div>';
   }
 
+  var startsEarly = (anRange === 'all' || anRange === '90d' || (anRange === 'custom' && anFrom && anFrom < '2026-10-25'));
+  var early = startsEarly ? '<div class="an-note">Apply-page, application and call numbers only exist from 25 Oct 2026. Earlier dates show visits and sources only, and applications before then are in Tally.</div>' : '';
   var k = d.kpis || {}, s = d.series || {};
   var visitors = k.visitors || { value: 0, prev: 0 }, apps = k.applications || { value: 0, prev: 0 };
   var conv = visitors.value ? (apps.value / visitors.value * 100) : 0;
@@ -1325,7 +1345,7 @@ function renderAnalytics(d) {
       '<div class="sub">' + esc(path) + (e.city ? ' · ' + esc(e.city) : '') + '</div></div><div class="tm">' + esc(e.at ? e.at.slice(5, 10) + ' ' + t : '') + '</div></div>';
   }).join('') || '<div style="padding:18px 0;color:var(--text-muted);font-size:13px">No recent events</div>';
 
-  el.innerHTML = head + kpis + funnel +
+  el.innerHTML = head + early + kpis + funnel +
     '<div class="an-grid2">' + listCard('Sources', 'Channel', 'Visitors', d.sources || []) + listCard('Pages', 'Page', 'Visitors', pages) + '</div>' +
     '<div class="an-grid2">' + listCard('Location', 'Country', 'Visitors', d.countries || []) + listCard('Environment', 'Device', 'Visitors', d.devices || []) + '</div>' +
     '<div class="an-grid2"><div class="an-card"><div class="an-title">Traffic by time <span style="font-weight:400;color:var(--text-muted)">(last 30 days)</span></div>' +

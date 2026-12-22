@@ -26,6 +26,7 @@ const num = (p: any) => (p?.number ?? null);
 const sel = (p: any) => p?.select?.name ?? null;
 
 export const GET: APIRoute = async ({ request }) => {
+  const seesLinks = ['', 'owner', 'ops'].includes(request.headers.get('x-admin-role') ?? '');
   if (!ADMIN_KEY || request.headers.get('x-admin-key') !== ADMIN_KEY) return new Response('Unauthorized', { status: 401 });
   try {
     const [posts, wins, calls, icp] = await Promise.all([
@@ -39,7 +40,7 @@ export const GET: APIRoute = async ({ request }) => {
         calls: num(p['Calls booked']), closes: num(p.Closes), overlaps: !!p['Overlaps another post']?.checkbox, overlapNote: txt(p['Overlap note']),
       }; }),
       wins: wins.map(r => { const p = r.properties; return { id: r.id, win: txt(p.Win), member: txt(p.Member), story: txt(p.Story), where: sel(p['Where it happened']), consent: !!p.Consent?.checkbox }; }),
-      calls: calls.map(r => { const p = r.properties; return { id: r.id, call: txt(p.Call), type: sel(p['Call type']), outcome: sel(p.Outcome), summary: txt(p.Summary), objections: txt(p.Objections), reasons: txt(p['Reasons to join']), quotes: txt(p['Quotes worth using']) }; }),
+      calls: calls.map(r => { const p = r.properties; return { id: r.id, call: txt(p.Call), type: sel(p['Call type']), outcome: sel(p.Outcome), date: p.Date?.date?.start ?? null, link: seesLinks ? (p['Fathom link']?.url ?? null) : null, summary: txt(p.Summary), objections: txt(p.Objections), reasons: txt(p['Reasons to join']), quotes: txt(p['Quotes worth using']) }; }),
       icp: icp.map(r => { const p = r.properties; return { id: r.id, version: txt(p.Version), author: sel(p.Author), status: sel(p.Status), url: r.url }; }),
     };
     return new Response(JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });

@@ -46,7 +46,8 @@ async function fetchPostHogCounts(date: string): Promise<EventCounts> {
     WHERE event IN ('page_viewed', 'apply_cta_scrolled_past', 'application_submitted')
       AND timestamp >= toDateTime('${date} 00:00:00', 'UTC')
       AND timestamp <  toDateTime('${date} 00:00:00', 'UTC') + toIntervalDay(1)
-    GROUP BY event, pg, us, ref`);
+    GROUP BY event, pg, us, ref
+    LIMIT 10000`);
 
   let pageviews = 0, applyPageVisits = 0, ctaScrolled = 0, applicationsSubmitted = 0;
   const sourceBreakdown: Record<string, number> = {};

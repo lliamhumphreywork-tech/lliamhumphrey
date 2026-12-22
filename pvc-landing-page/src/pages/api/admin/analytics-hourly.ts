@@ -31,7 +31,7 @@ export const GET: APIRoute = async ({ request }) => {
     WHERE event IN ('page_viewed', 'application_submitted')
       AND toTimeZone(timestamp, '${TZ}') >= toDateTime('${from} 00:00:00', '${TZ}')
       AND toTimeZone(timestamp, '${TZ}') <  toDateTime('${to} 00:00:00', '${TZ}') + toIntervalDay(1)
-    GROUP BY hr ORDER BY hr`;
+    GROUP BY hr ORDER BY hr LIMIT 10000`;
 
   const res = await fetch(`${POSTHOG_HOST}/api/projects/${PROJECT_ID}/query/`, {
     method: 'POST',

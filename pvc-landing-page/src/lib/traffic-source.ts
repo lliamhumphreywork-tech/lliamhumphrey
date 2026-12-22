@@ -22,7 +22,7 @@ function channelFor(value: string): string | null {
 
 export function normalizeSource(utm?: string | null, referrer?: string | null): string {
   const u = (utm ?? '').trim();
-  if (u) return channelFor(u) ?? u.toLowerCase();
+  if (u) return u.toLowerCase() === 'direct' ? 'Direct' : (channelFor(u) ?? u.toLowerCase());
 
   const r = (referrer ?? '').trim();
   if (!r || r === '$direct') return 'Direct';

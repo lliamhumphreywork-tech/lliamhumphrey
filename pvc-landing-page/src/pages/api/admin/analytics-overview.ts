@@ -58,11 +58,11 @@ export const GET: APIRoute = async ({ request }) => {
       hogql(`SELECT coalesce(toString(properties.$utm_source), toString(properties.$initial_utm_source), '') AS us,
                     coalesce(toString(properties.$referring_domain), '') AS rd,
                     count(DISTINCT distinct_id) AS v
-             FROM events WHERE event='$pageview' AND ${SITE} AND ${inRange} GROUP BY us, rd`),
+             FROM events WHERE event='$pageview' AND ${SITE} AND ${inRange} GROUP BY us, rd LIMIT 10000`),
       hogql(`SELECT properties.$pathname AS p, count(DISTINCT distinct_id) AS v FROM events WHERE event='$pageview' AND ${SITE} AND ${inRange} GROUP BY p ORDER BY v DESC LIMIT 8`),
       hogql(`SELECT coalesce(nullIf(toString(properties.$device_type), ''), 'Unknown') AS d, count(DISTINCT distinct_id) FROM events WHERE event='$pageview' AND ${SITE} AND ${inRange} GROUP BY d ORDER BY 2 DESC`),
       hogql(`SELECT coalesce(nullIf(toString(properties.$geoip_country_name), ''), 'Unknown') AS c, count(DISTINCT distinct_id) FROM events WHERE event='$pageview' AND ${SITE} AND ${inRange} GROUP BY c ORDER BY 2 DESC LIMIT 6`),
-      hogql(`SELECT toDayOfWeek(${local}) AS dow, toHour(${local}) AS hr, count() FROM events WHERE event='$pageview' AND ${SITE} AND timestamp >= now() - toIntervalDay(30) GROUP BY dow, hr`),
+      hogql(`SELECT toDayOfWeek(${local}) AS dow, toHour(${local}) AS hr, count() FROM events WHERE event='$pageview' AND ${SITE} AND timestamp >= now() - toIntervalDay(30) GROUP BY dow, hr LIMIT 1000`),
       hogql(`SELECT event, toString(properties.$current_url), toString(properties.$geoip_city_name), toString(${local}) FROM events WHERE event IN ('$pageview','application_submitted','call_booked','payment_completed','apply_cta_scrolled_past') AND (event != '$pageview' OR (${SITE})) ORDER BY timestamp DESC LIMIT 8`),
     ]);
 

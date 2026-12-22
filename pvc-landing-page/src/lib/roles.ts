@@ -20,9 +20,9 @@ export function roleForEmail(email: string, mapJson: string | undefined): Role |
 // Tabs each role sees (the server enforces the same rules on the API, the tab list is just the menu)
 export const ROLE_TABS: Record<Role, string[]> = {
   owner:   ['home', 'pipeline', 'members', 'analytics', 'agent', 'revenue', 'content', 'events', 'partners'],
-  ops:     ['pipeline', 'members', 'analytics', 'content', 'events', 'partners'],
-  odyssey: ['content', 'analytics'],
-  imani:   ['events', 'analytics'],
+  ops:     ['pipeline', 'members', 'analytics', 'content', 'events'],
+  odyssey: ['pipeline', 'content', 'analytics'],
+  imani:   ['pipeline', 'events', 'analytics'],
 };
 
 type Rule = { methods: string[]; prefix: string };
@@ -31,11 +31,13 @@ const GET = ['GET'], RW = ['GET', 'POST', 'PATCH', 'PUT'];
 // API routes each non-owner role may call. Everything else is refused, and nobody but the owner can delete.
 export const ROLE_API: Record<Exclude<Role, 'owner'>, Rule[]> = {
   odyssey: [
+    { methods: GET, prefix: '/api/admin/applicants' },           // read only, contact details hidden by the route
     { methods: GET, prefix: '/api/admin/content' },
     { methods: ['POST'], prefix: '/api/admin/content-update' },
     { methods: GET, prefix: '/api/admin/analytics-overview' },
   ],
   imani: [
+    { methods: GET, prefix: '/api/admin/applicants' },           // read only, contact details hidden by the route
     { methods: GET, prefix: '/api/admin/events-guests' },
     { methods: ['POST'], prefix: '/api/admin/events-update' },
     { methods: GET, prefix: '/api/admin/analytics-overview' },
@@ -43,7 +45,6 @@ export const ROLE_API: Record<Exclude<Role, 'owner'>, Rule[]> = {
   ops: [
     { methods: RW, prefix: '/api/admin/applicants' },
     { methods: RW, prefix: '/api/admin/members' },
-    { methods: RW, prefix: '/api/admin/partners' },
     { methods: RW, prefix: '/api/admin/member-intros' },
     { methods: ['PATCH', 'POST'], prefix: '/api/admin/update' },
     { methods: ['POST'], prefix: '/api/admin/mark-booked' },

@@ -76,7 +76,12 @@ export const GET: APIRoute = async ({ request }) => {
     cursor = data.has_more ? data.next_cursor : undefined;
   } while (cursor);
 
-  return new Response(JSON.stringify(all), {
+  // Read-only roles (content team, events) see applicants without any way to contact them
+  const role = request.headers.get('x-admin-role');
+  const out = role === 'odyssey' || role === 'imani'
+    ? all.map(a => ({ ...a, p: '', e: '', i: '', url: '', notes: String(a.notes ?? '').replace(/(Email|Phone|WhatsApp)[^\n|]*/gi, '$1: hidden') }))
+    : all;
+  return new Response(JSON.stringify(out), {
     headers: { 'Content-Type': 'application/json' },
   });
 };

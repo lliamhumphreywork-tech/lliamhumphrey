@@ -1,7 +1,7 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
 
-// Events and their guests, for the Events tab. Guests are CRM rows tagged with an event type, and ONLY event fields
+// Events and their guests, for the Events tab (events team sees costs: they run the events). Guests are CRM rows tagged with an event type, and ONLY event fields
 // are returned (no status, revenue, notes, goals or finance), so the events team never sees the rest of the CRM.
 const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
 const NOTION    = import.meta.env.NOTION_TOKEN ?? '';
@@ -23,7 +23,6 @@ const txt = (p: any) => (p?.title ?? p?.rich_text ?? []).map((t: any) => t.plain
 
 export const GET: APIRoute = async ({ request }) => {
   if (!ADMIN_KEY || request.headers.get('x-admin-key') !== ADMIN_KEY) return new Response('Unauthorized', { status: 401 });
-  const ownerView = !request.headers.get('x-admin-role');           // owner requests carry no role header
   try {
     const [events, crm] = await Promise.all([
       all(EVENTS_DB, { sorts: [{ property: 'Date', direction: 'descending' }] }),
@@ -40,7 +39,7 @@ export const GET: APIRoute = async ({ request }) => {
       id: r.id, name: txt(p.Name), date: p.Date?.date?.start ?? null, type: p.Type?.select?.name ?? null, status: p.Status?.status?.name ?? null,
       venue: txt(p.Venue), capacity: p.Capacity?.number ?? null, rsvps: p.RSVPs?.number ?? null, attendees: p.Attendees?.number ?? null,
       ticketPrice: p['Ticket Price (R)']?.number ?? null, projectedBudget: p['Projected Budget (R)']?.number ?? null,
-      actualCost: ownerView ? (p['Actual Cost (R)']?.number ?? null) : undefined, notes: txt(p.Notes),
+      actualCost: p['Actual Cost (R)']?.number ?? null, postEmail: !!p['Post-Event Email Sent']?.checkbox, notes: txt(p.Notes),
     }; });
     const ticket = (t: string) => guests.filter(g => g.types.includes(t));
     const summary = {

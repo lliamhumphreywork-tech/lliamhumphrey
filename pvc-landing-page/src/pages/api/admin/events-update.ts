@@ -1,7 +1,7 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
 
-// Writes for the Events tab (events team and ops). Actual cost and payment status are not editable here.
+// Writes for the Events tab (events team and ops). Costs are editable; payment status is not.
 const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
 const NOTION    = import.meta.env.NOTION_TOKEN ?? '';
 const CRM = '872bd20eee31468f91bed1cd472e157a', EVENTS = 'f3347521aa2f40c38dbaf0b3ccb2641a';
@@ -9,7 +9,7 @@ const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const H = { Authorization: `Bearer ${NOTION}`, 'Content-Type': 'application/json', 'Notion-Version': '2022-06-28' };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
 const STATUS = ['Planning', 'Confirmed', 'Live', 'Done', 'Cancelled'], TYPES = ['Mastermind', 'Dinner', 'Workshop', 'Summit', 'Other'];
-const NUMBERS: Record<string, string> = { capacity: 'Capacity', rsvps: 'RSVPs', attendees: 'Attendees', ticketPrice: 'Ticket Price (R)', projectedBudget: 'Projected Budget (R)' };
+const NUMBERS: Record<string, string> = { capacity: 'Capacity', rsvps: 'RSVPs', attendees: 'Attendees', ticketPrice: 'Ticket Price (R)', projectedBudget: 'Projected Budget (R)', actualCost: 'Actual Cost (R)' };
 const GUEST_BOXES: Record<string, string> = { confirmed: 'Confirmed?', attended: 'Attended?', ticketSent: 'Ticket Sent?' };
 
 async function inDb(id: string, db: string) {

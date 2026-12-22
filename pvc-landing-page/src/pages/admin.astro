@@ -666,6 +666,24 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     .ct-in { width:100%; }
     .ct-sel { max-width:170px; }
     .ct-btn { font-family:var(--s); font-size:13px; padding:7px 14px; border:0; border-radius:8px; background:var(--navy); color:#fff; cursor:pointer; white-space:nowrap; }
+    .ct-pill.ok { background:#e6f6ee; color:#1f7a53; }
+    .ev-h { font-family:var(--g); font-size:13px; font-weight:700; color:var(--text-secondary); margin:20px 2px 10px; }
+    .ev-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:14px; margin-bottom:6px; }
+    .ev-card { padding:20px 22px; }
+    .ev-top { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:16px; }
+    .ev-title { font-family:var(--g); font-size:17px; font-weight:700; color:var(--text-primary); line-height:1.25; }
+    .ev-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(86px,1fr)); gap:14px 12px; padding:14px 0; border-top:1px solid var(--border-ll); border-bottom:1px solid var(--border-ll); }
+    .ev-mv { font-family:var(--g); font-size:20px; font-weight:700; color:var(--text-primary); font-variant-numeric:tabular-nums; }
+    .ev-ml { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+    .ev-ml span { color:var(--text-muted); }
+    .ev-notes { font-size:13px; color:var(--text-secondary); line-height:1.55; margin-top:14px; }
+    .ev-edit-btn { font-family:var(--s); font-size:12px; padding:4px 11px; border:1px solid var(--border-l); border-radius:8px; background:#fff; color:var(--text-secondary); cursor:pointer; }
+    .ev-edit { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; margin-top:16px; padding-top:16px; border-top:1px dashed var(--border-l); }
+    .ev-f { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--text-secondary); min-width:0; }
+    @media (max-width:760px) { .ev-grid { grid-template-columns:minmax(0,1fr); } .ev-top { flex-direction:column; } }
+    /* read-only roles (content team, events) look at the pipeline but cannot act on it */
+    body.ro #tab-pipeline button:not(.subtab-btn):not(.refresh-btn) { display:none !important; }
+    body.ro #tab-pipeline select, body.ro #tab-pipeline .editable { pointer-events:none; }
     .ct-sub { font-size:12px; color:var(--text-muted); margin-top:4px; }
     @media (max-width:1000px) { .ct-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:760px) { .ct-two { grid-template-columns:minmax(0,1fr); } }
@@ -1529,23 +1547,41 @@ function renderContent(d) {
 }
 
 // ── Events ──
-var evSearch = '';
+var evSearch = '', evGuestFilter = 'All', evEditing = {}, evAdding = false;
+var EV_TAGS = { 'Founding Dinner': ['Dinner Applicant'], 'Cape Town Mastermind': ['CT Mastermind Applicant', 'Cape Town Mastermind', 'VIP Admission', 'General Admission'] };
+function evTagsFor(name) { return EV_TAGS[name] || null; }
 function loadEvents() {
   var el = document.getElementById('tab-events');
   el.innerHTML = '<div class="spinner"></div>';
   api('/api/admin/events-guests').catch(function(e) { return { error: e.message }; }).then(function(d) { appData.events = d; renderEvents(d); });
 }
+var EV_KEY = { name: 'name', date: 'date', status: 'status', type: 'type', venue: 'venue', capacity: 'capacity', rsvps: 'rsvps', attendees: 'attendees', ticketPrice: 'ticketPrice', actualCost: 'actualCost', notes: 'notes' };
 function evPost(body) { return apiPost('/api/admin/events-update', body).then(function(r) { toast('Saved'); return r; }).catch(function(e) { toast('Could not save: ' + e.message, true); throw e; }); }
-function evEdit(id, field, value) { evPost({ action: 'edit-event', id: id, field: field, value: value }); }
-function evGuest(id, field, el) { evPost({ action: 'guest', id: id, field: field, value: el.checked }).catch(function() { el.checked = !el.checked; }); }
+function evEdit(id, field, value) {
+  evPost({ action: 'edit-event', id: id, field: field, value: value }).then(function() {
+    var e = (appData.events.events || []).filter(function(x) { return x.id === id; })[0];
+    if (e && EV_KEY[field]) { var numeric = ['capacity', 'rsvps', 'attendees', 'ticketPrice', 'actualCost'].indexOf(field) >= 0; e[EV_KEY[field]] = numeric ? (value === '' ? null : Number(value)) : value; }
+    renderEvents(appData.events);
+  });
+}
+function evToggle(id) { evEditing[id] = !evEditing[id]; renderEvents(appData.events); }
+function evGuest(id, field, el) { evPost({ action: 'guest', id: id, field: field, value: el.checked }).then(function() { var g = (appData.events.guests || []).filter(function(x) { return x.id === id; })[0]; if (g) g[field] = el.checked; }).catch(function() { el.checked = !el.checked; }); }
+function evAddToggle() { evAdding = !evAdding; renderEvents(appData.events); }
 function evNew() {
   var n = document.getElementById('ev-name').value.trim(); if (!n) { toast('Name the event', true); return; }
-  evPost({ action: 'new-event', name: n, date: document.getElementById('ev-date').value, type: document.getElementById('ev-type').value, venue: document.getElementById('ev-venue').value.trim(), capacity: document.getElementById('ev-cap').value, ticketPrice: document.getElementById('ev-price').value }).then(loadEvents);
+  evPost({ action: 'new-event', name: n, date: document.getElementById('ev-date').value, type: document.getElementById('ev-type').value, venue: document.getElementById('ev-venue').value.trim(), capacity: document.getElementById('ev-cap').value, ticketPrice: document.getElementById('ev-price').value }).then(function() { evAdding = false; loadEvents(); });
 }
 function evFilter(v) { evSearch = v.toLowerCase(); renderEventGuests(); }
+function evGuestEvent(v) { evGuestFilter = v; renderEventGuests(); }
+function evRand(n) { return n == null ? '·' : 'R' + Number(n).toLocaleString(undefined, { maximumFractionDigits: 0 }); }
+
 function renderEventGuests() {
   var box = document.getElementById('ev-guests'); if (!box || !appData.events) return;
-  var gs = (appData.events.guests || []).filter(function(g) { return !evSearch || (g.name + ' ' + g.email + ' ' + g.phone + ' ' + g.business + ' ' + g.types.join(' ')).toLowerCase().indexOf(evSearch) >= 0; });
+  var tags = evGuestFilter === 'All' ? null : evTagsFor(evGuestFilter);
+  var gs = (appData.events.guests || []).filter(function(g) {
+    if (tags && !g.types.some(function(t) { return tags.indexOf(t) >= 0; })) return false;
+    return !evSearch || (g.name + ' ' + g.email + ' ' + g.phone + ' ' + g.business + ' ' + g.types.join(' ')).toLowerCase().indexOf(evSearch) >= 0;
+  });
   gs.sort(function(a, b) { return Date.parse(b.applied || 0) - Date.parse(a.applied || 0); });
   var shown = gs.slice(0, 300);
   box.innerHTML = '<div class="ct-sub" style="margin-bottom:6px">' + gs.length + ' guests' + (gs.length > shown.length ? ', showing the latest 300 (use search to narrow)' : '') + '</div>' +
@@ -1553,36 +1589,58 @@ function renderEventGuests() {
     shown.map(function(g) {
       function cb(f, v) { return '<td style="text-align:center"><input type="checkbox" ' + (v ? 'checked' : '') + ' onchange="evGuest(\'' + g.id + '\',\'' + f + '\',this)"></td>'; }
       return '<tr><td><b>' + esc(g.name) + '</b>' + (g.ig ? '<div class="ct-sub">' + esc(g.ig) + '</div>' : '') + '</td><td>' + esc(g.email) + '<div class="ct-sub">' + esc(g.phone) + '</div></td><td>' + esc(g.business) + '</td>' +
-        '<td>' + g.types.map(function(t) { return '<span class="ct-pill">' + esc(t) + '</span>'; }).join(' ') + '</td><td>' + (g.paid ? '<span class="ct-pill" style="background:#e6f6ee;color:#1f7a53">paid</span>' : '<span class="ct-sub">no</span>') + '</td>' +
+        '<td>' + g.types.map(function(t) { return '<span class="ct-pill">' + esc(t) + '</span>'; }).join(' ') + '</td><td>' + (g.paid ? '<span class="ct-pill ok">paid</span>' : '<span class="ct-sub">no</span>') + '</td>' +
         cb('confirmed', g.confirmed) + cb('ticketSent', g.ticketSent) + cb('attended', g.attended) + '</tr>';
     }).join('') + '</tbody></table></div>';
 }
+
 function renderEvents(d) {
   var el = document.getElementById('tab-events');
-  var head = '<div class="an-head"><div><div class="page-title" style="margin-bottom:2px">Events</div><div class="page-sub" style="margin-bottom:0">Events, ticket sales and every guest. Changes save as you make them.</div></div><button class="refresh-btn" onclick="loadEvents()">Refresh</button></div>';
+  var head = '<div class="an-head"><div><div class="page-title" style="margin-bottom:2px">Events</div><div class="page-sub" style="margin-bottom:0">Every event, what it cost and who came. Numbers fill from the guest lists, and every change saves as you make it.</div></div>' +
+    '<div style="display:flex;gap:8px"><button class="ct-btn" onclick="evAddToggle()">' + (evAdding ? 'Close' : 'Add event') + '</button><button class="refresh-btn" onclick="loadEvents()">Refresh</button></div></div>';
   if (!d || d.error) { el.innerHTML = head + '<div class="an-card"><div class="empty-state" style="padding:20px"><p>' + esc((d && d.error) || 'No data') + '</p></div></div>'; return; }
-  var s = d.summary || {};
+  var guests = d.guests || [], events = d.events || [];
+  var done = events.filter(function(e) { return e.status === 'Done'; });
+  var totalCost = done.reduce(function(s, e) { return s + (e.actualCost || 0); }, 0);
+  var totalAtt = done.reduce(function(s, e) { return s + (e.attendees || 0); }, 0);
+  var costed = done.filter(function(e) { return e.actualCost && e.attendees; });
+  var costedCost = costed.reduce(function(s, e) { return s + e.actualCost; }, 0), costedAtt = costed.reduce(function(s, e) { return s + e.attendees; }, 0);
   var cards = '<div class="ct-cards">' +
-    '<div class="an-card"><div class="an-label">Guests on the lists</div><div class="an-num">' + (s.guests || 0) + '</div></div>' +
-    '<div class="an-card"><div class="an-label">General admission</div><div class="an-num">' + ((s.generalAdmission || {}).paid || 0) + '</div><div class="ct-sub">paid of ' + ((s.generalAdmission || {}).total || 0) + '</div></div>' +
-    '<div class="an-card"><div class="an-label">VIP admission</div><div class="an-num">' + ((s.vip || {}).paid || 0) + '</div><div class="ct-sub">paid of ' + ((s.vip || {}).total || 0) + '</div></div>' +
-    '<div class="an-card"><div class="an-label">Marked attended</div><div class="an-num">' + (s.attended || 0) + '</div></div></div>';
-  function opt(list, cur) { return list.map(function(o) { return '<option' + (o === cur ? ' selected' : '') + '>' + o + '</option>'; }).join(''); }
-  function num(id, f, v) { return '<input class="ct-in" style="width:70px;text-align:right" type="number" value="' + (v == null ? '' : v) + '" onchange="evEdit(\'' + id + '\',\'' + f + '\',this.value)">'; }
-  var events = (d.events || []).map(function(e) {
-    return '<tr><td style="min-width:200px"><input class="ct-in" value="' + esc(e.name) + '" onchange="evEdit(\'' + e.id + '\',\'name\',this.value)"></td>' +
-      '<td><input class="ct-in" type="date" value="' + esc((e.date || '').slice(0, 10)) + '" onchange="evEdit(\'' + e.id + '\',\'date\',this.value)"></td>' +
-      '<td><select class="ct-sel" onchange="evEdit(\'' + e.id + '\',\'status\',this.value)">' + opt(['Planning', 'Confirmed', 'Live', 'Done', 'Cancelled'], e.status) + '</select></td>' +
-      '<td><select class="ct-sel" onchange="evEdit(\'' + e.id + '\',\'type\',this.value)"><option value="">·</option>' + opt(['Mastermind', 'Dinner', 'Workshop', 'Summit', 'Other'], e.type) + '</select></td>' +
-      '<td><input class="ct-in" value="' + esc(e.venue || '') + '" onchange="evEdit(\'' + e.id + '\',\'venue\',this.value)"></td>' +
-      '<td>' + num(e.id, 'capacity', e.capacity) + '</td><td>' + num(e.id, 'rsvps', e.rsvps) + '</td><td>' + num(e.id, 'attendees', e.attendees) + '</td><td>' + num(e.id, 'ticketPrice', e.ticketPrice) + '</td>' +
-      '<td><input class="ct-in" value="' + esc(e.notes || '') + '" onchange="evEdit(\'' + e.id + '\',\'notes\',this.value)"></td></tr>';
-  }).join('');
-  var evHTML = '<div class="an-card" style="margin-bottom:14px"><div class="an-title">Events</div>' +
-    '<div class="ct-form"><input id="ev-name" placeholder="New event name"><input id="ev-date" type="date"><select id="ev-type" class="ct-sel"><option value="">Type</option>' + opt(['Mastermind', 'Dinner', 'Workshop', 'Summit', 'Other']) + '</select><input id="ev-venue" placeholder="Venue"><input id="ev-cap" type="number" placeholder="Capacity" style="width:100px"><input id="ev-price" type="number" placeholder="Ticket R" style="width:100px"><button class="ct-btn" onclick="evNew()">Add event</button></div>' +
-    '<div class="ct-scroll"><table class="ct-table"><thead><tr><th>Event</th><th>Date</th><th>Status</th><th>Type</th><th>Venue</th><th>Capacity</th><th>RSVPs</th><th>Attended</th><th>Ticket R</th><th>Notes</th></tr></thead><tbody>' + (events || '<tr><td colspan="10" style="color:var(--text-muted)">No events yet</td></tr>') + '</tbody></table></div></div>';
-  var guestsHTML = '<div class="an-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="an-title" style="margin:0">Guests</div><input class="ct-in" style="max-width:260px" placeholder="Search name, email, phone or ticket" oninput="evFilter(this.value)"></div><div id="ev-guests"></div></div>';
-  el.innerHTML = head + cards + evHTML + guestsHTML;
+    '<div class="an-card"><div class="an-label">Events run</div><div class="an-num">' + done.length + '</div></div>' +
+    '<div class="an-card"><div class="an-label">People through the door</div><div class="an-num">' + totalAtt + '</div><div class="ct-sub">where attendance is logged</div></div>' +
+    '<div class="an-card"><div class="an-label">Logged event costs</div><div class="an-num">' + evRand(totalCost) + '</div><div class="ct-sub">' + (costedAtt ? evRand(costedCost / costedAtt) + ' per attendee, across ' + costed.length + ' event' + (costed.length > 1 ? 's' : '') + ' with cost and attendance' : 'add costs to see cost per head') + '</div></div>' +
+    '<div class="an-card"><div class="an-label">Guests on the lists</div><div class="an-num">' + guests.length + '</div><div class="ct-sub">' + ((d.summary || {}).attended || 0) + ' marked attended</div></div></div>';
+
+  var addForm = evAdding ? '<div class="an-card" style="margin-bottom:14px"><div class="an-title">New event</div><div class="ct-form"><input id="ev-name" placeholder="Event name"><input id="ev-date" type="date" style="flex:0 0 150px"><select id="ev-type" class="ct-sel"><option value="">Type</option>' +
+    ['Mastermind', 'Dinner', 'Workshop', 'Summit', 'Other'].map(function(o) { return '<option>' + o + '</option>'; }).join('') + '</select><input id="ev-venue" placeholder="Venue"><input id="ev-cap" type="number" placeholder="Capacity" style="flex:0 0 110px"><input id="ev-price" type="number" placeholder="Ticket R" style="flex:0 0 110px"><button class="ct-btn" onclick="evNew()">Create</button></div><div class="ct-sub">After you create it, open its card to add budget, RSVPs and notes.</div></div>' : '';
+
+  function field(id, f, label, v, type) {
+    return '<label class="ev-f"><span>' + label + '</span><input class="ct-in" ' + (type === 'number' ? 'type="number"' : type === 'date' ? 'type="date"' : '') + ' value="' + esc(v == null ? '' : v) + '" onchange="evEdit(\'' + id + '\',\'' + f + '\',this.value)"></label>';
+  }
+  function sel(id, f, label, opts, cur) { return '<label class="ev-f"><span>' + label + '</span><select class="ct-sel" style="max-width:none" onchange="evEdit(\'' + id + '\',\'' + f + '\',this.value)">' + opts.map(function(o) { return '<option' + (o === cur ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>'; }
+  function card(e) {
+    var tags = evTagsFor(e.name), related = tags ? guests.filter(function(g) { return g.types.some(function(t) { return tags.indexOf(t) >= 0; }); }) : [];
+    var paid = related.filter(function(g) { return g.paid; }).length;
+    var when = e.date ? new Date(e.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Date to confirm';
+    var cph = e.actualCost && e.attendees ? evRand(e.actualCost / e.attendees) : '·';
+    var m = function(label, val, sub) { return '<div class="ev-m"><div class="ev-mv">' + val + '</div><div class="ev-ml">' + label + (sub ? '<span> ' + sub + '</span>' : '') + '</div></div>'; };
+    var body = '<div class="ev-metrics">' + m('Sign-ups', e.rsvps != null ? e.rsvps : (related.length || '·')) + m('Attended', e.attendees != null ? e.attendees : '·') + (e.capacity != null ? m('Capacity', e.capacity) : '') + m('Cost', evRand(e.actualCost)) + m('Cost per head', cph) + (related.length ? m('Tickets paid', paid, 'of ' + related.length) : '') + '</div>' +
+      (e.notes ? '<div class="ev-notes">' + esc(e.notes) + '</div>' : '');
+    var edit = evEditing[e.id] ? '<div class="ev-edit">' + field(e.id, 'name', 'Name', e.name) + field(e.id, 'date', 'Date', (e.date || '').slice(0, 10), 'date') + sel(e.id, 'status', 'Status', ['Planning', 'Confirmed', 'Live', 'Done', 'Cancelled'], e.status) + sel(e.id, 'type', 'Type', ['Mastermind', 'Dinner', 'Workshop', 'Summit', 'Other'], e.type) +
+      field(e.id, 'venue', 'Venue', e.venue) + field(e.id, 'capacity', 'Capacity', e.capacity, 'number') + field(e.id, 'rsvps', 'Sign-ups / RSVPs', e.rsvps, 'number') + field(e.id, 'attendees', 'Attended', e.attendees, 'number') +
+      field(e.id, 'ticketPrice', 'Ticket price (R)', e.ticketPrice, 'number') + field(e.id, 'projectedBudget', 'Budget (R)', e.projectedBudget, 'number') + field(e.id, 'actualCost', 'Actual cost (R)', e.actualCost, 'number') +
+      '<label class="ev-f" style="grid-column:1/-1"><span>Notes</span><textarea class="ct-in" rows="4" onchange="evEdit(\'' + e.id + '\',\'notes\',this.value)">' + esc(e.notes || '') + '</textarea></label></div>' : '';
+    return '<div class="an-card ev-card"><div class="ev-top"><div><div class="ev-title">' + esc(e.name) + '</div><div class="ct-sub">' + when + (e.venue ? ' · ' + esc(e.venue) : '') + '</div></div>' +
+      '<div style="display:flex;gap:6px;align-items:center;flex-shrink:0"><span class="ct-pill ' + (e.status === 'Done' ? 'ok' : e.status === 'Cancelled' ? 'warn' : '') + '">' + esc(e.status || '') + '</span>' + (e.type ? '<span class="ct-pill">' + esc(e.type) + '</span>' : '') + '<button class="ev-edit-btn" onclick="evToggle(\'' + e.id + '\')">' + (evEditing[e.id] ? 'Done' : 'Edit') + '</button></div></div>' + body + edit + '</div>';
+  }
+  var upcoming = events.filter(function(e) { return e.status !== 'Done' && e.status !== 'Cancelled'; });
+  var past = events.filter(function(e) { return e.status === 'Done' || e.status === 'Cancelled'; }).sort(function(a, b) { return Date.parse(b.date || 0) - Date.parse(a.date || 0); });
+  var upHTML = upcoming.length ? '<div class="ev-h">Coming up</div><div class="ev-grid">' + upcoming.map(card).join('') + '</div>' : '';
+  var pastHTML = '<div class="ev-h">Past events</div>' + (past.length ? '<div class="ev-grid">' + past.map(card).join('') + '</div>' : '<div class="ct-sub" style="margin-bottom:14px">No past events logged</div>');
+
+  var evOpts = '<option>All</option>' + Object.keys(EV_TAGS).map(function(k) { return '<option' + (k === evGuestFilter ? ' selected' : '') + '>' + k + '</option>'; }).join('');
+  var guestsHTML = '<div class="ev-h">Guests</div><div class="an-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><select class="ct-sel" onchange="evGuestEvent(this.value)">' + evOpts + '</select><input class="ct-in" style="max-width:280px" placeholder="Search name, email, phone or ticket" oninput="evFilter(this.value)"></div><div id="ev-guests"></div></div>';
+  el.innerHTML = head + cards + addForm + upHTML + pastHTML + guestsHTML;
   renderEventGuests();
 }
 
@@ -2115,6 +2173,7 @@ function initFirebase() {
         ROLE = d.role || 'owner';
         if (d.key) { ADMIN_KEY = d.key; AUTH_NAME = 'x-admin-key'; AUTH_VALUE = d.key; }
         else { AUTH_NAME = 'x-role-token'; AUTH_VALUE = d.token; }
+        document.body.classList.toggle('ro', ROLE === 'odyssey' || ROLE === 'imani');
         var allowedTabs = d.tabs || ['home'];
         document.querySelectorAll('.tab-btn').forEach(function(b) { b.style.display = allowedTabs.indexOf(b.dataset.tab) >= 0 ? '' : 'none'; });
         document.getElementById('loading').classList.add('hidden');

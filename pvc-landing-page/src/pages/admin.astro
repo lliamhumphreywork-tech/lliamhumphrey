@@ -2304,88 +2304,78 @@ function initFirebase() {
 }
 
 // ── Agent (Susan) ──
+// Everything that runs on a schedule. method = what the Run button sends; auto = whether the scheduled run is known to work.
 var SUSAN_TASKS = [
-  { id: 'members-morning-brief',  name: 'Morning Brief',          schedule: 'Daily · 7am SAST',   desc: 'New applications, pending payments, renewals due, at-risk members. Posts to #ops-team.' },
-  { id: 'leads-daily-summary',    name: 'Leads Daily Summary',    schedule: 'Daily · 8am SAST',   desc: 'New leads from last 24h, pipeline breakdown, top prospects.' },
-  { id: 'analytics-daily-sync',   name: 'Analytics Sync',         schedule: 'Daily · 9am SAST',   desc: 'Syncs PostHog + Brevo metrics into the analytics panel.' },
-  { id: 'portal-invite-check',    name: 'Portal Invite Check',    schedule: 'Daily · 10am SAST',  desc: 'Checks accepted members who haven\'t received their portal invite yet.' },
-  { id: 'member-intel-sweep',     name: 'Member Intel Sweep',     schedule: 'Daily · 11am SAST',  desc: 'Scans Member Intelligence for overdue check-ins, upcoming follow-ups, and connection opportunities. Drafts WhatsApp messages. Posts to #member-intelligence.' },
-  { id: 'whatsapp-export-reminder', name: 'WhatsApp Reminder',   schedule: 'Mondays · 9am SAST', desc: 'Reminds you to export the PVC WhatsApp group chat for Member Intelligence updates.' },
+  { group: 'Data syncs', id: 'analytics-daily-sync', name: 'Analytics sync', schedule: 'Daily, 9am', method: 'GET', auto: true,
+    desc: 'Pulls yesterday\'s site traffic, applications and event sign-ups into Landing Page Analytics.', how: 'Press once if the Analytics tab looks a day behind.' },
+  { group: 'Data syncs', id: 'content-sync', name: 'Instagram posts', schedule: 'Daily, 6am', method: 'GET', auto: true,
+    desc: 'Posts, reach, lift, calls and closes into Content HQ. Each run also re-scores up to 12 older posts.', how: 'Press 2 times after big changes so older posts catch up.' },
+  { group: 'Data syncs', id: 'fathom-sync', name: 'Call recordings', schedule: 'Daily, 7am', method: 'GET', auto: true,
+    desc: 'Imports new Fathom calls into Call Insights (up to 25 per run), skipping calls already there.', how: 'Press after a batch of new calls.' },
+  { group: 'Data syncs', id: 'source-sync', name: 'Lead sources', schedule: 'Mondays, 8am', method: 'GET', auto: true,
+    desc: 'Fills "Heard about us" on CRM people from the Tally forms.', how: 'Press after new applications come in.' },
+  { group: 'Daily follow-ups', id: 'members-morning-brief', name: 'Morning brief', schedule: 'Daily, 7am', method: 'POST', auto: false,
+    desc: 'New applications, pending payments, renewals and at-risk members, posted to Slack.', how: '' },
+  { group: 'Daily follow-ups', id: 'leads-daily-summary', name: 'Leads summary', schedule: 'Daily, 8am', method: 'POST', auto: false,
+    desc: 'New leads from the last 24 hours and top prospects, posted to Slack.', how: '' },
+  { group: 'Daily follow-ups', id: 'booking-followup', name: 'Booking follow-up', schedule: 'Daily, 9am', method: 'GET', auto: false,
+    desc: 'Nudges accepted applicants who have not booked their call.', how: '' },
+  { group: 'Daily follow-ups', id: 'onboarding-followup', name: 'Onboarding follow-up', schedule: 'Daily, 10am', method: 'GET', auto: false,
+    desc: 'Nudges new members who have not finished onboarding.', how: '' },
+  { group: 'Daily follow-ups', id: 'portal-invite-check', name: 'Portal invites', schedule: 'Daily, 10am', method: 'POST', auto: false,
+    desc: 'Flags accepted members who have not been sent their portal invite.', how: '' },
+  { group: 'Member care', id: 'member-intel-sweep', name: 'Member check-ins', schedule: 'Daily, 11am', method: 'POST', preview: true, auto: false,
+    desc: 'Finds overdue check-ins and follow-ups and drafts WhatsApp messages. Run shows the result here without posting.', how: '' },
 ];
 
 function loadAgent() {
   var el = document.getElementById('tab-agent');
+  var groups = [];
+  SUSAN_TASKS.forEach(function(t) { if (groups.indexOf(t.group) < 0) groups.push(t.group); });
+  var manual = SUSAN_TASKS.filter(function(t) { return !t.auto; }).length;
   el.innerHTML =
     '<div class="page-title">Susan</div>' +
-    '<div class="page-sub" style="margin-bottom:32px">Your AI ops employee. She runs automatically every day — here\'s what she\'s doing and what she found.</div>' +
-    '<div class="agent-task-grid">' +
-    SUSAN_TASKS.map(function(t) {
-      return '<div class="agent-task-card" id="agent-task-' + t.id + '">' +
-        '<div class="agent-task-top">' +
-          '<div>' +
-            '<div class="agent-task-name">' + esc(t.name) + '</div>' +
-            '<div class="agent-task-schedule">' + esc(t.schedule) + '</div>' +
-          '</div>' +
-          '<div class="agent-status-dot" id="dot-' + t.id + '"></div>' +
-        '</div>' +
-        '<div class="agent-task-desc">' + esc(t.desc) + '</div>' +
-        '<button class="agent-run-btn" onclick="runSusanTask(\'' + t.id + '\', this)">Run now</button>' +
-        '<div class="agent-task-output" id="output-' + t.id + '" style="display:none"></div>' +
-      '</div>';
-    }).join('') +
-    '</div>' +
-    '<div style="margin-top:40px">' +
-      '<div class="page-title" style="font-size:18px;margin-bottom:4px">Live Member Intel Feed</div>' +
-      '<div class="page-sub" style="margin-bottom:20px">What Susan would surface right now — without posting to Slack.</div>' +
-      '<div id="agent-intel-feed"><div class="spinner"></div></div>' +
-    '</div>';
-
-  loadAgentIntelFeed();
+    '<div class="page-sub">Every scheduled job in one place. Press Run to do it by hand.</div>' +
+    '<div class="an-card" style="margin-bottom:6px"><b>When to press Run:</b> the four data syncs run by themselves each day, so only press them when you want fresh numbers right now. ' +
+    'The other ' + manual + ' are marked <span class="ct-pill warn">Run by hand</span> because their scheduled run is not confirmed working yet.</div>' +
+    groups.map(function(g) {
+      return groupHead(g, '') + '<div class="agent-task-grid">' + SUSAN_TASKS.filter(function(t) { return t.group === g; }).map(function(t) {
+        var last = ''; try { last = localStorage.getItem('susan-last-' + t.id) || ''; } catch (e) {}
+        return '<div class="agent-task-card" id="agent-task-' + t.id + '">' +
+          '<div class="agent-task-top"><div><div class="agent-task-name">' + esc(t.name) + '</div>' +
+          '<div class="agent-task-schedule">' + esc(t.schedule) + (t.auto ? '' : ' <span class="ct-pill warn">Run by hand</span>') + '</div></div></div>' +
+          '<div class="agent-task-desc">' + esc(t.desc) + (t.how ? ' <b>' + esc(t.how) + '</b>' : '') + '</div>' +
+          '<button class="agent-run-btn" onclick="runSusanTask(\'' + t.id + '\', this)">Run now</button>' +
+          '<div class="ct-sub" id="last-' + t.id + '">' + (last ? esc(last) : 'Not run from here yet') + '</div>' +
+          '<div class="agent-task-output" id="output-' + t.id + '" style="display:none"></div></div>';
+      }).join('') + '</div>';
+    }).join('');
 }
 
 function runSusanTask(taskId, btn) {
-  btn.disabled = true;
-  btn.textContent = 'Running…';
-  var dot = document.getElementById('dot-' + taskId);
-  if (dot) { dot.style.background = '#d4a017'; dot.title = 'Running'; }
-  var outputEl = document.getElementById('output-' + taskId);
-
-  var isPreview = taskId === 'member-intel-sweep';
-  var url = '/api/admin/' + taskId + (isPreview ? '?preview=1' : '');
-
-  fetch(url, { method: 'POST', headers: { [AUTH_NAME]: AUTH_VALUE } })
-    .then(function(r) { return r.json(); })
-    .then(function(d) {
-      btn.disabled = false;
-      btn.textContent = 'Run now';
-      if (dot) { dot.style.background = '#2da878'; dot.title = 'Last run: OK'; }
-      if (isPreview && outputEl) {
+  var t = SUSAN_TASKS.filter(function(x) { return x.id === taskId; })[0];
+  btn.disabled = true; btn.textContent = 'Running…';
+  var outputEl = document.getElementById('output-' + taskId), lastEl = document.getElementById('last-' + taskId);
+  var url = '/api/admin/' + taskId + (t.preview ? '?preview=1' : '');
+  var stamp = function(msg) {
+    var line = msg + ' at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    if (lastEl) lastEl.textContent = line; try { localStorage.setItem('susan-last-' + taskId, line); } catch (e) {}
+  };
+  fetch(url, { method: t.method, headers: { [AUTH_NAME]: AUTH_VALUE } })
+    .then(function(r) { return r.json().catch(function() { return {}; }).then(function(d) { return { ok: r.ok, d: d }; }); })
+    .then(function(x) {
+      btn.disabled = false; btn.textContent = 'Run now';
+      if (!x.ok || (x.d && x.d.ok === false)) { stamp('Failed'); toast('Failed: ' + ((x.d && (x.d.error || x.d.message)) || 'error'), true); return; }
+      if (x.d && x.d.configured === false) { stamp('Not set up'); toast(x.d.message || 'Not set up yet', true); return; }
+      stamp('Done');
+      if (outputEl) {
         outputEl.style.display = 'block';
-        outputEl.innerHTML = renderIntelResult(d);
-      } else if (outputEl) {
-        outputEl.style.display = 'block';
-        outputEl.innerHTML = '<div class="agent-output-ok">Done — check Slack for the output.</div>';
+        outputEl.innerHTML = t.preview ? renderIntelResult(x.d)
+          : '<div class="agent-output-ok">' + esc(x.d && x.d.log ? [].concat(x.d.log).join(' · ') : (x.d && x.d.message) || 'Done') + '</div>';
       }
-      toast('Susan ran: ' + taskId.replace(/-/g, ' '));
+      toast(t.name + ' done');
     })
-    .catch(function(e) {
-      btn.disabled = false;
-      btn.textContent = 'Run now';
-      if (dot) { dot.style.background = '#c94a5c'; dot.title = 'Error'; }
-      toast('Failed: ' + e.message, true);
-    });
-}
-
-function loadAgentIntelFeed() {
-  var el = document.getElementById('agent-intel-feed');
-  fetch('/api/admin/member-intel-sweep?preview=1', { method: 'POST', headers: { [AUTH_NAME]: AUTH_VALUE } })
-    .then(function(r) { return r.json(); })
-    .then(function(d) {
-      el.innerHTML = renderIntelResult(d);
-    })
-    .catch(function(e) {
-      el.innerHTML = '<div class="empty-state"><p>' + esc(e.message) + '</p></div>';
-    });
+    .catch(function(e) { btn.disabled = false; btn.textContent = 'Run now'; stamp('Failed'); toast('Failed: ' + e.message, true); });
 }
 
 function renderIntelResult(d) {

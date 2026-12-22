@@ -41,6 +41,14 @@
     {
       "path": "/api/admin/content-sync",
       "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/admin/fathom-sync",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/admin/source-sync",
+      "schedule": "0 6 * * 1"
     }
   ]
 }

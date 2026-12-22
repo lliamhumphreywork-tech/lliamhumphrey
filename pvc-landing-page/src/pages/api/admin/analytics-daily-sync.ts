@@ -1,9 +1,11 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
 import { normalizeSource } from '../../../lib/traffic-source';
+import { FORMS, fetchSubmissions, readSubmission, isTestEmail } from '../../../lib/tally';
 
 const ADMIN_KEY        = import.meta.env.ADMIN_KEY ?? '';
 const CRON_SECRET      = import.meta.env.CRON_SECRET ?? '';
+const TALLY_API_KEY    = import.meta.env.TALLY_API_KEY ?? '';
 const NOTION_TOKEN     = import.meta.env.NOTION_TOKEN ?? '';
 const POSTHOG_API_KEY  = import.meta.env.POSTHOG_API_KEY ?? '';
 const POSTHOG_PROJECT  = '230565';
@@ -65,7 +67,17 @@ async function fetchPostHogCounts(date: string): Promise<EventCounts> {
   return { pageviews, applyPageVisits, ctaScrolled, applicationsSubmitted, sourceBreakdown };
 }
 
+// Tally forms for the same UTC day: membership applications add to Applications Submitted, event forms fill their own columns
+async function tallyDay(date: string) {
+  if (!TALLY_API_KEY) return { apps: 0, dinner: 0, capeTown: 0 };
+  const range = { startDate: `${date}T00:00:00.000Z`, endDate: `${date}T23:59:59.999Z` };
+  const count = async (id: string) => { const f = await fetchSubmissions(TALLY_API_KEY, id, range); return f.submissions.filter(s => !isTestEmail(readSubmission(f, s).email)).length; };
+  const [apps, dinner, capeTown] = await Promise.all([count(FORMS.membership), count(FORMS.foundingDinner), count(FORMS.capeTown)]);
+  return { apps, dinner, capeTown };
+}
+
 async function upsertNotionRecord(date: string, counts: EventCounts): Promise<void> {
+  const tally = await tallyDay(date).catch(() => ({ apps: 0, dinner: 0, capeTown: 0 }));
   // Check if a record for this date already exists
   const searchRes = await fetch(`https://api.notion.com/v1/databases/${ANALYTICS_DB_ID}/query`, {
     method: 'POST',
@@ -87,7 +99,9 @@ async function upsertNotionRecord(date: string, counts: EventCounts): Promise<vo
     Pageviews:               { number: counts.pageviews },
     'Apply CTA Scrolled':    { number: counts.ctaScrolled },
     'Apply Page Visits':     { number: counts.applyPageVisits },
-    'Applications Submitted':{ number: counts.applicationsSubmitted },
+    'Applications Submitted':{ number: counts.applicationsSubmitted + tally.apps },
+    ...(tally.dinner ? { 'Founding Dinner Sign-ups': { number: tally.dinner } } : {}),
+    ...(tally.capeTown ? { 'Cape Town Mastermind Sign-ups': { number: tally.capeTown } } : {}),
     'Top Source':            { rich_text: [{ text: { content: topSource } }] },
     'Source Breakdown':      { rich_text: [{ text: { content: sourceJson } }] },
   };

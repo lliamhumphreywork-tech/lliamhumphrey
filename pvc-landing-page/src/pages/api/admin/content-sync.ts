@@ -2,6 +2,7 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { listMedia, mediaInsights, accountDay, type IgMedia } from '../../../lib/instagram';
 import { computeLift, indexHours, type HourRow, type PostTime } from '../../../lib/lift';
+import { FORMS, fetchSubmissions, readSubmission, isTestEmail } from '../../../lib/tally';
 
 // Daily sync: Instagram posts -> Content HQ Posts (numbers + lift). Does nothing until IG env vars exist.
 //   GET/POST /api/admin/content-sync                       recent posts (last 30 days) + yesterday's account numbers
@@ -14,6 +15,8 @@ const NOTION      = import.meta.env.NOTION_TOKEN ?? '';
 const IG_TOKEN    = import.meta.env.IG_ACCESS_TOKEN ?? '';
 const IG_USER     = import.meta.env.IG_USER_ID ?? '';
 const POSTHOG     = import.meta.env.POSTHOG_API_KEY ?? '';
+const TALLY       = import.meta.env.TALLY_API_KEY ?? '';
+const CRM_DB      = '872bd20eee31468f91bed1cd472e157a';
 const POSTS_DB    = '43eb402f-dc12-81a0-af6a-c094ee118d33';          // Content HQ > Posts
 const ANALYTICS_DB = '200a8885-c970-40aa-be72-4a00d267c37d';          // Landing Page Analytics
 const TZ = 'Africa/Johannesburg';
@@ -56,7 +59,7 @@ function mapFormat(m: IgMedia): string {
 // PostHog has no site data before this, so lift for older posts would read as a false zero
 const SITE_DATA_FROM = Date.parse('2026-07-22T00:00:00+02:00');
 
-async function upsertPost(m: IgMedia, ins: Record<string, number>, lift: ReturnType<typeof computeLift>, nameOf: Map<string, string>) {
+async function upsertPost(m: IgMedia, ins: Record<string, number>, lift: ReturnType<typeof computeLift>, nameOf: Map<string, string>, funnel: { calls: number; closes: number } | null) {
   const noData = Date.parse(m.timestamp) < SITE_DATA_FROM;
   const found = await notion(`/databases/${POSTS_DB}/query`, 'POST', {
     filter: { property: 'IG media ID', rich_text: { equals: m.id } }, page_size: 1,
@@ -73,6 +76,7 @@ async function upsertPost(m: IgMedia, ins: Record<string, number>, lift: ReturnT
     'Overlaps another post': { checkbox: lift.overlaps.length > 0 },
     'Overlap note': rt(lift.overlaps.length ? `Also went live inside this window: ${lift.overlaps.map(i => nameOf.get(i) ?? i).join('; ')}` : ''),
     'Last synced': { date: { start: new Date().toISOString() } },
+    ...(funnel && !noData ? { 'Calls booked': { number: funnel.calls }, 'Closes': { number: funnel.closes } } : {}),
   };
   if (existing) {
     // keep what the content team typed (Angle, Hook, ICP fit, Goal, Status) untouched
@@ -109,6 +113,46 @@ async function existingMediaIds(): Promise<Set<string>> {
   return ids;
 }
 
+// Applications before 26 Oct came through the Tally form, so add them to the hourly series (the site form is in PostHog)
+async function addTallyApplications(idx: Map<number, HourRow>) {
+  if (!TALLY) return 0;
+  const form = await fetchSubmissions(TALLY, FORMS.membership);
+  let n = 0;
+  for (const sub of form.submissions) {
+    const r = readSubmission(form, sub);
+    if (isTestEmail(r.email)) continue;
+    const h = Math.floor(Date.parse(sub.submittedAt) / 3600_000);
+    const row = idx.get(h) ?? { hour: new Date(h * 3600_000).toISOString(), siteVisits: 0, applyVisits: 0, applications: 0, instagramVisits: 0 };
+    row.applications += 1; idx.set(h, row); n++;
+  }
+  return n;
+}
+
+// Calls booked and closes: CRM applicants who applied in the 3 days after a post
+interface Applicant { day: string; booked: boolean; closed: boolean }
+async function crmApplicants(): Promise<Applicant[]> {
+  const out: Applicant[] = []; let cursor: string | undefined;
+  const CALL = ['Call Booked', 'Discovery Call Booked', 'Call Done', 'Approved - Call Email Sent', 'Paid', 'Member', 'Membership Activated', 'Founding Member', 'Deposit Paid', 'CPT PAID'];
+  do {
+    const r = await notion(`/databases/${CRM_DB}/query`, 'POST', { page_size: 100, start_cursor: cursor, filter: { property: 'Submission Date', date: { is_not_empty: true } } });
+    for (const row of r.results ?? []) {
+      const p = row.properties, day = p['Submission Date']?.date?.start?.slice(0, 10);
+      if (!day) continue;
+      const status = p.Status?.select?.name ?? '';
+      const paid = !!p['Paid?']?.checkbox || p['Member type']?.select?.name === 'Paying';
+      out.push({ day, booked: !!p['Onboarding Call Booked']?.checkbox || CALL.includes(status) || paid, closed: paid });
+    }
+    cursor = r.has_more ? r.next_cursor : undefined;
+  } while (cursor);
+  return out;
+}
+function funnelFor(postAt: number, windowHours: number, people: Applicant[]) {
+  const from = new Date(postAt + 2 * 3600_000).toISOString().slice(0, 10);          // post day in South Africa
+  const to = new Date(postAt + 2 * 3600_000 + windowHours * 3600_000).toISOString().slice(0, 10);
+  const inWin = people.filter(a => a.day >= from && a.day <= to);
+  return { calls: inWin.filter(a => a.booked).length, closes: inWin.filter(a => a.closed).length };
+}
+
 async function saveAccountDay(day: string, a: Awaited<ReturnType<typeof accountDay>>) {
   const found = await notion(`/databases/${ANALYTICS_DB}/query`, 'POST', { filter: { property: 'Date', date: { equals: day } }, page_size: 1 });
   const row = found.results?.[0];
@@ -134,6 +178,9 @@ async function run(request: Request): Promise<Response> {
     const nameOf = new Map(media.map(m => [m.id, (m.caption ?? '').split('\n')[0].slice(0, 40) || m.id]));
     const earliest = new Date(Math.min(...times.map(t => t.at), Date.now()) - 15 * 864e5).toISOString().slice(0, 10);
     const idx = indexHours(await hourly(earliest, new Date().toISOString().slice(0, 10)));
+    const tallyApps = await addTallyApplications(idx).catch(() => 0);
+    const people = await crmApplicants().catch(() => [] as Applicant[]);
+    log.push(`tally applications in series ${tallyApps}, CRM applicants ${people.length}`);
 
     const cutoff = Date.now() - 30 * 864e5;
     let pool: IgMedia[];
@@ -150,7 +197,7 @@ async function run(request: Request): Promise<Response> {
     for (const m of pool) {
       const ins = await mediaInsights(m.id, IG_TOKEN);
       const lift = computeLift({ id: m.id, at: Date.parse(m.timestamp) }, times.filter(t => t.id !== m.id), idx, 72);
-      counts[(await upsertPost(m, ins, lift, nameOf)) as 'created' | 'updated']++;
+      counts[(await upsertPost(m, ins, lift, nameOf, funnelFor(Date.parse(m.timestamp), 72, people))) as 'created' | 'updated']++;
     }
     log.push(`posts ${JSON.stringify(counts)}`);
 

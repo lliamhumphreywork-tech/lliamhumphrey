@@ -2312,8 +2312,6 @@ var SUSAN_TASKS = [
     desc: 'Posts, reach, lift, calls and closes into Content HQ. Each run also re-scores up to 12 older posts.', how: 'Press 2 times after big changes so older posts catch up.' },
   { group: 'Data syncs', id: 'fathom-sync', name: 'Call recordings', schedule: 'Daily, 7am', method: 'GET', auto: true,
     desc: 'Imports new Fathom calls into Call Insights (up to 25 per run), skipping calls already there.', how: 'Press after a batch of new calls.' },
-  { group: 'Data syncs', id: 'source-sync', name: 'Lead sources', schedule: 'Mondays, 8am', method: 'GET', auto: true,
-    desc: 'Fills "Heard about us" on CRM people from the Tally forms.', how: 'Press after new applications come in.' },
   { group: 'Daily follow-ups', id: 'members-morning-brief', name: 'Morning brief', schedule: 'Daily, 7am', method: 'POST', auto: false,
     desc: 'New applications, pending payments, renewals and at-risk members, posted to Slack.', how: '' },
   { group: 'Daily follow-ups', id: 'leads-daily-summary', name: 'Leads summary', schedule: 'Daily, 8am', method: 'POST', auto: false,
@@ -2336,7 +2334,7 @@ function loadAgent() {
   el.innerHTML =
     '<div class="page-title">Susan</div>' +
     '<div class="page-sub">Every scheduled job in one place. Press Run to do it by hand.</div>' +
-    '<div class="an-card" style="margin-bottom:6px"><b>When to press Run:</b> the four data syncs run by themselves each day, so only press them when you want fresh numbers right now. ' +
+    '<div class="an-card" style="margin-bottom:6px"><b>When to press Run:</b> the three data syncs run by themselves each day, so only press them when you want fresh numbers right now. ' +
     'The other ' + manual + ' are marked <span class="ct-pill warn">Run by hand</span> because their scheduled run is not confirmed working yet.</div>' +
     groups.map(function(g) {
       return groupHead(g, '') + '<div class="agent-task-grid">' + SUSAN_TASKS.filter(function(t) { return t.group === g; }).map(function(t) {

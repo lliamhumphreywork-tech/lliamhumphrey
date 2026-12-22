@@ -108,12 +108,29 @@ async function patchApplicationScore(pageId: string, score: number, verdict: str
   }).catch((e: any) => console.error(`[apply/membership] Score patch error:`, e.message));
 }
 
+// Turn the tracking the site captured (utm tags, or the page they arrived from) into the CRM's "Heard about us" options.
+// Empty when we can't tell (direct visits), so a person can fill it in on the call instead of guessing.
+function heardFromTracking(utmSource: string, utmMedium: string, referrer: string): string | null {
+  const u = (utmSource || '').toLowerCase(), m = (utmMedium || '').toLowerCase();
+  let host = '';
+  try { host = referrer && referrer !== 'direct' ? new URL(referrer).hostname.toLowerCase() : ''; } catch { host = ''; }
+  if (/privatevictoriesclub|lliamhumphrey/.test(host)) host = '';
+  const t = u || host;
+  if (!t || t === 'direct') return null;
+  if (/insta|^ig$|l\.instagram/.test(t)) return /story|stories/.test(m) ? 'Instagram story' : /post|reel|feed|carousel/.test(m) ? 'Instagram post' : 'Instagram (bio link)';
+  if (/tiktok/.test(t)) return 'TikTok';
+  if (/youtube|youtu\.be/.test(t)) return 'YouTube';
+  if (/google|bing|duckduckgo|chatgpt|perplexity/.test(t)) return 'Google';
+  if (/facebook|fb\./.test(t)) return 'Facebook';
+  return 'Other';
+}
+
 async function createNotionEntry(data: {
   name: string; email: string; phone: string; instagram: string;
   business: string; revenue: string; prompt: string; commitment: string;
   tag: string; notion_revenue: string; source: string;
   tangible_result: string; contribute_gain: string; working_on: string;
-  business_needs: string; winning_looks_like: string;
+  business_needs: string; winning_looks_like: string; heard?: string | null;
 }): Promise<{ pageId: string; notesText: string }> {
   const notionCommitment = COMMITMENT_MAP[data.commitment] ?? data.commitment;
   const isPreRevenue = data.revenue === 'R0 – R20k/month';
@@ -140,6 +157,8 @@ async function createNotionEntry(data: {
     Status:            selectProp(isPreRevenue ? 'Free Community Funnel' : 'Pending Review'),
     Type:              multiProp(['Membership Applicant']),
     Notes:             textProp(notesText),
+    ...(data.heard ? { 'Heard about us': selectProp(data.heard) } : {}),
+    ...(data.source ? { 'Source detail': textProp(data.source.slice(0, 300)) } : {}),
   });
 
   return { pageId: page.id, notesText };
@@ -202,6 +221,7 @@ export const POST: APIRoute = async ({ request }) => {
     tangible_result: tangible_result ?? '', contribute_gain: contribute_gain ?? '',
     working_on: working_on ?? '', business_needs: business_needs ?? '',
     winning_looks_like: winning_looks_like ?? '',
+    heard: heardFromTracking(utm_source ?? '', utm_medium ?? '', referrer ?? ''),
   };
 
   const dot = (revenue === 'R500k+/month' || revenue === 'R250k – R500k/month') ? ':large_green_circle:' :

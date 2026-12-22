@@ -742,6 +742,10 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     .tab-btn.grp { margin-left:12px; padding-left:20px; border-left:1px solid rgba(255,255,255,0.18); }
     .tab-btn { color:#d9ccd5; }
     .tab-btn:hover { color:#fff; }
+    .grp-head { margin: 30px 0 12px; padding-bottom: 8px; border-bottom: 2px solid #000; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+    .grp-title { font-family: var(--g); font-size: 17px; font-weight: 700; color:#000; letter-spacing:-0.01em; }
+    .grp-sub { font-size: 13px; color:#222; }
+    tr.grp-row td { background:#f3eef2 !important; color:#000; font-weight:700; font-size:12px; padding:9px 16px; border-top:1px solid var(--border-l); }
   </style>
 </head>
 <body>
@@ -1115,13 +1119,17 @@ function renderHome(rev, leads, mems, brief) {
   var newApps       = (leads || []).filter(function(l) { return l.status === 'Applied'; }).length;
   var activeMembers = (mems || []).filter(function(m) { return m.status && m.status.toLowerCase().includes('active'); }).length;
 
-  var stats = '<div class="stat-grid">' +
+  var moneyStats = '<div class="stat-grid">' +
     statCard('Total Revenue', fmt(rev.total || 0), 'All time') +
     statCard('This Month', fmt(rev.thisMonth || 0), 'Current month') +
-    statCard('Active Members', activeMembers || (mems || []).length, 'Member Intelligence') +
-    statCard('Hot Leads', hotLeads, 'Tier A') +
-    statCard('New Applications', newApps, 'Status: Applied') +
+  '</div>';
+  var leadStats = '<div class="stat-grid">' +
     statCard('Total Leads', (leads || []).length, 'In pipeline') +
+    statCard('New Applications', newApps, 'Status: Applied') +
+    statCard('Hot Leads', hotLeads, 'Tier A') +
+  '</div>';
+  var memberStats = '<div class="stat-grid">' +
+    statCard('Active Members', activeMembers || (mems || []).length, 'Member Intelligence') +
   '</div>';
 
   var priorityIsAllClear = (brief.priority || '').toLowerCase().includes('all clear') || (brief.priority || '').toLowerCase().includes('clean slate');
@@ -1180,13 +1188,14 @@ function renderHome(rev, leads, mems, brief) {
       '<span style="font-size:11px;color:var(--text-muted);">' + esc(p.date) + '</span></div>';
   }).join('') : '<div style="color:var(--text-muted);font-size:13px;padding:8px 0;">No recent payments</div>';
 
-  var grid = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">' +
-    panel('New Applications <span style="font-weight:400;color:var(--text-muted);font-size:10px;margin-left:4px;">(14 days)</span>', appsHTML) +
-    panel('Accepted — No Payment', pendingHTML) +
-    panel('Renewals — Next 30 Days', renewalsHTML) +
-    panel('At-Risk Members <span style="font-weight:400;color:var(--text-muted);font-size:10px;margin-left:4px;">(60+ days)</span>', atRiskHTML) +
-    panel('Recent Revenue', recentRevHTML) +
-  '</div>';
+  var G = function(inner) { return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">' + inner + '</div>'; };
+  var grid =
+    groupHead('Leads', 'People who want in, and who is waiting on a decision') + leadStats +
+    G(panel('New Applications <span style="font-weight:400;color:var(--text-muted);font-size:10px;margin-left:4px;">(14 days)</span>', appsHTML) + panel('Accepted, No Payment', pendingHTML)) +
+    groupHead('Members', 'Who is in, who is due to renew, who has gone quiet') + memberStats +
+    G(panel('Renewals, Next 30 Days', renewalsHTML) + panel('At-Risk Members <span style="font-weight:400;color:var(--text-muted);font-size:10px;margin-left:4px;">(60+ days)</span>', atRiskHTML)) +
+    groupHead('Money', 'What has come in') + moneyStats +
+    G(panel('Recent Revenue', recentRevHTML));
 
   var needsBookingPanel = '<div id="needs-booking-panel" style="display:none;background:var(--surface-l);border:1px solid var(--border-l);border-radius:14px;padding:22px 24px;margin-bottom:16px;"></div>';
   var stalledPanel = '<div id="stalled-onboarding-panel" style="display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:22px 24px;margin-bottom:16px;"></div>';
@@ -1194,7 +1203,7 @@ function renderHome(rev, leads, mems, brief) {
   el.innerHTML =
     '<div class="page-title">Home</div>' +
     '<div class="page-sub">Your business at a glance</div>' +
-    stats + priority + needsBookingPanel + stalledPanel + grid;
+    groupHead('Needs you today', 'Do these first') + priority + needsBookingPanel + stalledPanel + grid;
 }
 
 function postBriefToSlack(btn) {
@@ -1213,6 +1222,26 @@ function postBriefToSlack(btn) {
   });
 }
 
+function groupedRows(items, groupOf, order, rowFn, cols) {
+  var buckets = {};
+  items.forEach(function(it) { var g = groupOf(it); (buckets[g] = buckets[g] || []).push(it); });
+  return order.filter(function(g) { return buckets[g]; }).map(function(g) {
+    return '<tr class="grp-row"><td colspan="' + cols + '">' + g + ' <span style="font-weight:400">(' + buckets[g].length + ')</span></td></tr>' + buckets[g].map(rowFn).join('');
+  }).join('');
+}
+function pipelineGroup(l) {
+  var st = l.status || '';
+  if (st === 'Pending Review') return 'Needs your decision';
+  if (['Applied'].indexOf(st) >= 0) return 'New';
+  if (['In Conversation','Accepted','Call Booked','Call Done','Invited','Confirmed'].indexOf(st) >= 0) return 'In conversation';
+  if (['Paid','Member','Attended'].indexOf(st) >= 0) return 'Won';
+  if (['Rejected','No-Show'].indexOf(st) >= 0) return 'Closed';
+  return 'Other';
+}
+var PIPE_ORDER = ['Needs your decision','New','In conversation','Won','Other','Closed'];
+function groupHead(title, sub) {
+  return '<div class="grp-head"><div class="grp-title">' + title + '</div>' + (sub ? '<div class="grp-sub">' + sub + '</div>' : '') + '</div>';
+}
 function statCard(label, value, sub) {
   return '<div class="stat-card"><div class="stat-label">' + label + '</div><div class="stat-value">' + value + '</div><div class="stat-sub">' + sub + '</div></div>';
 }
@@ -1294,7 +1323,7 @@ function renderPipeline(leads, filter, q) {
         '</div>';
       }).join('') + '</div>';
   } else {
-    var rows = filtered.map(function(l) {
+    var rows = groupedRows(filtered, pipelineGroup, PIPE_ORDER, function(l) {
       var ai = parseAIAssessment(l.notes);
       var scoreTag = (ai || l.s != null)
         ? '<span class="badge ' + ((ai ? ai.score : l.s) >= 7 ? 'badge-green' : (ai ? ai.score : l.s) >= 5 ? 'badge-amber' : 'badge-red') + '" style="font-size:10px">' + (ai ? ai.score : l.s) + '/10</span>'
@@ -1308,7 +1337,7 @@ function renderPipeline(leads, filter, q) {
         '<td class="notes-cell"><span class="editable" onclick="editNotes(this, \'' + l.id + '\')">' + (esc(l.w) || '<span style="color:#9ca3af">Add notes...</span>') + '</span></td>' +
         '<td><button class="delete-btn" title="Archive" onclick="deleteEntry(\'' + l.id + '\', document.getElementById(\'row-' + l.id + '\'))">✕</button></td>' +
       '</tr>';
-    }).join('');
+    }, 7);
     content = filtered.length
       ? '<div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Event</th><th>Revenue</th><th>Tier / Score</th><th>Status</th><th>Goals / Notes</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
       : '<div class="empty-state"><p>No leads found</p></div>';
@@ -1742,7 +1771,7 @@ function renderMembersTab(members, subtab, q) {
     return (m.n + ' ' + m.b + ' ' + m.e).toLowerCase().includes(q.toLowerCase());
   }) : members;
 
-  var rows = filtered.map(function(m) {
+  var rows = groupedRows(filtered, function(m) { return m.status || 'Other'; }, ['Active','Paused','Alumni','Churned','Other'], function(m) {
     var statusColor = { Active: 'badge-green', Alumni: 'badge-blue', Churned: 'badge-red', Paused: 'badge-default' }[m.status] || 'badge-default';
     var statusOpts = ['Active','Paused','Alumni','Churned'].map(function(s) {
       return '<option value="' + s + '"' + (m.status === s ? ' selected' : '') + '>' + s + '</option>';
@@ -1756,7 +1785,7 @@ function renderMembersTab(members, subtab, q) {
       '<td class="notes-cell"><span class="editable" onclick="editNotes(this, \'' + m.id + '\')">' + (esc(m.notes) || '<span style="color:#9ca3af">—</span>') + '</span></td>' +
       '<td><button class="delete-btn" title="Archive" onclick="deleteEntry(\'' + m.id + '\', document.getElementById(\'mem-' + m.id + '\'))">✕</button></td>' +
     '</tr>';
-  }).join('');
+  }, 7);
 
   el.innerHTML =
     '<div class="page-title">Members</div>' +
@@ -1902,14 +1931,16 @@ function renderRevenue(data) {
 
   el.innerHTML =
     '<div class="page-title">Revenue</div>' +
-    '<div class="page-sub">Pulled from Notion Finance DB + Paystack</div>' +
+    '<div class="page-sub">Everything paid, from the Notion finance log and Paystack</div>' +
+    groupHead('Totals', 'All figures in rand, test payments removed') +
     '<div class="stat-grid">' +
       statCard('Total Revenue', fmt(data.total || 0), 'All sources') +
-      statCard('Notion Total', fmt(data.notionTotal || 0), 'Finance DB') +
-      statCard('Paystack Total', fmt(data.total || 0), 'All time') +
       statCard('This Month', fmt(data.thisMonth || 0), 'Current month') +
       statCard('Total Payments', data.count || 0, 'Transactions') +
+      statCard('Logged in Notion', fmt(data.notionTotal || 0), 'Finance DB') +
+      statCard('Paystack, not yet in Notion', fmt(data.paystackOnlyTotal || 0), 'Needs logging') +
     '</div>' +
+    groupHead('Where it came from', 'By category and by item') +
     '<div class="two-col">' +
       '<div class="card">' +
         '<div class="card-title">Revenue by Category</div>' +
@@ -1920,8 +1951,8 @@ function renderRevenue(data) {
         '<div class="table-wrap"><table><thead><tr><th>Item</th><th>Total</th><th>Payments</th></tr></thead><tbody>' + (itemRows || '<tr><td colspan="3" class="td-muted">No data</td></tr>') + '</tbody></table></div>' +
       '</div>' +
     '</div>' +
+    groupHead('Latest payments', 'Most recent 20') +
     '<div class="card">' +
-      '<div class="card-title">Recent Transactions</div>' +
       '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Item</th><th>Amount</th><th>Date</th></tr></thead><tbody>' + (recentHTML || '<tr><td colspan="4" class="td-muted">No data</td></tr>') + '</tbody></table></div>' +
     '</div>';
 }

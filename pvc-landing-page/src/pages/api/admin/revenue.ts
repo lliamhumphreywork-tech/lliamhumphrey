@@ -118,6 +118,8 @@ export const GET: APIRoute = async ({ request }) => {
 
   return new Response(JSON.stringify({
     total, thisMonth, byCategory, byItem, recent, count: payments.length,
+    notionTotal: payments.filter(p => p.source === 'notion').reduce((a, p) => a + p.amount, 0),
+    paystackOnlyTotal: payments.filter(p => p.source === 'paystack').reduce((a, p) => a + p.amount, 0),
   }), {
     headers: { 'Content-Type': 'application/json' },
   });

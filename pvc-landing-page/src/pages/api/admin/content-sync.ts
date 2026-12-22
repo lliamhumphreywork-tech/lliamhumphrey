@@ -18,6 +18,8 @@ const POSTHOG     = import.meta.env.POSTHOG_API_KEY ?? '';
 const TALLY       = import.meta.env.TALLY_API_KEY ?? '';
 const CRM_DB      = '872bd20eee31468f91bed1cd472e157a';
 const POSTS_DB    = '43eb402f-dc12-81a0-af6a-c094ee118d33';          // Content HQ > Posts
+const CALLS_DB    = '43eb402f-dc12-815f-b1e0-d07cc91752fb';          // Content HQ > Call Insights
+const FUNNEL_V2   = '2026-12-23';                                     // posts last synced before this get re-scored with the calls-held method
 const ANALYTICS_DB = '200a8885-c970-40aa-be72-4a00d267c37d';          // Landing Page Analytics
 const TZ = 'Africa/Johannesburg';
 const H = { Authorization: `Bearer ${NOTION}`, 'Content-Type': 'application/json', 'Notion-Version': '2022-06-28' };
@@ -107,7 +109,8 @@ async function existingMediaIds(): Promise<Map<string, boolean>> {
     const r = await notion(`/databases/${POSTS_DB}/query`, 'POST', { page_size: 100, start_cursor: cursor });
     for (const pg of r.results ?? []) {
       const t = pg.properties?.['IG media ID']?.rich_text?.[0]?.plain_text;
-      if (t) ids.set(t, pg.properties?.['Calls booked']?.number != null);
+      const synced = pg.properties?.['Last synced']?.date?.start?.slice(0, 10) ?? '';
+      if (t) ids.set(t, pg.properties?.['Calls booked']?.number != null && synced >= FUNNEL_V2);
     }
     cursor = r.has_more ? r.next_cursor : undefined;
   } while (cursor);
@@ -129,8 +132,24 @@ async function addTallyApplications(idx: Map<number, HourRow>) {
   return n;
 }
 
-// Calls booked and closes: CRM applicants who applied in the 3 days after a post
+// Calls and closes after a post. CRM Submission Dates are missing on most older rows, so the dependable source is
+// Call Insights (every Fathom call, dated): application and sales calls held in the 7 days from the post day, and
+// those marked Joined. CRM people who applied in the 3 days after the post and are booked or paid are counted too, whichever is higher.
 interface Applicant { day: string; booked: boolean; closed: boolean }
+interface HeldCall { day: string; closed: boolean }
+async function callsHeld(): Promise<HeldCall[]> {
+  const out: HeldCall[] = []; let cursor: string | undefined;
+  do {
+    const r = await notion(`/databases/${CALLS_DB}/query`, 'POST', { page_size: 100, start_cursor: cursor });
+    for (const row of r.results ?? []) {
+      const p = row.properties, day = p.Date?.date?.start?.slice(0, 10), type = p['Call type']?.select?.name;
+      if (!day || (type !== 'Application' && type !== 'Sales')) continue;
+      out.push({ day, closed: p.Outcome?.select?.name === 'Joined' });
+    }
+    cursor = r.has_more ? r.next_cursor : undefined;
+  } while (cursor);
+  return out;
+}
 async function crmApplicants(): Promise<Applicant[]> {
   const out: Applicant[] = []; let cursor: string | undefined;
   const CALL = ['Call Booked', 'Discovery Call Booked', 'Call Done', 'Approved - Call Email Sent', 'Paid', 'Member', 'Membership Activated', 'Founding Member', 'Deposit Paid', 'CPT PAID'];
@@ -147,11 +166,15 @@ async function crmApplicants(): Promise<Applicant[]> {
   } while (cursor);
   return out;
 }
-function funnelFor(postAt: number, windowHours: number, people: Applicant[]) {
-  const from = new Date(postAt + 2 * 3600_000).toISOString().slice(0, 10);          // post day in South Africa
-  const to = new Date(postAt + 2 * 3600_000 + windowHours * 3600_000).toISOString().slice(0, 10);
-  const inWin = people.filter(a => a.day >= from && a.day <= to);
-  return { calls: inWin.filter(a => a.booked).length, closes: inWin.filter(a => a.closed).length };
+function funnelFor(postAt: number, people: Applicant[], held: HeldCall[]) {
+  const day = (ms: number) => new Date(postAt + 2 * 3600_000 + ms).toISOString().slice(0, 10);   // South Africa day
+  const from = day(0), to3 = day(72 * 3600_000), to7 = day(7 * 24 * 3600_000);
+  const crm = people.filter(a => a.day >= from && a.day <= to3);
+  const calls = held.filter(c => c.day >= from && c.day <= to7);
+  return {
+    calls: Math.max(crm.filter(a => a.booked).length, calls.length),
+    closes: Math.max(crm.filter(a => a.closed).length, calls.filter(c => c.closed).length),
+  };
 }
 
 async function saveAccountDay(day: string, a: Awaited<ReturnType<typeof accountDay>>) {
@@ -181,7 +204,8 @@ async function run(request: Request): Promise<Response> {
     const idx = indexHours(await hourly(earliest, new Date().toISOString().slice(0, 10)));
     const tallyApps = await addTallyApplications(idx).catch(() => 0);
     const people = await crmApplicants().catch(() => [] as Applicant[]);
-    log.push(`tally applications in series ${tallyApps}, CRM applicants ${people.length}`);
+    const held = await callsHeld().catch(() => [] as HeldCall[]);
+    log.push(`tally applications in series ${tallyApps}, CRM applicants ${people.length}, calls held ${held.length}`);
 
     const cutoff = Date.now() - 30 * 864e5;
     let pool: IgMedia[];
@@ -198,7 +222,7 @@ async function run(request: Request): Promise<Response> {
     for (const m of pool) {
       const ins = await mediaInsights(m.id, IG_TOKEN);
       const lift = computeLift({ id: m.id, at: Date.parse(m.timestamp) }, times.filter(t => t.id !== m.id), idx, 72);
-      counts[(await upsertPost(m, ins, lift, nameOf, funnelFor(Date.parse(m.timestamp), 72, people))) as 'created' | 'updated']++;
+      counts[(await upsertPost(m, ins, lift, nameOf, funnelFor(Date.parse(m.timestamp), people, held))) as 'created' | 'updated']++;
     }
     log.push(`posts ${JSON.stringify(counts)}`);
 

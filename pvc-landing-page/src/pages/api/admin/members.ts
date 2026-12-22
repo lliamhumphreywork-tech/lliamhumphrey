@@ -22,9 +22,9 @@ function parseMember(page: any) {
     i:          getText('IG') || getText('Instagram'),
     p:          p['Phone']?.phone_number ?? '',
     e:          p['Email']?.email ?? getText('Email'),
-    status:     p['Status']?.select?.name ?? p['Membership Status']?.select?.name ?? '',
+    status:     p['Payment Status']?.select?.name ?? p['Status']?.select?.name ?? '',
     tier:       p['Tier']?.select?.name ?? p['Ticket']?.select?.name ?? '',
-    notes:      getText('Notes'),
+    notes:      getText('Status Notes') || getText('Notes'),
     bottleneck: getText('Current Bottleneck'),
     goal:       getText('Goal (3 months)'),
     result:     getText('Result'),
@@ -36,7 +36,7 @@ function parseMember(page: any) {
   };
 }
 
-const ALLOWED_STATUSES = ['Active', 'Paused', 'Alumni', 'Churned'];
+const ALLOWED_STATUSES = ['Paying', 'Trial / new pricing', 'Outstanding', 'Team / Partner', 'Not continuing'];
 const PAGE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$|^[0-9a-f]{32}$/i;
 
 export const PATCH: APIRoute = async ({ request }) => {
@@ -58,7 +58,7 @@ export const PATCH: APIRoute = async ({ request }) => {
       'Content-Type': 'application/json',
       'Notion-Version': '2022-06-28',
     },
-    body: JSON.stringify({ properties: { Status: { select: { name: status } } } }),
+    body: JSON.stringify({ properties: { 'Payment Status': { select: { name: status } } } }),
   });
 
   if (!res.ok) {

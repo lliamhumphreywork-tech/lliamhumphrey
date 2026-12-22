@@ -1,7 +1,7 @@
 // Which Fathom calls matter, and keeping private details out of Notion.
 export type CallType = 'Application' | 'Onboarding' | 'Sales';
 
-const EXCLUDE = /impromptu|masterclass|master class|\bboard\b|content|community|roundtable|partnership|founding members|setter|\bss\b|skarvy|project clover|\bonyx\b/i;
+const EXCLUDE = /impromptu|masterclass|master class|\bboard\b|content|community|roundtable|partnership|founding members|setter|\bss\b|skarvy|project clover|\bonyx\b|garrin|imani and lesego|meeting with liam|fatima|nhlanhla/i;
 
 // Title rules: onboarding and application calls, plus named one-to-one meets with a prospect
 export function classifyCall(title: string): CallType | null {

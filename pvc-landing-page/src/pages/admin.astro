@@ -750,6 +750,16 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     .grp-head { margin: 30px 0 12px; padding-bottom: 8px; border-bottom: 2px solid #000; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
     .grp-title { font-family: var(--g); font-size: 17px; font-weight: 700; color:#000; letter-spacing:-0.01em; }
     .grp-caret { display:inline-block; width:14px; }
+    .btn-sm { font-family:var(--s); font-size:13px; font-weight:600; padding:6px 14px; border-radius:99px; border:1px solid #cfc3cc; background:#fff; color:#000; cursor:pointer; }
+    .btn-sm:hover { background:var(--navy); color:#fff; border-color:var(--navy); }
+    .pt-sel { font-family:var(--s); font-size:13px; padding:7px 12px; border:1px solid #cfc3cc; border-radius:99px; background:#fff; color:#000; }
+    .pt-group > summary::-webkit-details-marker, .ev-fold > summary::-webkit-details-marker { display:none; }
+    .ev-fold > summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:8px; }
+    .ev-fold > summary::before { content:'\25B8'; }
+    .ev-fold[open] > summary::before { content:'\25BE'; }
+    .pt-group > summary::before { content:'\25B8'; order:-1; }
+    .pt-group[open] > summary::before { content:'\25BE'; }
+    .clip1 { max-width:340px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .grp-sub { font-size: 13px; color:#222; }
     tr.grp-row td { background:#f3eef2 !important; color:#000; font-weight:700; font-size:12px; padding:9px 16px; border-top:1px solid var(--border-l); }
   </style>
@@ -976,7 +986,7 @@ function esc(s) {
 
 // ── Status select HTML ──
 var CRM_STATUSES = ['Pending Review','In Conversation','Accepted','Call Booked','Call Done','Lost / Dead Lead','Not a Fit','Rejected','Member','Free Community Funnel','Applied','Invited','Confirmed','Paid','Attended','No-Show','Daily Briefing'];
-var MEMBER_STATUSES = ['Active','Alumni','Churned','Paused'];
+var MEMBER_STATUSES = ['Paying','Trial / new pricing','Outstanding','Team / Partner','Not continuing'];
 
 function statusSelect(id, current, options) {
   var html = '<select class="status-select" data-page="' + id + '" onchange="updateStatus(this)">';
@@ -1125,7 +1135,7 @@ function renderHome(rev, leads, mems, brief) {
   brief = brief || {};
   var hotLeads      = (leads || []).filter(function(l) { return l.t === 'A'; }).length;
   var newApps       = (leads || []).filter(function(l) { return l.status === 'Applied'; }).length;
-  var activeMembers = (mems || []).filter(function(m) { return m.status && m.status.toLowerCase().includes('active'); }).length;
+  var activeMembers = (mems || []).filter(function(m) { return m.status !== 'Not continuing'; }).length;
 
   var pendingN = (leads || []).filter(function(l) { return l.status === 'Pending Review'; }).length;
   var kpis = '<div class="stat-grid">' +
@@ -1753,7 +1763,7 @@ function renderEvents(d) {
   var pastHTML = '<div class="ev-h">Past events</div>' + (past.length ? '<div class="ev-grid">' + past.map(card).join('') + '</div>' : '<div class="ct-sub" style="margin-bottom:14px">No past events logged</div>');
 
   var evOpts = '<option>All</option>' + Object.keys(EV_TAGS).map(function(k) { return '<option' + (k === evGuestFilter ? ' selected' : '') + '>' + k + '</option>'; }).join('');
-  var guestsHTML = '<div class="ev-h">Guests</div><div class="an-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><select class="ct-sel" onchange="evGuestEvent(this.value)">' + evOpts + '</select><input class="ct-in" style="max-width:280px" placeholder="Search name, email, phone or ticket" oninput="evFilter(this.value)"></div><div id="ev-guests"></div></div>';
+  var guestsHTML = '<details class="ev-fold"><summary class="ev-h">Guests <span class="ct-pill">' + guests.length + '</span> <span class="ct-sub" style="margin:0 0 0 6px">Click to open</span></summary><div class="an-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><select class="ct-sel" onchange="evGuestEvent(this.value)">' + evOpts + '</select><input class="ct-in" style="max-width:280px" placeholder="Search name, email, phone or ticket" oninput="evFilter(this.value)"></div><div id="ev-guests"></div></div></details>';
   el.innerHTML = head + cards + addForm + upHTML + pastHTML + guestsHTML;
   renderEventGuests();
 }
@@ -1774,52 +1784,36 @@ function loadMembers() {
 
 function renderMembersTab(members, subtab, q) {
   var el = document.getElementById('tab-members');
-  var subtabNav =
-    '<div class="subtab-row">' +
-      '<button class="subtab-btn' + (subtab === 'directory' ? ' active' : '') + '" onclick="renderMembersTab(appData.members, \'directory\', \'\')">Directory</button>' +
-      '<button class="subtab-btn' + (subtab === 'intros' ? ' active' : '') + '" onclick="loadIntros()">Introductions</button>' +
-    '</div>';
-
-  if (subtab === 'intros') {
-    el.innerHTML =
-      '<div class="page-title">Members</div>' +
-      '<div class="page-sub">PVC member directory and AI-powered introductions</div>' +
-      subtabNav +
-      '<div id="intros-panel"><div class="spinner"></div></div>';
-    return;
-  }
-
   // Directory subtab
   var filtered = q ? members.filter(function(m) {
     return (m.n + ' ' + m.b + ' ' + m.e).toLowerCase().includes(q.toLowerCase());
   }) : members;
 
-  var rows = groupedRows(filtered, function(m) { return m.status || 'Other'; }, ['Active','Paused','Alumni','Churned','Other'], function(m) {
-    var statusColor = { Active: 'badge-green', Alumni: 'badge-blue', Churned: 'badge-red', Paused: 'badge-default' }[m.status] || 'badge-default';
-    var statusOpts = ['Active','Paused','Alumni','Churned'].map(function(s) {
+  var rows = groupedRows(filtered, function(m) { return m.status || 'No status'; }, ['Paying','Trial / new pricing','Outstanding','Team / Partner','No status','Not continuing'], function(m) {
+    var statusColor = { 'Paying': 'badge-green', 'Trial / new pricing': 'badge-amber', 'Outstanding': 'badge-red', 'Team / Partner': 'badge-blue' }[m.status] || 'badge-default';
+    var statusOpts = ['Paying','Trial / new pricing','Outstanding','Team / Partner','Not continuing'].map(function(s) {
       return '<option value="' + s + '"' + (m.status === s ? ' selected' : '') + '>' + s + '</option>';
     }).join('');
     return '<tr class="clickable-row" data-id="' + m.id + '" data-rowtype="member" id="mem-' + m.id + '">' +
-      '<td><div class="td-name">' + esc(m.n) + '</div><div style="font-size:11px;color:#6b7280;margin-top:2px">' + esc(m.b) + '</div></td>' +
-      '<td onclick="event.stopPropagation()"><select class="status-select ' + statusColor + '" onchange="updateMemberStatus(\'' + m.id + '\', this)">' + statusOpts + '</select></td>' +
+      '<td><div class="td-name">' + esc(m.n) + '</div><div class="clip1" style="font-size:11px;color:#6b7280;margin-top:2px">' + esc(m.b) + '</div></td>' +
+      '<td onclick="event.stopPropagation()"><select class="status-select ' + statusColor + '" onchange="updateMemberStatus(\'' + m.id + '\', this)">' + (m.status ? '' : '<option value="" selected disabled>Set status</option>') + statusOpts + '</select></td>' +
       '<td>' + esc(m.r) + '</td>' +
       '<td>' + (m.tier ? '<span class="badge badge-blue" style="white-space:nowrap">' + esc(m.tier) + '</span>' : '—') + '</td>' +
       '<td class="td-muted" style="font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(m.bottleneck || '—') + '</td>' +
       '<td class="notes-cell"><span class="editable" onclick="editNotes(this, \'' + m.id + '\')">' + (esc(m.notes) || '<span style="color:#9ca3af">—</span>') + '</span></td>' +
       '<td><button class="delete-btn" title="Archive" onclick="deleteEntry(\'' + m.id + '\', document.getElementById(\'mem-' + m.id + '\'))">✕</button></td>' +
     '</tr>';
-  }, 7, ['Alumni','Churned']);
+  }, 7, ['Not continuing']);
 
   el.innerHTML =
     '<div class="page-title">Members</div>' +
-    '<div class="page-sub">Everyone in the club, and the introductions we owe them</div>' +
+    '<div class="page-sub">Everyone in the club and how they are paying</div>' +
     (function() {
       var by = function(st) { return members.filter(function(m) { return m.status === st; }).length; };
       var stalled = members.filter(function(m) { return !m.checkin; }).length;
       var card = function(label, n, sub) { return '<div class="stat-card"><div class="stat-label">' + label + '</div><div class="stat-num">' + n + '</div>' + (sub ? '<div class="stat-sub">' + sub + '</div>' : '') + '</div>'; };
-      return '<div class="stat-grid">' + card('Active members', by('Active'), members.length + ' in total') + card('Paused', by('Paused')) + card('No check-in yet', stalled, 'Worth a nudge') + '</div>';
+      return '<div class="stat-grid">' + card('Paying', by('Paying'), members.length + ' members in total') + card('Outstanding', by('Outstanding'), 'Chase these') + card('No check-in yet', stalled, 'Worth a nudge') + '</div>';
     })() +
-    subtabNav +
     '<div class="toolbar">' +
       '<input class="search-input" type="text" placeholder="Search name, business..." value="' + esc(q) + '" oninput="renderMembersTab(appData.members, \'directory\', this.value)" />' +
       '<span class="count-tag">' + filtered.length + ' of ' + members.length + '</span>' +
@@ -1828,57 +1822,6 @@ function renderMembersTab(members, subtab, q) {
     (filtered.length ? '<div class="table-wrap"><table><thead><tr><th>Member</th><th>Status</th><th>Revenue</th><th>Tier</th><th>Current Bottleneck</th><th>Notes</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<div class="empty-state"><p>No members found</p></div>');
 }
 
-function loadIntros() {
-  renderMembersTab(appData.members || [], 'intros', '');
-  var panel = document.getElementById('intros-panel');
-  if (!panel) return;
-  api('/api/admin/member-intros').then(function(data) {
-    var pairs = data.pairs || [];
-    var crossCheck = data.crossCheck || [];
-
-    window._introPairs = pairs;
-    var confidenceColor = { high: 'var(--green)', medium: 'var(--amber)', low: 'var(--silver-dim)' };
-    var pairsHTML = pairs.length ? pairs.map(function(p, idx) {
-      var conf = p.confidence || 'medium';
-      var confCol = confidenceColor[conf] || confidenceColor.medium;
-      return '<div class="card intro-pair-card" id="intro-pair-' + idx + '" style="margin-bottom:16px">' +
-        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">' +
-          '<span style="font-weight:700;font-size:14px;color:var(--text-primary)">' + esc(p.a) + '</span>' +
-          '<span style="color:var(--text-muted)">↔</span>' +
-          '<span style="font-weight:700;font-size:14px;color:var(--text-primary)">' + esc(p.b) + '</span>' +
-          '<span style="margin-left:auto;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:' + confCol + '">' + esc(conf) + '</span>' +
-        '</div>' +
-        (p.need_offer ? '<div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px"><strong>Why:</strong> ' + esc(p.need_offer) + '</div>' : '') +
-        (p.why_now ? '<div style="font-size:13px;color:var(--text-secondary);margin-bottom:6px"><strong>Timing:</strong> ' + esc(p.why_now) + '</div>' : '') +
-        (p.risk ? '<div style="font-size:12px;color:var(--amber);margin-bottom:8px;padding:6px 10px;background:rgba(212,160,23,0.08);border-radius:4px"><strong>Flag:</strong> ' + esc(p.risk) + '</div>' : '') +
-        (p.ask_a ? '<div style="margin-bottom:8px"><div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px">Ask ' + esc(p.a) + ' first</div><div style="background:var(--surface-l);border-radius:8px;padding:12px;font-size:13px;white-space:pre-wrap;color:var(--text-primary)">' + esc(p.ask_a) + '</div></div>' : '') +
-        (p.ask_b ? '<div style="margin-bottom:12px"><div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px">Ask ' + esc(p.b) + ' first</div><div style="background:var(--surface-l);border-radius:8px;padding:12px;font-size:13px;white-space:pre-wrap;color:var(--text-primary)">' + esc(p.ask_b) + '</div></div>' : '') +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-          (p.ask_a ? '<a href="https://wa.me/?text=' + encodeURIComponent(p.ask_a) + '" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#25D366;color:#fff;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none">Ask ' + esc(p.a) + ' on WA</a>' : '') +
-          (p.ask_b ? '<a href="https://wa.me/?text=' + encodeURIComponent(p.ask_b) + '" target="_blank" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#25D366;color:#fff;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none">Ask ' + esc(p.b) + ' on WA</a>' : '') +
-          '<button onclick="markIntroSent(' + idx + ', this)" style="padding:7px 14px;background:var(--surface-l);border:1px solid var(--border);border-radius:6px;font-size:12px;font-weight:600;color:var(--text-secondary);cursor:pointer">Mark as sent</button>' +
-        '</div>' +
-      '</div>';
-    }).join('') : '<div class="empty-state"><p>No intro pairs generated yet</p></div>';
-
-    var crossHTML = crossCheck.length ?
-      '<div class="card" style="margin-top:24px">' +
-        '<div class="card-title">CRM Members not in MI Database</div>' +
-        '<div class="page-sub" style="margin-bottom:12px">These contacts have CRM status "Member" but no entry in the Member Intelligence DB</div>' +
-        '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th></tr></thead><tbody>' +
-        crossCheck.map(function(c) {
-          return '<tr><td>' + esc(c.name) + '</td><td class="td-muted">' + esc(c.email) + '</td></tr>';
-        }).join('') +
-        '</tbody></table></div>' +
-      '</div>' : '';
-
-    panel.innerHTML =
-      '<div class="page-sub" style="margin-bottom:16px">AI-suggested introductions using onboarding form data + Notion Member Intelligence (bottleneck, goal, connections made)</div>' +
-      pairsHTML + crossHTML;
-  }).catch(function(e) {
-    if (panel) panel.innerHTML = '<div class="empty-state"><p>' + esc(e.message) + '</p></div>';
-  });
-}
 
 function markIntroSent(idx, btn) {
   var pair = (window._introPairs || [])[idx];
@@ -2609,15 +2552,15 @@ function renderPartners() {
 
   var filterHtml =
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center;">' +
-    '<select onchange="partnersFilter.category=this.value;renderPartners()" style="font-size:12px;padding:4px 8px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;">' +
+    '<select onchange="partnersFilter.category=this.value;renderPartners()" class="pt-sel">' +
       '<option value="">All Categories</option>' +
       cats.map(function(c) { return '<option value="' + esc(c) + '"' + (partnersFilter.category===c?' selected':'') + '>' + esc(c) + '</option>'; }).join('') +
     '</select>' +
-    '<select onchange="partnersFilter.type=this.value;renderPartners()" style="font-size:12px;padding:4px 8px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;">' +
+    '<select onchange="partnersFilter.type=this.value;renderPartners()" class="pt-sel">' +
       '<option value="">All Types</option>' +
       types.map(function(t) { return '<option value="' + esc(t) + '"' + (partnersFilter.type===t?' selected':'') + '>' + esc(t) + '</option>'; }).join('') +
     '</select>' +
-    '<select onchange="partnersFilter.priority=this.value;renderPartners()" style="font-size:12px;padding:4px 8px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;">' +
+    '<select onchange="partnersFilter.priority=this.value;renderPartners()" class="pt-sel">' +
       '<option value="">All Priorities</option>' +
       ['High','Medium','Low'].map(function(p) { return '<option value="' + p + '"' + (partnersFilter.priority===p?' selected':'') + '>' + p + '</option>'; }).join('') +
     '</select>' +
@@ -2628,15 +2571,15 @@ function renderPartners() {
   // Due strip
   var dueStripHtml = '';
   if (dueItems.length) {
-    dueStripHtml = '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:12px 16px;margin-bottom:16px;">' +
-      '<div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#ea580c;margin-bottom:8px;">Due / Overdue</div>' +
+    dueStripHtml = '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:16px 20px;margin-bottom:16px;">' +
+      '<div style="font-size:14px;font-weight:700;color:#000;margin-bottom:10px;">Due or overdue</div>' +
       dueItems.map(function(p) {
         var overdue = isOverdue(p.nextActionDate) && !isDueToday(p.nextActionDate);
         return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
           '<span style="font-size:13px;font-weight:500;min-width:140px;">' + esc(p.name) + '</span>' +
           '<span style="font-size:12px;color:' + (overdue?'#ef4444':'#ea580c') + ';">' + esc(p.nextActionDate) + '</span>' +
           '<span style="font-size:12px;color:#6b7280;flex:1;">' + esc(p.nextAction) + '</span>' +
-          '<button onclick="openPartnerDrawer(' + JSON.stringify(p).replace(/</g,'\\u003c') + ')" class="btn-sm" style="font-size:10px;padding:2px 8px;">View</button>' +
+          '<button onclick="openPartnerDrawer(' + JSON.stringify(p).replace(/</g,'\\u003c') + ')" class="btn-sm">View</button>' +
         '</div>';
       }).join('') +
     '</div>';
@@ -2657,25 +2600,26 @@ function renderPartners() {
         '<td>' + partnerPriorityBadge(p.priority) + '</td>' +
         '<td style="font-size:12px;color:#6b7280;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.nextAction || '—') + '</td>' +
         '<td style="font-size:12px;color:' + (isOverdue(p.nextActionDate)?'#ef4444':'#6b7280') + ';">' + esc(p.nextActionDate || '') + '</td>' +
-        '<td><button onclick=\'openPartnerDrawer(' + safeP + ')\' class="btn-sm" style="font-size:10px;padding:2px 8px;">Open</button></td>' +
+        '<td><button onclick=\'openPartnerDrawer(' + safeP + ')\' class="btn-sm">Open</button></td>' +
       '</tr>';
     }).join('');
-    return '<div class="card" style="margin-bottom:12px;">' +
-      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">' +
-        '<div style="width:8px;height:8px;border-radius:50%;background:' + col + ';flex-shrink:0;"></div>' +
-        '<div style="font-weight:600;font-size:14px;">' + esc(status) + '</div>' +
-        '<div style="font-size:12px;color:#9ca3af;">' + items.length + '</div>' +
-      '</div>' +
+    var folded = ['On hold','Paused','Done'].indexOf(status) >= 0;
+    return '<details class="card pt-group" style="margin-bottom:12px;"' + (folded ? '' : ' open') + '>' +
+      '<summary style="display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;">' +
+        '<div style="width:9px;height:9px;border-radius:50%;background:' + col + ';flex-shrink:0;"></div>' +
+        '<div style="font-weight:700;font-size:15px;">' + esc(status) + '</div>' +
+        '<span class="ct-pill">' + items.length + '</span>' +
+      '</summary><div style="height:12px"></div>' +
       '<div class="table-wrap"><table>' +
         '<thead><tr><th>Name</th><th>Category</th><th>Type</th><th>Priority</th><th>Next Action</th><th>Due</th><th></th></tr></thead>' +
         '<tbody>' + rows + '</tbody>' +
       '</table></div>' +
-    '</div>';
+    '</details>';
   }).join('');
 
   el.innerHTML =
     '<div class="page-title">Partners &amp; Sponsors</div>' +
-    '<div class="page-sub" style="margin-bottom:20px;">Private pipeline tracker — admin only. No emails sent from here.</div>' +
+    '<div class="page-sub" style="margin-bottom:20px;">Private pipeline tracker. Admin only, no emails are sent from here.</div>' +
     filterHtml +
     dueStripHtml +
     listHtml +

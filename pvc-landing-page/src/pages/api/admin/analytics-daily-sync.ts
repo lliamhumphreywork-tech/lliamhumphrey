@@ -2,6 +2,7 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 
 const ADMIN_KEY        = import.meta.env.ADMIN_KEY ?? '';
+const CRON_SECRET      = import.meta.env.CRON_SECRET ?? '';
 const NOTION_TOKEN     = import.meta.env.NOTION_TOKEN ?? '';
 const POSTHOG_API_KEY  = import.meta.env.POSTHOG_API_KEY ?? '';
 const POSTHOG_PROJECT  = '230565';
@@ -27,13 +28,17 @@ async function fetchPostHogCounts(date: string): Promise<EventCounts> {
   const before = `${date}T23:59:59Z`;
 
   const query = async (event: string) => {
-    const res = await fetch(
-      `${POSTHOG_HOST}/api/projects/${POSTHOG_PROJECT}/events/?event=${encodeURIComponent(event)}&after=${after}&before=${before}&limit=1000`,
-      { headers: { Authorization: `Bearer ${POSTHOG_API_KEY}` } },
-    );
-    if (!res.ok) throw new Error(`PostHog error ${res.status} for ${event}`);
-    const data = await res.json();
-    return (data.results ?? []) as any[];
+    let url: string | null =
+      `${POSTHOG_HOST}/api/projects/${POSTHOG_PROJECT}/events/?event=${encodeURIComponent(event)}&after=${after}&before=${before}&limit=1000`;
+    const all: any[] = [];
+    for (let page = 0; url && page < 20; page++) {
+      const res = await fetch(url, { headers: { Authorization: `Bearer ${POSTHOG_API_KEY}` } });
+      if (!res.ok) throw new Error(`PostHog error ${res.status} for ${event}`);
+      const data = await res.json();
+      all.push(...((data.results ?? []) as any[]));
+      url = data.next ?? null;
+    }
+    return all;
   };
 
   const [pageviewEvents, applyPageEvents, ctaEvents, submittedEvents] = await Promise.all([
@@ -112,7 +117,8 @@ async function upsertNotionRecord(date: string, counts: EventCounts): Promise<vo
 }
 
 async function runSync(request: Request): Promise<Response> {
-  const isCron = request.headers.get('x-vercel-cron') === '1';
+  // Vercel cron sends "Authorization: Bearer <CRON_SECRET>" (not an x-vercel-cron header)
+  const isCron = !!CRON_SECRET && request.headers.get('authorization') === `Bearer ${CRON_SECRET}`;
   if (!isCron && (!ADMIN_KEY || request.headers.get('x-admin-key') !== ADMIN_KEY)) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
       status: 401, headers: { 'Content-Type': 'application/json' },

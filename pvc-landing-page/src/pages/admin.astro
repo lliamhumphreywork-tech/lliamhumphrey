@@ -687,6 +687,48 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     .ct-sub { font-size:12px; color:var(--text-muted); margin-top:4px; }
     @media (max-width:1000px) { .ct-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:760px) { .ct-two { grid-template-columns:minmax(0,1fr); } }
+    /* ══ FRESH LOOK: one set of overrides so every CRM screen matches the Analytics tab ══ */
+    .page-title { font-size: 26px; letter-spacing: -0.02em; }
+    .page-sub { font-size: 13px; margin-bottom: 22px; }
+    .card { border-radius: 14px; padding: 20px 22px; box-shadow: none; background: #fff; margin-bottom: 14px; }
+    .card-title { font-family: var(--s); font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-primary); margin-bottom: 14px; padding-bottom: 0; border-bottom: 0; }
+    .stat-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .stat-card { border-radius: 14px; padding: 18px 20px; box-shadow: none; }
+    .stat-label { font-family: var(--s); font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text-secondary); margin-bottom: 6px; }
+    .stat-value, .stat-num { font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; }
+    .stat-sub { font-size: 12px; margin-top: 6px; }
+    .two-col, .three-col { gap: 14px; margin-bottom: 14px; }
+
+    .table-wrap { border-radius: 14px; border: 1px solid var(--border-l); background: #fff; }
+    table { background: #fff; }
+    thead th { background: transparent; color: var(--text-secondary); font-family: var(--s); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; padding: 12px 16px; border-bottom: 1px solid var(--border-l); }
+    tbody td { padding: 13px 16px; font-size: 13px; }
+    tbody tr { border-bottom: 1px solid var(--border-ll); }
+    tbody tr:hover { background: #faf8fa; }
+    .td-name { font-weight: 600; min-width: 150px; }
+    tbody td:first-child { min-width: 160px; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-family: var(--s); font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+    .status-select { font-family: var(--s); border-radius: 99px; padding: 4px 10px; }
+
+    .toolbar { gap: 8px; margin-bottom: 14px; }
+    .search-input { border-radius: 10px; padding: 9px 14px; box-shadow: none; max-width: 340px; }
+    .filter-btn, .subtab-btn {
+      font-family: var(--s); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none;
+      padding: 7px 14px; border-radius: 99px; background: #fff; border: 1px solid var(--border-l); color: var(--text-secondary); box-shadow: none;
+    }
+    .filter-btn:hover, .subtab-btn:hover { border-color: var(--navy); color: var(--navy); }
+    .filter-btn.active, .subtab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .subtab-row { gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .count-tag { font-family: var(--s); font-size: 12px; letter-spacing: 0; }
+
+    .review-btn { font-family: var(--s); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; border-radius: 10px; padding: 9px 18px; }
+    .refresh-btn { border-radius: 10px; }
+    .clickable-row:hover td { background: #faf8fa !important; }
+    .empty-state { padding: 48px 20px; }
+    .drawer { border-radius: 0; }
+    .tab-btn { padding: 0 14px; font-family: var(--s); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+    .tab-btn.active { font-weight: 600; }
   </style>
 </head>
 <body>
@@ -1261,7 +1303,14 @@ function renderPipeline(leads, filter, q) {
 
   el.innerHTML =
     '<div class="page-title">Pipeline</div>' +
-    '<div class="page-sub">' + (filter === 'review' ? 'Pending membership applications — AI-scored and ready for your decision' : 'All leads — search, filter, click a row to open') + '</div>' +
+    '<div class="page-sub">' + (filter === 'review' ? 'Pending membership applications, scored and ready for your decision' : 'Every lead. Search, filter, and click a row to open it') + '</div>' +
+    (function() {
+      var isMem = function(l) { return (l.type || []).some(function(t) { return t.toLowerCase().indexOf('member') >= 0; }); };
+      var calls = leads.filter(function(l) { return ['Call Booked', 'Discovery Call Booked', 'Call Done', 'In Conversation', 'Approved - Call Email Sent'].indexOf(l.status) >= 0; }).length;
+      var won = leads.filter(function(l) { return ['Paid', 'Member', 'Membership Activated', 'Founding Member'].indexOf(l.status) >= 0; }).length;
+      var card = function(label, n, sub) { return '<div class="stat-card"><div class="stat-label">' + label + '</div><div class="stat-num">' + n + '</div>' + (sub ? '<div class="stat-sub">' + sub + '</div>' : '') + '</div>'; };
+      return '<div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + card('All leads', leads.length) + card('Membership applicants', leads.filter(isMem).length) + card('Awaiting your review', pendingCount, pendingCount ? 'Decide on these first' : 'All caught up') + card('In calls or conversation', calls) + card('Won', won, 'Paid or active members') + '</div>';
+    })() +
     '<div class="toolbar">' +
       '<input class="search-input" type="text" placeholder="Search name, business, email..." value="' + esc(q) + '" oninput="renderPipeline(appData.leads, \'' + filter + '\', this.value)" />' +
       '<button class="filter-btn' + (filter === 'all' ? ' active' : '') + '" onclick="renderPipeline(appData.leads, \'all\', \'\')">All</button>' +
@@ -1698,7 +1747,13 @@ function renderMembersTab(members, subtab, q) {
 
   el.innerHTML =
     '<div class="page-title">Members</div>' +
-    '<div class="page-sub">PVC member directory and AI-powered introductions</div>' +
+    '<div class="page-sub">Everyone in the club, and the introductions we owe them</div>' +
+    (function() {
+      var by = function(st) { return members.filter(function(m) { return m.status === st; }).length; };
+      var stalled = members.filter(function(m) { return !m.checkin; }).length;
+      var card = function(label, n, sub) { return '<div class="stat-card"><div class="stat-label">' + label + '</div><div class="stat-num">' + n + '</div>' + (sub ? '<div class="stat-sub">' + sub + '</div>' : '') + '</div>'; };
+      return '<div class="stat-grid">' + card('Members', members.length) + card('Active', by('Active')) + card('Paused', by('Paused')) + card('No check-in yet', stalled, 'Worth a nudge') + '</div>';
+    })() +
     subtabNav +
     '<div class="toolbar">' +
       '<input class="search-input" type="text" placeholder="Search name, business..." value="' + esc(q) + '" oninput="renderMembersTab(appData.members, \'directory\', this.value)" />' +

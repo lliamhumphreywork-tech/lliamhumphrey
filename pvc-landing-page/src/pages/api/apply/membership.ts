@@ -125,6 +125,14 @@ function heardFromTracking(utmSource: string, utmMedium: string, referrer: strin
   return 'Other';
 }
 
+const HEARD_OPTIONS = ['Instagram', 'TikTok', 'YouTube', 'Google', 'Facebook', 'Friend or member', 'Event', 'Other'];
+// What the person told us wins, unless the tracking says the same platform in more detail (e.g. Instagram story, bio link).
+function pickHeard(told: string, tracked: string | null): string | null {
+  const said = HEARD_OPTIONS.includes(told) ? told : null;
+  if (said && tracked && tracked.startsWith(said)) return tracked;
+  return said ?? tracked;
+}
+
 async function createNotionEntry(data: {
   name: string; email: string; phone: string; instagram: string;
   business: string; revenue: string; prompt: string; commitment: string;
@@ -185,7 +193,7 @@ export const POST: APIRoute = async ({ request }) => {
   const {
     name, email, phone, instagram, business, revenue, prompt, commitment,
     tangible_result, contribute_gain, working_on, business_needs, winning_looks_like,
-    utm_source, utm_medium, utm_campaign, referrer,
+    utm_source, utm_medium, utm_campaign, referrer, heard_form,
   } = body;
 
   if (!name?.trim() || !email?.trim() || !revenue || !prompt?.trim()) {
@@ -221,7 +229,7 @@ export const POST: APIRoute = async ({ request }) => {
     tangible_result: tangible_result ?? '', contribute_gain: contribute_gain ?? '',
     working_on: working_on ?? '', business_needs: business_needs ?? '',
     winning_looks_like: winning_looks_like ?? '',
-    heard: heardFromTracking(utm_source ?? '', utm_medium ?? '', referrer ?? ''),
+    heard: pickHeard(typeof heard_form === 'string' ? heard_form : '', heardFromTracking(utm_source ?? '', utm_medium ?? '', referrer ?? '')),
   };
 
   const dot = (revenue === 'R500k+/month' || revenue === 'R250k – R500k/month') ? ':large_green_circle:' :

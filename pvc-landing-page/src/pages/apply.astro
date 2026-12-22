@@ -224,6 +224,28 @@ html, body {
   color: var(--lavender-dim);
 }
 
+.field select {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--white);
+  font-family: var(--s);
+  font-size: 16px;
+  font-weight: 300;
+  padding: 10px 0 12px;
+  outline: none;
+  width: 100%;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--lavender-dim) 50%), linear-gradient(135deg, var(--lavender-dim) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.field select option { color: #000; background: #fff; }
+.field select:focus { border-bottom-color: rgba(196,184,192,0.6); }
+
 .field input,
 .field textarea {
   background: transparent;
@@ -756,6 +778,20 @@ html, body {
               <label for="instagram">Instagram Handle</label>
               <input type="text" id="instagram" placeholder="@yourhandle" />
             </div>
+            <div class="field">
+              <label for="heard">How did you hear about us?</label>
+              <select id="heard">
+                <option value="">Choose one</option>
+                <option>Instagram</option>
+                <option>TikTok</option>
+                <option>YouTube</option>
+                <option>Google</option>
+                <option>Facebook</option>
+                <option value="Friend or member">A friend or a member</option>
+                <option value="Event">An event</option>
+                <option>Other</option>
+              </select>
+            </div>
           </div>
           <div class="step-nav">
             <button type="button" class="next-btn" onclick="nextStep()">Continue <span>→</span></button>
@@ -1095,6 +1131,7 @@ html, body {
           business_needs:   selectedNeeds.join(', '),
           winning_looks_like: document.getElementById('winning').value.trim(),
           commitment:       selectedCommitment,
+          heard_form:       document.getElementById('heard').value,
           ...utm(),
         }),
       });

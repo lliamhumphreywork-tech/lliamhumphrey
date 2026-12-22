@@ -1742,6 +1742,7 @@ function evEdit(id, field, value) {
 }
 function evToggle(id) { evEditing[id] = !evEditing[id]; renderEvents(appData.events); }
 function evGuest(id, field, el) { evPost({ action: 'guest', id: id, field: field, value: el.checked }).then(function() { var g = (appData.events.guests || []).filter(function(x) { return x.id === id; })[0]; if (g) g[field] = el.checked; }).catch(function() { el.checked = !el.checked; }); }
+function evAddBtn() { if (evView === 'calendar') evpAddAt(cToday()); else evAddToggle(); }
 function evAddToggle() { evAdding = !evAdding; renderEvents(appData.events); }
 function evNew() {
   var n = document.getElementById('ev-name').value.trim(); if (!n) { toast('Name the event', true); return; }
@@ -1933,7 +1934,7 @@ function evpHtml(d, evById) {
 function renderEvents(d) {
   var el = document.getElementById('tab-events');
   var head = '<div class="an-head"><div><div class="page-title" style="margin-bottom:2px">Events</div><div class="page-sub" style="margin-bottom:0">Every event, what it cost and who came. Numbers fill from the guest lists, and every change saves as you make it.</div></div>' +
-    '<div style="display:flex;gap:8px"><button class="ct-btn" onclick="evAddToggle()">' + (evAdding ? 'Close' : 'Add event') + '</button><button class="refresh-btn" onclick="loadEvents()">Refresh</button></div></div>';
+    '<div style="display:flex;gap:8px"><button class="ct-btn" onclick="evAddBtn()">' + (evView !== 'calendar' && evAdding ? 'Close' : 'Add event') + '</button><button class="refresh-btn" onclick="loadEvents()">Refresh</button></div></div>';
   if (!d || d.error) { el.innerHTML = head + '<div class="an-card"><div class="empty-state" style="padding:20px"><p>' + esc((d && d.error) || 'No data') + '</p></div></div>'; return; }
   if (evView === 'calendar') { el.innerHTML = head + calToggle() + renderEvCalendar(d); return; }
   var guests = d.guests || [], events = d.events || [];

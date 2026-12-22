@@ -1,0 +1,140 @@
+export const prerender = false;
+import type { APIRoute } from 'astro';
+import { listMedia, mediaInsights, accountDay, type IgMedia } from '../../../lib/instagram';
+import { computeLift, indexHours, type HourRow, type PostTime } from '../../../lib/lift';
+
+// Daily sync: Instagram posts -> Content HQ Posts (numbers + lift). Does nothing until IG env vars exist.
+//   GET/POST /api/admin/content-sync                       recent posts (last 30 days) + yesterday's account numbers
+//   .../content-sync?backfill=1&offset=0&limit=15          page through every post (run until done:true)
+const ADMIN_KEY   = import.meta.env.ADMIN_KEY ?? '';
+const CRON_SECRET = import.meta.env.CRON_SECRET ?? '';
+const NOTION      = import.meta.env.NOTION_TOKEN ?? '';
+const IG_TOKEN    = import.meta.env.IG_ACCESS_TOKEN ?? '';
+const IG_USER     = import.meta.env.IG_USER_ID ?? '';
+const POSTHOG     = import.meta.env.POSTHOG_API_KEY ?? '';
+const POSTS_DB    = '43eb402f-dc12-81a0-af6a-c094ee118d33';          // Content HQ > Posts
+const ANALYTICS_DB = '200a8885-c970-40aa-be72-4a00d267c37d';          // Landing Page Analytics
+const TZ = 'Africa/Johannesburg';
+const H = { Authorization: `Bearer ${NOTION}`, 'Content-Type': 'application/json', 'Notion-Version': '2022-06-28' };
+
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
+const rt = (s: string) => ({ rich_text: [{ text: { content: s.slice(0, 1900) } }] });
+
+async function notion(path: string, method: string, body?: unknown) {
+  const res = await fetch(`https://api.notion.com/v1${path}`, { method, headers: H, body: body ? JSON.stringify(body) : undefined });
+  if (!res.ok) throw new Error(`Notion ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return res.json();
+}
+
+async function hourly(fromDay: string, toDay: string): Promise<HourRow[]> {
+  const HOST = `properties.$host IN ('privatevictoriesclub.com', 'www.privatevictoriesclub.com')`;
+  const query = `SELECT toStartOfHour(toTimeZone(timestamp, '${TZ}')) AS hr,
+      countIf(event = '$pageview' AND ${HOST} AND properties.$pathname NOT IN ('/apply') AND properties.$pathname NOT LIKE '/admin%' AND properties.$pathname NOT LIKE '/members%'),
+      countIf(event = '$pageview' AND ${HOST} AND properties.$pathname = '/apply'),
+      countIf(event = 'application_submitted'),
+      countIf(event = '$pageview' AND ${HOST} AND (properties.$utm_source IN ('ig','instagram') OR properties.$referring_domain LIKE '%instagram%'))
+    FROM events WHERE event IN ('$pageview','application_submitted')
+      AND timestamp >= toDateTime('${fromDay} 00:00:00', '${TZ}') GROUP BY hr ORDER BY hr LIMIT 20000`;
+  const res = await fetch('https://eu.posthog.com/api/projects/230565/query/', {
+    method: 'POST', headers: { Authorization: `Bearer ${POSTHOG}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: { kind: 'HogQLQuery', query } }),
+  });
+  if (!res.ok) throw new Error(`PostHog ${res.status}`);
+  return ((await res.json()).results ?? []).map((r: any[]) => ({
+    hour: String(r[0]), siteVisits: +r[1], applyVisits: +r[2], applications: +r[3], instagramVisits: +r[4],
+  }));
+}
+
+function mapFormat(m: IgMedia): string {
+  if (m.media_product_type === 'REELS') return 'Reel';
+  if (m.media_product_type === 'STORY') return 'Story';
+  return m.media_type === 'CAROUSEL_ALBUM' ? 'Carousel' : 'Image';
+}
+
+async function upsertPost(m: IgMedia, ins: Record<string, number>, lift: ReturnType<typeof computeLift>, nameOf: Map<string, string>) {
+  const found = await notion(`/databases/${POSTS_DB}/query`, 'POST', {
+    filter: { property: 'IG media ID', rich_text: { equals: m.id } }, page_size: 1,
+  });
+  const existing = found.results?.[0];
+  const title = (m.caption ?? '').split('\n')[0].trim().slice(0, 120) || `Post ${m.id}`;
+  const props: Record<string, any> = {
+    'Likes': { number: ins.likes ?? null }, 'Comments': { number: ins.comments ?? null },
+    'Shares': { number: ins.shares ?? null }, 'Saves': { number: ins.saved ?? null },
+    'Views': { number: ins.views ?? null }, 'Reach': { number: ins.reach ?? null },
+    'Profile visits': { number: ins.profile_visits ?? null }, 'Follows': { number: ins.follows ?? null },
+    'Baseline visits per hour': { number: lift.baselineVisitsPerHour },
+    'Extra site visits': { number: lift.extraVisits }, 'Extra applications': { number: lift.extraApplications },
+    'Overlaps another post': { checkbox: lift.overlaps.length > 0 },
+    'Overlap note': rt(lift.overlaps.length ? `Also went live inside this window: ${lift.overlaps.map(i => nameOf.get(i) ?? i).join('; ')}` : ''),
+    'Last synced': { date: { start: new Date().toISOString() } },
+  };
+  if (existing) {
+    // keep what the content team typed (Angle, Hook, ICP fit, Goal, Status) untouched
+    await notion(`/pages/${existing.id}`, 'PATCH', { properties: props });
+    return 'updated';
+  }
+  await notion('/pages', 'POST', {
+    parent: { database_id: POSTS_DB },
+    properties: {
+      ...props,
+      'Post': { title: [{ text: { content: title } }] },
+      'Posted at': { date: { start: m.timestamp } },
+      'Platform': { select: { name: 'Instagram' } },
+      'Format': { select: { name: mapFormat(m) } },
+      'Link': { url: m.permalink }, 'IG media ID': rt(m.id),
+      'Status': { select: { name: 'Posted' } },
+      'Lift window (hours)': { number: lift.windowHours },
+    },
+  });
+  return 'created';
+}
+
+async function saveAccountDay(day: string, a: Awaited<ReturnType<typeof accountDay>>) {
+  const found = await notion(`/databases/${ANALYTICS_DB}/query`, 'POST', { filter: { property: 'Date', date: { equals: day } }, page_size: 1 });
+  const row = found.results?.[0];
+  if (!row) return 'no analytics row for that day yet';
+  await notion(`/pages/${row.id}`, 'PATCH', { properties: {
+    'IG profile visits': { number: a.profileVisits }, 'IG link taps': { number: a.linkTaps }, 'IG followers': { number: a.followers },
+  } });
+  return 'saved';
+}
+
+async function run(request: Request): Promise<Response> {
+  const bearer = request.headers.get('authorization') === `Bearer ${CRON_SECRET}` && !!CRON_SECRET;
+  if (!bearer && (!ADMIN_KEY || request.headers.get('x-admin-key') !== ADMIN_KEY)) return json({ error: 'Unauthorized' }, 401);
+  if (!IG_TOKEN || !IG_USER) return json({ configured: false, message: 'Set IG_ACCESS_TOKEN and IG_USER_ID to turn the Instagram sync on' });
+
+  const p = new URL(request.url).searchParams;
+  const backfill = p.get('backfill') === '1';
+  const offset = Number(p.get('offset') ?? 0), limit = Math.min(Number(p.get('limit') ?? 15), 30);
+  const log: string[] = [];
+  try {
+    const media = (await listMedia(IG_TOKEN)).filter(m => m.media_product_type !== 'STORY');
+    const times: PostTime[] = media.map(m => ({ id: m.id, at: Date.parse(m.timestamp) }));
+    const nameOf = new Map(media.map(m => [m.id, (m.caption ?? '').split('\n')[0].slice(0, 40) || m.id]));
+    const earliest = new Date(Math.min(...times.map(t => t.at), Date.now()) - 15 * 864e5).toISOString().slice(0, 10);
+    const idx = indexHours(await hourly(earliest, new Date().toISOString().slice(0, 10)));
+
+    const cutoff = Date.now() - 30 * 864e5;
+    const pool = backfill ? media.slice(offset, offset + limit) : media.filter(m => Date.parse(m.timestamp) >= cutoff);
+    const counts = { created: 0, updated: 0 };
+    for (const m of pool) {
+      const ins = await mediaInsights(m.id, IG_TOKEN);
+      const lift = computeLift({ id: m.id, at: Date.parse(m.timestamp) }, times.filter(t => t.id !== m.id), idx, 72);
+      counts[(await upsertPost(m, ins, lift, nameOf)) as 'created' | 'updated']++;
+    }
+    log.push(`posts ${JSON.stringify(counts)}`);
+
+    if (!backfill) {
+      const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+      log.push(`account ${y}: ${await saveAccountDay(y, await accountDay(IG_USER, IG_TOKEN, y))}`);
+    }
+    const done = !backfill || offset + limit >= media.length;
+    return json({ ok: true, total: media.length, processed: pool.length, done, next: done ? null : offset + limit, log });
+  } catch (e: any) {
+    return json({ ok: false, error: e.message, log }, 500);
+  }
+}
+
+export const GET: APIRoute = ({ request }) => run(request);
+export const POST: APIRoute = ({ request }) => run(request);

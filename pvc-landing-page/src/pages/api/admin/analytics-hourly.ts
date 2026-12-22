@@ -20,15 +20,16 @@ export const GET: APIRoute = async ({ request }) => {
   if (!DATE_RE.test(from) || !DATE_RE.test(to)) return new Response('Bad dates', { status: 400 });
   if ((Date.parse(to) - Date.parse(from)) / 864e5 > 200) return new Response('Range too long', { status: 400 });
 
+  // Generic $pageview on the PVC host so history reaches back to 22 Jul (the custom page_viewed event only starts 25 Oct)
+  const HOST = `properties.$host IN ('privatevictoriesclub.com', 'www.privatevictoriesclub.com')`;
   const query = `
     SELECT toStartOfHour(toTimeZone(timestamp, '${TZ}')) AS hr,
-           countIf(event = 'page_viewed' AND properties.page != 'apply') AS site_visits,
-           countIf(event = 'page_viewed' AND properties.page = 'apply')  AS apply_visits,
-           countIf(event = 'application_submitted')                      AS applications,
-           countIf(event = 'page_viewed' AND properties.page != 'apply'
-                   AND (properties.utm_source IN ('ig', 'instagram') OR toString(properties.referrer) LIKE '%utm_source=ig%')) AS instagram_visits
+           countIf(event = '$pageview' AND ${HOST} AND properties.$pathname NOT IN ('/apply') AND properties.$pathname NOT LIKE '/admin%' AND properties.$pathname NOT LIKE '/members%') AS site_visits,
+           countIf(event = '$pageview' AND ${HOST} AND properties.$pathname = '/apply') AS apply_visits,
+           countIf(event = 'application_submitted') AS applications,
+           countIf(event = '$pageview' AND ${HOST} AND (properties.$utm_source IN ('ig', 'instagram') OR properties.$referring_domain LIKE '%instagram%')) AS instagram_visits
     FROM events
-    WHERE event IN ('page_viewed', 'application_submitted')
+    WHERE event IN ('$pageview', 'application_submitted')
       AND toTimeZone(timestamp, '${TZ}') >= toDateTime('${from} 00:00:00', '${TZ}')
       AND toTimeZone(timestamp, '${TZ}') <  toDateTime('${to} 00:00:00', '${TZ}') + toIntervalDay(1)
     GROUP BY hr ORDER BY hr LIMIT 10000`;

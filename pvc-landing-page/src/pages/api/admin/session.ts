@@ -2,10 +2,12 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { checkRateLimit, getClientIp } from '../../../lib/rate-limit';
+import { roleForEmail, ROLE_TABS } from '../../../lib/roles';
+import { signRoleToken } from '../../../lib/role-token';
 
 const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? process.env.ADMIN_KEY;
 const FIREBASE_PROJECT_ID = 'pvc-workspace';
-const ADMIN_EMAILS = ['lliam@privatevictoriesclub.com'];
+const ROLE_MAP = import.meta.env.ADMIN_ROLE_MAP ?? process.env.ADMIN_ROLE_MAP;
 
 const JWKS = createRemoteJWKSet(
   new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com')
@@ -51,12 +53,22 @@ export const GET: APIRoute = async ({ request }) => {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  if (!ADMIN_EMAILS.includes(claims.email as string)) {
-    console.error(`[admin/session] Not an admin email: ${claims.email}`);
+  const role = roleForEmail(String(claims.email ?? ''), ROLE_MAP);
+  if (!role) {
+    console.error(`[admin/session] No role for: ${claims.email}`);
     return new Response('Unauthorized', { status: 401 });
   }
 
-  return new Response(JSON.stringify({ key: ADMIN_KEY }), {
+  if (role === 'owner') {
+    return new Response(JSON.stringify({ key: ADMIN_KEY, role, tabs: ROLE_TABS.owner }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  // Everyone else gets an 8 hour signed token, never the master key
+  const token = await signRoleToken(ADMIN_KEY, { e: String(claims.email), r: role, x: Date.now() + 8 * 3600_000 });
+  return new Response(JSON.stringify({ token, role, tabs: ROLE_TABS[role] }), {
     status: 200,
     headers: { 'Content-Type': 'application/json' },
   });

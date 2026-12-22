@@ -660,6 +660,12 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     .ct-pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:99px; background:var(--border-ll); color:var(--text-secondary); }
     .ct-pill.warn { background:#fff8ec; color:#7a5b12; }
     .ct-scroll { overflow-x:auto; }
+    .ct-form { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+    .ct-form input, .ct-in, .ct-sel { font-family:var(--s); font-size:13px; padding:6px 9px; border:1px solid var(--border-l); border-radius:8px; background:#fff; color:var(--text-primary); min-width:0; }
+    .ct-form input { flex:1; min-width:140px; }
+    .ct-in { width:100%; }
+    .ct-sel { max-width:170px; }
+    .ct-btn { font-family:var(--s); font-size:13px; padding:7px 14px; border:0; border-radius:8px; background:var(--navy); color:#fff; cursor:pointer; white-space:nowrap; }
     .ct-sub { font-size:12px; color:var(--text-muted); margin-top:4px; }
     @media (max-width:1000px) { .ct-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:760px) { .ct-two { grid-template-columns:minmax(0,1fr); } }
@@ -714,6 +720,7 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
       <button class="tab-btn" data-tab="agent">Susan</button>
       <button class="tab-btn" data-tab="revenue">Revenue</button>
       <button class="tab-btn" data-tab="content">Content</button>
+      <button class="tab-btn" data-tab="events">Events</button>
       <button class="tab-btn" data-tab="partners">Partners</button>
     </nav>
     <div class="header-end">
@@ -729,6 +736,7 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     <div id="tab-agent"     class="tab-panel"><div class="spinner"></div></div>
     <div id="tab-revenue"   class="tab-panel"><div class="spinner"></div></div>
     <div id="tab-content"   class="tab-panel"><div class="spinner"></div></div>
+    <div id="tab-events"    class="tab-panel"><div class="spinner"></div></div>
     <div id="tab-partners"  class="tab-panel"><div class="spinner"></div></div>
   </main>
 </div>
@@ -760,6 +768,8 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
 })();
 
 var ADMIN_KEY = '';
+var AUTH_NAME = 'x-admin-key', AUTH_VALUE = '';
+var ROLE = 'owner';
 var loaded = {};
 var appData = {};
 
@@ -795,13 +805,14 @@ function loadTab(id) {
     case 'agent':     loadAgent();     break;
     case 'revenue':   loadRevenue();   break;
     case 'content':   loadContent();   break;
+    case 'events':    loadEvents();    break;
     case 'partners':  loadPartners();  break;
   }
 }
 
 // ── API helpers ──
 function api(path) {
-  return fetch(path, { headers: { 'x-admin-key': ADMIN_KEY } }).then(function(r) {
+  return fetch(path, { headers: { [AUTH_NAME]: AUTH_VALUE } }).then(function(r) {
     if (!r.ok) throw new Error('API error ' + r.status);
     return r.json();
   });
@@ -810,7 +821,7 @@ function api(path) {
 function apiPost(path, body) {
   return fetch(path, {
     method: 'POST',
-    headers: { 'x-admin-key': ADMIN_KEY, 'Content-Type': 'application/json' },
+    headers: { [AUTH_NAME]: AUTH_VALUE, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   }).then(function(r) {
     if (!r.ok) return r.text().then(function(t) { throw new Error(t); });
@@ -821,7 +832,7 @@ function apiPost(path, body) {
 function patchAPI(pageId, props) {
   return fetch('/api/admin/update', {
     method: 'PATCH',
-    headers: { 'x-admin-key': ADMIN_KEY, 'Content-Type': 'application/json' },
+    headers: { [AUTH_NAME]: AUTH_VALUE, 'Content-Type': 'application/json' },
     body: JSON.stringify({ pageId: pageId, props: props }),
   }).then(function(r) {
     if (!r.ok) return r.text().then(function(t) { throw new Error(t); });
@@ -832,7 +843,7 @@ function deleteEntry(pageId, rowEl) {
   if (!confirm('Archive this entry? It will be removed from the view but stays in Notion.')) return;
   fetch('/api/admin/delete', {
     method: 'DELETE',
-    headers: { 'x-admin-key': ADMIN_KEY, 'Content-Type': 'application/json' },
+    headers: { [AUTH_NAME]: AUTH_VALUE, 'Content-Type': 'application/json' },
     body: JSON.stringify({ pageId: pageId }),
   }).then(function(r) {
     if (!r.ok) throw new Error('Delete failed ' + r.status);
@@ -1118,7 +1129,7 @@ function postBriefToSlack(btn) {
   document.getElementById('brief-slack-status').textContent = 'Posting…';
   fetch('/api/admin/members-morning-brief', {
     method: 'POST',
-    headers: { 'x-admin-key': ADMIN_KEY },
+    headers: { [AUTH_NAME]: AUTH_VALUE },
   }).then(function(r) {
     if (!r.ok) throw new Error('API error ' + r.status);
     document.getElementById('brief-slack-status').textContent = 'Posted to Slack';
@@ -1381,6 +1392,13 @@ function renderAnalytics(d) {
 
 // ── Content ──
 var ctSort = { key: 'at', dir: -1 }, ctFormat = 'All';
+var CT_OPTS = {
+  Angle: ['Member win', 'Building PVC', 'Philosophy', 'Event', 'Lifestyle', 'Networking depth'],
+  'ICP fit': ['Dream member', 'Core (R20k+ founder)', 'Broad'],
+  Goal: ['Awareness', 'Apply', 'Event sales'],
+  Status: ['Idea', 'Scripted', 'Filmed', 'Editing', 'Scheduled', 'Posted'],
+  Where: ['Cape Town Mastermind', 'Founding Dinner', 'Community', 'Intro', 'Other'],
+};
 function loadContent() {
   var el = document.getElementById('tab-content');
   el.innerHTML = '<div class="spinner"></div>';
@@ -1392,9 +1410,38 @@ function ctNum(n, dp) { return n == null ? '<span style="color:var(--text-muted)
 function ctSigned(n) { return n == null ? '<span style="color:var(--text-muted)">·</span>' : (n > 0 ? '+' : '') + Number(n).toLocaleString(undefined, { maximumFractionDigits: 1 }); }
 function ctSetSort(k) { ctSort = { key: k, dir: ctSort.key === k ? -ctSort.dir : -1 }; renderContent(appData.content); }
 function ctSetFormat(f) { ctFormat = f; renderContent(appData.content); }
+function ctPost(body) {
+  return apiPost('/api/admin/content-update', body).then(function(r) { toast('Saved'); return r; }).catch(function(e) { toast('Could not save: ' + e.message, true); throw e; });
+}
+function ctEdit(id, field, value) {
+  var p = (appData.content.posts || []).filter(function(x) { return x.id === id; })[0];
+  ctPost({ action: 'edit-post', id: id, field: field, value: value }).then(function() {
+    if (p) { var k = { Angle: 'angle', 'ICP fit': 'icp', Goal: 'goal', Status: 'status', Hook: 'hook', Post: 'post' }[field]; if (k) p[k] = value; }
+  });
+}
+function ctSelect(id, field, current) {
+  return '<select class="ct-sel" onchange="ctEdit(\'' + id + '\',\'' + field + '\',this.value)"><option value="">·</option>' +
+    CT_OPTS[field].map(function(o) { return '<option' + (o === current ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
+}
+function ctOpts(field) { return '<option value="">' + field + '</option>' + CT_OPTS[field].map(function(o) { return '<option>' + esc(o) + '</option>'; }).join(''); }
+function ctNewPost() {
+  var t = document.getElementById('ct-new-title').value.trim(); if (!t) { toast('Give the idea a title', true); return; }
+  ctPost({ action: 'new-post', title: t, Angle: document.getElementById('ct-new-angle').value, 'ICP fit': document.getElementById('ct-new-icp').value, Goal: document.getElementById('ct-new-goal').value, Hook: document.getElementById('ct-new-hook').value.trim() }).then(loadContent);
+}
+function ctNewWin() {
+  var w = document.getElementById('ct-win-title').value.trim(); if (!w) { toast('Add the win in one line', true); return; }
+  ctPost({ action: 'new-win', win: w, member: document.getElementById('ct-win-member').value.trim(), story: document.getElementById('ct-win-story').value.trim(), where: document.getElementById('ct-win-where').value }).then(loadContent);
+}
+function ctConsent(id, el) { ctPost({ action: 'edit-win', id: id, field: 'Consent', value: el.checked }).then(loadContent).catch(function() { el.checked = !el.checked; }); }
+function ctNewIcp() {
+  var v = document.getElementById('ct-icp-name').value.trim(); if (!v) { toast('Name the version', true); return; }
+  ctPost({ action: 'new-icp', version: v, body: document.getElementById('ct-icp-body').value }).then(loadContent);
+}
+function ctIcpStatus(id, v) { ctPost({ action: 'edit-icp', id: id, field: 'Status', value: v }); }
 
 function renderContent(d) {
   var el = document.getElementById('tab-content');
+  var canConsent = ROLE === 'owner' || ROLE === 'ops';
   var head = '<div class="an-head"><div><div class="page-title" style="margin-bottom:2px">Content</div>' +
     '<div class="page-sub" style="margin-bottom:0">Which posts brought visits and applications. Credit is the lift in the 72 hours after posting, an estimate not a count.</div></div>' +
     '<button class="refresh-btn" onclick="loadContent()">Refresh</button></div>';
@@ -1406,14 +1453,15 @@ function renderContent(d) {
   var last30 = posts.filter(function(p) { return p.at && Date.parse(p.at) >= mo; });
   function sum(a, k) { return a.reduce(function(s, p) { return s + (p[k] || 0); }, 0); }
   var withLift = posts.filter(function(p) { return p.extraVisits != null; });
+  var ideas = posts.filter(function(p) { return !p.at; });
+  var published = posts.filter(function(p) { return p.at; });
 
   var cards = '<div class="ct-cards">' +
     '<div class="an-card"><div class="an-label">Posts last 7 days</div><div class="an-num">' + lastWeek.length + '</div><div class="ct-sub">' + ctNum(sum(lastWeek, 'views')) + ' views</div></div>' +
     '<div class="an-card"><div class="an-label">Extra visits last 7 days</div><div class="an-num">' + ctSigned(Math.round(sum(lastWeek, 'extraVisits'))) + '</div><div class="ct-sub">vs the usual level</div></div>' +
     '<div class="an-card"><div class="an-label">Extra applications, 30 days</div><div class="an-num">' + ctSigned(Math.round(sum(last30, 'extraApps') * 10) / 10) + '</div><div class="ct-sub">' + last30.length + ' posts</div></div>' +
-    '<div class="an-card"><div class="an-label">Posts tracked</div><div class="an-num">' + posts.length + '</div><div class="ct-sub">' + withLift.length + ' with lift data</div></div></div>';
+    '<div class="an-card"><div class="an-label">Ideas on the board</div><div class="an-num">' + ideas.length + '</div><div class="ct-sub">' + published.length + ' posts tracked, ' + withLift.length + ' with lift</div></div></div>';
 
-  // Do more of / do better: simple rules on the lift numbers
   var ranked = withLift.filter(function(p) { return !p.overlaps; }).slice().sort(function(a, b) { return (b.extraVisits || 0) - (a.extraVisits || 0); });
   var doMore = ranked.slice(0, 3);
   var viewsSorted = withLift.map(function(p) { return p.views || 0; }).sort(function(a, b) { return a - b; });
@@ -1426,9 +1474,16 @@ function renderContent(d) {
     '<div class="an-card"><div class="an-title">Do better</div><div class="ct-sub" style="margin:-8px 0 8px">Strong views but little lift. Try a clearer reason to click the link in bio</div>' +
       (doBetter.length ? doBetter.map(function(p) { return item(p, ctNum(p.views) + ' views', 'down'); }).join('') : '<div class="ct-sub">Nothing flagged</div>') + '</div></div>';
 
-  // Scoreboard
-  var formats = ['All'].concat(Array.from(new Set(posts.map(function(p) { return p.format; }).filter(Boolean))));
-  var filt = posts.filter(function(p) { return ctFormat === 'All' || p.format === ctFormat; });
+  // Idea board + new idea form
+  var ideaForm = '<div class="an-card" style="margin-bottom:14px"><div class="an-title">Ideas <span class="ct-pill">' + ideas.length + '</span></div>' +
+    '<div class="ct-form"><input id="ct-new-title" placeholder="New idea, one line"><select id="ct-new-angle" class="ct-sel">' + ctOpts('Angle') + '</select><select id="ct-new-icp" class="ct-sel">' + ctOpts('ICP fit') + '</select><select id="ct-new-goal" class="ct-sel">' + ctOpts('Goal') + '</select><input id="ct-new-hook" placeholder="Hook (optional)"><button class="ct-btn" onclick="ctNewPost()">Add idea</button></div>' +
+    (ideas.length ? '<div class="ct-scroll"><table class="ct-table"><thead><tr><th>Idea</th><th>Status</th><th>Angle</th><th>ICP fit</th><th>Goal</th><th>Hook</th></tr></thead><tbody>' + ideas.map(function(p) {
+      return '<tr><td><input class="ct-in" value="' + esc(p.post) + '" onchange="ctEdit(\'' + p.id + '\',\'Post\',this.value)"></td><td>' + ctSelect(p.id, 'Status', p.status) + '</td><td>' + ctSelect(p.id, 'Angle', p.angle) + '</td><td>' + ctSelect(p.id, 'ICP fit', p.icp) + '</td><td>' + ctSelect(p.id, 'Goal', p.goal) + '</td><td><input class="ct-in" value="' + esc(p.hook || '') + '" onchange="ctEdit(\'' + p.id + '\',\'Hook\',this.value)"></td></tr>';
+    }).join('') + '</tbody></table></div>' : '<div class="ct-sub">No ideas on the board. Add one above.</div>') + '</div>';
+
+  // Scoreboard (published posts) with editable creative columns
+  var formats = ['All'].concat(Array.from(new Set(published.map(function(p) { return p.format; }).filter(Boolean))));
+  var filt = published.filter(function(p) { return ctFormat === 'All' || p.format === ctFormat; });
   filt.sort(function(a, b) {
     var x = a[ctSort.key], y = b[ctSort.key];
     if (ctSort.key === 'at') { x = Date.parse(x || 0); y = Date.parse(y || 0); }
@@ -1438,30 +1493,98 @@ function renderContent(d) {
   function th(k, label, r) { return '<th class="' + (r ? 'r' : '') + '" onclick="ctSetSort(\'' + k + '\')">' + label + (ctSort.key === k ? (ctSort.dir < 0 ? ' ▼' : ' ▲') : '') + '</th>'; }
   var rows = filt.map(function(p) {
     var when = p.at ? new Date(p.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
-    return '<tr><td style="max-width:300px">' + (p.link ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.post) + '</a>' : esc(p.post)) +
+    return '<tr><td style="min-width:220px;max-width:300px">' + (p.link ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.post) + '</a>' : esc(p.post)) +
       (p.overlaps ? ' <span class="ct-pill warn" title="' + esc(p.overlapNote) + '">overlap</span>' : '') + '</td>' +
-      '<td>' + when + '</td><td>' + esc(p.format || '') + '</td><td>' + esc(p.angle || '') + '</td>' +
+      '<td>' + when + '</td><td>' + esc(p.format || '') + '</td><td>' + ctSelect(p.id, 'Angle', p.angle) + '</td><td>' + ctSelect(p.id, 'ICP fit', p.icp) + '</td><td>' + ctSelect(p.id, 'Goal', p.goal) + '</td>' +
+      '<td><input class="ct-in" value="' + esc(p.hook || '') + '" placeholder="Hook" onchange="ctEdit(\'' + p.id + '\',\'Hook\',this.value)"></td>' +
       '<td class="r">' + ctNum(p.views) + '</td><td class="r">' + ctNum(p.reach) + '</td><td class="r">' + (p.eng == null ? '·' : p.eng.toFixed(1) + '%') + '</td>' +
       '<td class="r"><b>' + ctSigned(p.extraVisits) + '</b></td><td class="r">' + ctSigned(p.extraApps) + '</td></tr>';
   }).join('');
   var fmtBtns = '<div class="an-seg">' + formats.map(function(f) { return '<button class="' + (ctFormat === f ? 'on' : '') + '" onclick="ctSetFormat(\'' + esc(f) + '\')">' + esc(f) + '</button>'; }).join('') + '</div>';
   var board = '<div class="an-card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px"><div class="an-title" style="margin:0">Post scoreboard</div>' + fmtBtns + '</div>' +
-    '<div class="ct-scroll"><table class="ct-table"><thead><tr>' + th('post', 'Post') + th('at', 'Posted') + th('format', 'Format') + th('angle', 'Angle') + th('views', 'Views', 1) + th('reach', 'Reach', 1) + th('eng', 'Engagement', 1) + th('extraVisits', 'Extra visits', 1) + th('extraApps', 'Extra apps', 1) + '</tr></thead><tbody>' + (rows || '<tr><td colspan="9" style="color:var(--text-muted)">No posts yet</td></tr>') + '</tbody></table></div>' +
-    '<div class="ct-sub">Click a heading to sort. Extra visits and applications are the lift in the 72 hours after posting compared with the usual level. Posts before 22 Jul have no site data. Applications before 26 Oct come from Tally and are added separately.</div></div>';
+    '<div class="ct-scroll"><table class="ct-table"><thead><tr>' + th('post', 'Post') + th('at', 'Posted') + th('format', 'Format') + th('angle', 'Angle') + th('icp', 'ICP fit') + th('goal', 'Goal') + '<th>Hook</th>' + th('views', 'Views', 1) + th('reach', 'Reach', 1) + th('eng', 'Eng.', 1) + th('extraVisits', 'Extra visits', 1) + th('extraApps', 'Extra apps', 1) + '</tr></thead><tbody>' + (rows || '<tr><td colspan="12" style="color:var(--text-muted)">No posts yet</td></tr>') + '</tbody></table></div>' +
+    '<div class="ct-sub">Click a heading to sort. Angle, ICP fit, Goal and Hook save as you change them. Extra visits and applications are the lift in the 72 hours after posting compared with the usual level. Posts before 22 Jul have no site data.</div></div>';
 
-  // Wins, calls, ICP
-  var wins = (d.wins || []).filter(function(w) { return w.consent; });
-  var winsHTML = '<div class="an-card"><div class="an-title">Wins cleared for content <span class="ct-pill">' + wins.length + '</span></div>' +
-    (wins.length ? wins.map(function(w) { return '<div class="ct-item" style="display:block"><div style="font-weight:600">' + esc(w.win) + '</div><div class="ct-sub">' + esc(w.member) + (w.where ? ' · ' + esc(w.where) : '') + '</div></div>'; }).join('') : '<div class="ct-sub">None cleared yet</div>') + '</div>';
+  // Wins (add + consent), call insights, ICP (add + status)
+  var winsAll = d.wins || [];
+  var winsHTML = '<div class="an-card"><div class="an-title">Wins <span class="ct-pill">' + winsAll.filter(function(w) { return w.consent; }).length + ' cleared</span></div>' +
+    winsAll.map(function(w) {
+      return '<div class="ct-item" style="display:block"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><div style="font-weight:600">' + esc(w.win) + '</div><div class="ct-sub">' + esc(w.member) + (w.where ? ' · ' + esc(w.where) : '') + '</div></div>' +
+        (canConsent ? '<label class="ct-sub" style="white-space:nowrap"><input type="checkbox" ' + (w.consent ? 'checked' : '') + ' onchange="ctConsent(\'' + w.id + '\',this)"> cleared</label>' : '<span class="ct-pill ' + (w.consent ? '' : 'warn') + '">' + (w.consent ? 'cleared' : 'awaiting OK') + '</span>') + '</div></div>';
+    }).join('') +
+    '<div class="ct-form" style="margin-top:12px"><input id="ct-win-title" placeholder="Win in one line"><input id="ct-win-member" placeholder="Member name"><select id="ct-win-where" class="ct-sel">' + ctOpts('Where') + '</select><input id="ct-win-story" placeholder="Story (optional)"><button class="ct-btn" onclick="ctNewWin()">Add win</button></div>' +
+    '<div class="ct-sub">New wins wait for Lliam or ops to confirm the member said yes.</div></div>';
   var calls = d.calls || [];
   var callsHTML = '<div class="an-card"><div class="an-title">Call insights <span class="ct-pill">' + calls.length + '</span></div>' +
-    (calls.length ? calls.slice(0, 6).map(function(c) { return '<div class="ct-item" style="display:block"><div style="font-weight:600">' + esc(c.call) + '</div><div class="ct-sub">' + esc((c.reasons || c.objections || c.summary || '').slice(0, 140)) + '</div></div>'; }).join('') : '<div class="ct-sub">Call insights arrive once the Fathom key is connected</div>') + '</div>';
-  var icp = (d.icp || []).map(function(i) { return '<div class="ct-item"><span class="t"><a href="' + esc(i.url) + '" target="_blank" rel="noopener">' + esc(i.version) + '</a></span><span class="ct-pill">' + esc(i.status || '') + '</span></div>'; }).join('');
-  var icpHTML = '<div class="an-card"><div class="an-title">ICP versions</div>' + (icp || '<div class="ct-sub">None yet</div>') + '</div>';
+    (calls.length ? calls.slice(0, 8).map(function(c) { return '<div class="ct-item" style="display:block"><div style="font-weight:600">' + esc(c.call) + '</div><div class="ct-sub">' + esc((c.reasons || c.objections || c.summary || '').slice(0, 160)) + '</div></div>'; }).join('') : '<div class="ct-sub">Call insights arrive once calls are synced from Fathom</div>') + '</div>';
+  var icp = (d.icp || []).map(function(i) {
+    return '<div class="ct-item"><span class="t"><a href="' + esc(i.url) + '" target="_blank" rel="noopener">' + esc(i.version) + '</a> <span class="ct-sub">' + esc(i.author || '') + '</span></span>' +
+      '<select class="ct-sel" onchange="ctIcpStatus(\'' + i.id + '\',this.value)">' + ['Draft', 'Active', 'Superseded'].map(function(o) { return '<option' + (o === i.status ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>';
+  }).join('');
+  var icpHTML = '<div class="an-card"><div class="an-title">ICP versions</div>' + (icp || '<div class="ct-sub">None yet</div>') +
+    '<div class="ct-form" style="margin-top:12px"><input id="ct-icp-name" placeholder="Version name"><button class="ct-btn" onclick="ctNewIcp()">Add version</button></div>' +
+    '<textarea id="ct-icp-body" class="ct-in" rows="4" style="width:100%;margin-top:8px" placeholder="Write the ICP here. One paragraph per line."></textarea></div>';
 
-  el.innerHTML = head + cards + rec + board + '<div class="ct-two">' + winsHTML + callsHTML + '</div>' + icpHTML;
+  el.innerHTML = head + cards + rec + ideaForm + board + '<div class="ct-two">' + winsHTML + callsHTML + '</div>' + icpHTML;
 }
 
+// ── Events ──
+var evSearch = '';
+function loadEvents() {
+  var el = document.getElementById('tab-events');
+  el.innerHTML = '<div class="spinner"></div>';
+  api('/api/admin/events-guests').catch(function(e) { return { error: e.message }; }).then(function(d) { appData.events = d; renderEvents(d); });
+}
+function evPost(body) { return apiPost('/api/admin/events-update', body).then(function(r) { toast('Saved'); return r; }).catch(function(e) { toast('Could not save: ' + e.message, true); throw e; }); }
+function evEdit(id, field, value) { evPost({ action: 'edit-event', id: id, field: field, value: value }); }
+function evGuest(id, field, el) { evPost({ action: 'guest', id: id, field: field, value: el.checked }).catch(function() { el.checked = !el.checked; }); }
+function evNew() {
+  var n = document.getElementById('ev-name').value.trim(); if (!n) { toast('Name the event', true); return; }
+  evPost({ action: 'new-event', name: n, date: document.getElementById('ev-date').value, type: document.getElementById('ev-type').value, venue: document.getElementById('ev-venue').value.trim(), capacity: document.getElementById('ev-cap').value, ticketPrice: document.getElementById('ev-price').value }).then(loadEvents);
+}
+function evFilter(v) { evSearch = v.toLowerCase(); renderEventGuests(); }
+function renderEventGuests() {
+  var box = document.getElementById('ev-guests'); if (!box || !appData.events) return;
+  var gs = (appData.events.guests || []).filter(function(g) { return !evSearch || (g.name + ' ' + g.email + ' ' + g.phone + ' ' + g.business + ' ' + g.types.join(' ')).toLowerCase().indexOf(evSearch) >= 0; });
+  gs.sort(function(a, b) { return Date.parse(b.applied || 0) - Date.parse(a.applied || 0); });
+  var shown = gs.slice(0, 300);
+  box.innerHTML = '<div class="ct-sub" style="margin-bottom:6px">' + gs.length + ' guests' + (gs.length > shown.length ? ', showing the latest 300 (use search to narrow)' : '') + '</div>' +
+    '<div class="ct-scroll"><table class="ct-table"><thead><tr><th>Name</th><th>Contact</th><th>Business</th><th>Tickets</th><th>Paid</th><th>Confirmed</th><th>Ticket sent</th><th>Attended</th></tr></thead><tbody>' +
+    shown.map(function(g) {
+      function cb(f, v) { return '<td style="text-align:center"><input type="checkbox" ' + (v ? 'checked' : '') + ' onchange="evGuest(\'' + g.id + '\',\'' + f + '\',this)"></td>'; }
+      return '<tr><td><b>' + esc(g.name) + '</b>' + (g.ig ? '<div class="ct-sub">' + esc(g.ig) + '</div>' : '') + '</td><td>' + esc(g.email) + '<div class="ct-sub">' + esc(g.phone) + '</div></td><td>' + esc(g.business) + '</td>' +
+        '<td>' + g.types.map(function(t) { return '<span class="ct-pill">' + esc(t) + '</span>'; }).join(' ') + '</td><td>' + (g.paid ? '<span class="ct-pill" style="background:#e6f6ee;color:#1f7a53">paid</span>' : '<span class="ct-sub">no</span>') + '</td>' +
+        cb('confirmed', g.confirmed) + cb('ticketSent', g.ticketSent) + cb('attended', g.attended) + '</tr>';
+    }).join('') + '</tbody></table></div>';
+}
+function renderEvents(d) {
+  var el = document.getElementById('tab-events');
+  var head = '<div class="an-head"><div><div class="page-title" style="margin-bottom:2px">Events</div><div class="page-sub" style="margin-bottom:0">Events, ticket sales and every guest. Changes save as you make them.</div></div><button class="refresh-btn" onclick="loadEvents()">Refresh</button></div>';
+  if (!d || d.error) { el.innerHTML = head + '<div class="an-card"><div class="empty-state" style="padding:20px"><p>' + esc((d && d.error) || 'No data') + '</p></div></div>'; return; }
+  var s = d.summary || {};
+  var cards = '<div class="ct-cards">' +
+    '<div class="an-card"><div class="an-label">Guests on the lists</div><div class="an-num">' + (s.guests || 0) + '</div></div>' +
+    '<div class="an-card"><div class="an-label">General admission</div><div class="an-num">' + ((s.generalAdmission || {}).paid || 0) + '</div><div class="ct-sub">paid of ' + ((s.generalAdmission || {}).total || 0) + '</div></div>' +
+    '<div class="an-card"><div class="an-label">VIP admission</div><div class="an-num">' + ((s.vip || {}).paid || 0) + '</div><div class="ct-sub">paid of ' + ((s.vip || {}).total || 0) + '</div></div>' +
+    '<div class="an-card"><div class="an-label">Marked attended</div><div class="an-num">' + (s.attended || 0) + '</div></div></div>';
+  function opt(list, cur) { return list.map(function(o) { return '<option' + (o === cur ? ' selected' : '') + '>' + o + '</option>'; }).join(''); }
+  function num(id, f, v) { return '<input class="ct-in" style="width:70px;text-align:right" type="number" value="' + (v == null ? '' : v) + '" onchange="evEdit(\'' + id + '\',\'' + f + '\',this.value)">'; }
+  var events = (d.events || []).map(function(e) {
+    return '<tr><td style="min-width:200px"><input class="ct-in" value="' + esc(e.name) + '" onchange="evEdit(\'' + e.id + '\',\'name\',this.value)"></td>' +
+      '<td><input class="ct-in" type="date" value="' + esc((e.date || '').slice(0, 10)) + '" onchange="evEdit(\'' + e.id + '\',\'date\',this.value)"></td>' +
+      '<td><select class="ct-sel" onchange="evEdit(\'' + e.id + '\',\'status\',this.value)">' + opt(['Planning', 'Confirmed', 'Live', 'Done', 'Cancelled'], e.status) + '</select></td>' +
+      '<td><select class="ct-sel" onchange="evEdit(\'' + e.id + '\',\'type\',this.value)"><option value="">·</option>' + opt(['Mastermind', 'Dinner', 'Workshop', 'Summit', 'Other'], e.type) + '</select></td>' +
+      '<td><input class="ct-in" value="' + esc(e.venue || '') + '" onchange="evEdit(\'' + e.id + '\',\'venue\',this.value)"></td>' +
+      '<td>' + num(e.id, 'capacity', e.capacity) + '</td><td>' + num(e.id, 'rsvps', e.rsvps) + '</td><td>' + num(e.id, 'attendees', e.attendees) + '</td><td>' + num(e.id, 'ticketPrice', e.ticketPrice) + '</td>' +
+      '<td><input class="ct-in" value="' + esc(e.notes || '') + '" onchange="evEdit(\'' + e.id + '\',\'notes\',this.value)"></td></tr>';
+  }).join('');
+  var evHTML = '<div class="an-card" style="margin-bottom:14px"><div class="an-title">Events</div>' +
+    '<div class="ct-form"><input id="ev-name" placeholder="New event name"><input id="ev-date" type="date"><select id="ev-type" class="ct-sel"><option value="">Type</option>' + opt(['Mastermind', 'Dinner', 'Workshop', 'Summit', 'Other']) + '</select><input id="ev-venue" placeholder="Venue"><input id="ev-cap" type="number" placeholder="Capacity" style="width:100px"><input id="ev-price" type="number" placeholder="Ticket R" style="width:100px"><button class="ct-btn" onclick="evNew()">Add event</button></div>' +
+    '<div class="ct-scroll"><table class="ct-table"><thead><tr><th>Event</th><th>Date</th><th>Status</th><th>Type</th><th>Venue</th><th>Capacity</th><th>RSVPs</th><th>Attended</th><th>Ticket R</th><th>Notes</th></tr></thead><tbody>' + (events || '<tr><td colspan="10" style="color:var(--text-muted)">No events yet</td></tr>') + '</tbody></table></div></div>';
+  var guestsHTML = '<div class="an-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="an-title" style="margin:0">Guests</div><input class="ct-in" style="max-width:260px" placeholder="Search name, email, phone or ticket" oninput="evFilter(this.value)"></div><div id="ev-guests"></div></div>';
+  el.innerHTML = head + cards + evHTML + guestsHTML;
+  renderEventGuests();
+}
 
 // ── Members ──
 function loadMembers() {
@@ -1831,7 +1954,7 @@ function runOnboard(pageId, email, name, btn) {
   var statusEl = document.getElementById('onboard-status-' + pageId);
   fetch('/api/admin/onboard', {
     method: 'POST',
-    headers: { 'x-admin-key': ADMIN_KEY, 'Content-Type': 'application/json' },
+    headers: { [AUTH_NAME]: AUTH_VALUE, 'Content-Type': 'application/json' },
     body: JSON.stringify({ pageId: pageId, email: email, name: name }),
   })
     .then(function(r) { return r.json(); })
@@ -1929,7 +2052,7 @@ function decideApplication(pageId, decision, email, firstName, actionsEl) {
   btns.forEach(function(b) { b.disabled = true; b.textContent = 'Sending…'; });
   fetch('/api/admin/decision', {
     method: 'POST',
-    headers: { 'x-admin-key': ADMIN_KEY, 'Content-Type': 'application/json' },
+    headers: { [AUTH_NAME]: AUTH_VALUE, 'Content-Type': 'application/json' },
     body: JSON.stringify({ pageId: pageId, decision: decision, email: email, firstName: firstName }),
   }).then(function(r) {
     if (!r.ok) return r.text().then(function(t) { throw new Error(t); });
@@ -1989,11 +2112,15 @@ function initFirebase() {
         if (!r.ok) throw new Error('unauthorized');
         return r.json();
       }).then(function(d) {
-        ADMIN_KEY = d.key;
+        ROLE = d.role || 'owner';
+        if (d.key) { ADMIN_KEY = d.key; AUTH_NAME = 'x-admin-key'; AUTH_VALUE = d.key; }
+        else { AUTH_NAME = 'x-role-token'; AUTH_VALUE = d.token; }
+        var allowedTabs = d.tabs || ['home'];
+        document.querySelectorAll('.tab-btn').forEach(function(b) { b.style.display = allowedTabs.indexOf(b.dataset.tab) >= 0 ? '' : 'none'; });
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('admin-app').classList.add('visible');
-        loaded.home = true;
-        loadHome();
+        var first = allowedTabs[0];
+        document.querySelector('.tab-btn[data-tab=' + first + ']').click();
       }).catch(function() {
         auth.signOut();
         document.getElementById('loading').classList.add('hidden');
@@ -2030,7 +2157,7 @@ function initFirebase() {
 
   document.getElementById('signout-btn').addEventListener('click', function() {
     auth.signOut().then(function() {
-      ADMIN_KEY = '';
+      ADMIN_KEY = ''; AUTH_VALUE = ''; ROLE = 'owner';
       loaded = {};
       document.getElementById('admin-app').classList.remove('visible');
       document.getElementById('auth-screen').classList.add('visible');
@@ -2102,7 +2229,7 @@ function runSusanTask(taskId, btn) {
   var isPreview = taskId === 'member-intel-sweep';
   var url = '/api/admin/' + taskId + (isPreview ? '?preview=1' : '');
 
-  fetch(url, { method: 'POST', headers: { 'x-admin-key': ADMIN_KEY } })
+  fetch(url, { method: 'POST', headers: { [AUTH_NAME]: AUTH_VALUE } })
     .then(function(r) { return r.json(); })
     .then(function(d) {
       btn.disabled = false;
@@ -2127,7 +2254,7 @@ function runSusanTask(taskId, btn) {
 
 function loadAgentIntelFeed() {
   var el = document.getElementById('agent-intel-feed');
-  fetch('/api/admin/member-intel-sweep?preview=1', { method: 'POST', headers: { 'x-admin-key': ADMIN_KEY } })
+  fetch('/api/admin/member-intel-sweep?preview=1', { method: 'POST', headers: { [AUTH_NAME]: AUTH_VALUE } })
     .then(function(r) { return r.json(); })
     .then(function(d) {
       el.innerHTML = renderIntelResult(d);
@@ -2422,7 +2549,7 @@ function submitAddPartner() {
   document.getElementById('ap-err').textContent = '';
   fetch('/api/admin/partners', {
     method: 'POST',
-    headers: { 'x-admin-key': ADMIN_KEY, 'Content-Type': 'application/json' },
+    headers: { [AUTH_NAME]: AUTH_VALUE, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   }).then(function(r) {
     return r.json().then(function(d) { return { ok: r.ok, d: d }; });
@@ -2505,7 +2632,7 @@ function savePartnerEdit(pageId) {
 
   fetch('/api/admin/partners', {
     method: 'PATCH',
-    headers: { 'x-admin-key': ADMIN_KEY, 'Content-Type': 'application/json' },
+    headers: { [AUTH_NAME]: AUTH_VALUE, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   }).then(function(r) {
     return r.json().then(function(d) { return { ok: r.ok, d: d }; });

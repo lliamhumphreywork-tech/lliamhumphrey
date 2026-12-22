@@ -5,7 +5,9 @@ import { computeLift, indexHours, type HourRow, type PostTime } from '../../../l
 
 // Daily sync: Instagram posts -> Content HQ Posts (numbers + lift). Does nothing until IG env vars exist.
 //   GET/POST /api/admin/content-sync                       recent posts (last 30 days) + yesterday's account numbers
-//   .../content-sync?backfill=1&offset=0&limit=15          page through every post (run until done:true)
+//   Each run also pulls in older posts that are not in Notion yet (up to ~12 per run), so the history
+//   fills itself over a few runs. Press Run on the cron in Vercel to speed that up.
+//   .../content-sync?backfill=1&offset=0&limit=15          manual paging through every post (run until done:true)
 const ADMIN_KEY   = import.meta.env.ADMIN_KEY ?? '';
 const CRON_SECRET = import.meta.env.CRON_SECRET ?? '';
 const NOTION      = import.meta.env.NOTION_TOKEN ?? '';
@@ -89,6 +91,20 @@ async function upsertPost(m: IgMedia, ins: Record<string, number>, lift: ReturnT
   return 'created';
 }
 
+async function existingMediaIds(): Promise<Set<string>> {
+  const ids = new Set<string>();
+  let cursor: string | undefined;
+  do {
+    const r = await notion(`/databases/${POSTS_DB}/query`, 'POST', { page_size: 100, start_cursor: cursor });
+    for (const pg of r.results ?? []) {
+      const t = pg.properties?.['IG media ID']?.rich_text?.[0]?.plain_text;
+      if (t) ids.add(t);
+    }
+    cursor = r.has_more ? r.next_cursor : undefined;
+  } while (cursor);
+  return ids;
+}
+
 async function saveAccountDay(day: string, a: Awaited<ReturnType<typeof accountDay>>) {
   const found = await notion(`/databases/${ANALYTICS_DB}/query`, 'POST', { filter: { property: 'Date', date: { equals: day } }, page_size: 1 });
   const row = found.results?.[0];
@@ -116,7 +132,16 @@ async function run(request: Request): Promise<Response> {
     const idx = indexHours(await hourly(earliest, new Date().toISOString().slice(0, 10)));
 
     const cutoff = Date.now() - 30 * 864e5;
-    const pool = backfill ? media.slice(offset, offset + limit) : media.filter(m => Date.parse(m.timestamp) >= cutoff);
+    let pool: IgMedia[];
+    if (backfill) {
+      pool = media.slice(offset, offset + limit);
+    } else {
+      const recent = media.filter(m => Date.parse(m.timestamp) >= cutoff);
+      const have = await existingMediaIds();
+      const older = media.filter(m => Date.parse(m.timestamp) < cutoff && !have.has(m.id)).slice(0, 12);
+      pool = [...recent, ...older];
+      log.push(`recent ${recent.length}, older not yet in Notion ${older.length}`);
+    }
     const counts = { created: 0, updated: 0 };
     for (const m of pool) {
       const ins = await mediaInsights(m.id, IG_TOKEN);
@@ -129,7 +154,7 @@ async function run(request: Request): Promise<Response> {
       const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
       log.push(`account ${y}: ${await saveAccountDay(y, await accountDay(IG_USER, IG_TOKEN, y))}`);
     }
-    const done = !backfill || offset + limit >= media.length;
+    const done = backfill ? offset + limit >= media.length : true;
     return json({ ok: true, total: media.length, processed: pool.length, done, next: done ? null : offset + limit, log });
   } catch (e: any) {
     return json({ ok: false, error: e.message, log }, 500);

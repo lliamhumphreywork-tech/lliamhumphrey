@@ -791,14 +791,28 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     .ag-row { display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border-ll); cursor:pointer; font-size:14px; color:#000; }
     .ag-row.done { opacity:.55; text-decoration:line-through; }
     .ag-dot { width:10px; height:10px; border-radius:3px; margin-top:5px; flex-shrink:0; } .ag-dot.ms { background:none; width:auto; height:auto; margin-top:0; font-size:14px; }
-    .evp-back { position:fixed; inset:0; background:rgba(0,0,0,.25); z-index:60; }
-    .evp { position:fixed; top:0; right:0; bottom:0; width:min(440px,100vw); background:#fff; z-index:61; overflow:auto; padding:20px 22px 40px; box-shadow:-8px 0 30px rgba(0,0,0,.15); color:#000; }
+    .evp-back { position:fixed; inset:53px 0 0 0; background:rgba(0,0,0,.25); z-index:60; }
+    .evp { position:fixed; top:53px; right:0; bottom:0; width:min(440px,100vw); background:#fff; z-index:61; overflow:auto; padding:20px 22px 40px; box-shadow:-8px 0 30px rgba(0,0,0,.15); color:#000; }
     .evp-h { font-family:var(--g); font-size:20px; font-weight:700; margin:4px 0 6px; }
     .evp-sec { font-family:var(--g); font-weight:700; font-size:14px; margin:22px 0 8px; padding-bottom:6px; border-bottom:2px solid #000; }
     .evp-form { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px; } .evp .ev-f { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:600; }
     .evp-ms { border:1px solid var(--border-l); border-radius:10px; padding:8px; margin-bottom:8px; } .evp-ms.done input:first-child { text-decoration:line-through; }
     .evp-row { display:flex; gap:6px; margin-top:6px; } .evp-row > * { min-width:0; flex:1; }
     .evp-add { margin:8px 0 12px; } .evp-log { padding:8px 0; border-bottom:1px solid var(--border-ll); font-size:14px; }
+    .evp-fold > summary { cursor:pointer; list-style:none; margin-top:14px; } .evp-fold > summary::-webkit-details-marker, .evp-ms > summary::-webkit-details-marker, .evp-more > summary::-webkit-details-marker { display:none; }
+    .evp-fold > summary::after { content:'  (click to edit)'; font-weight:400; font-size:12px; color:#222; }
+    .evp-sec { margin:16px 0 6px; padding-bottom:4px; }
+    .evp-ms { border:1px solid var(--border-l); border-radius:10px; padding:0; margin-bottom:6px; }
+    .evp-ms > summary { list-style:none; display:flex; align-items:center; gap:10px; padding:8px 10px; cursor:pointer; }
+    .evp-ms input[type=checkbox] { width:18px; height:18px; flex-shrink:0; accent-color:#1f7a53; cursor:pointer; }
+    .evp-mt { flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; font-size:14px; } .evp-mt b { font-weight:600; }
+    .evp-edit { font-size:12px; color:#222; text-decoration:underline; }
+    .evp-ms.done .evp-mt b { text-decoration:line-through; opacity:.55; }
+    .evp-ed { padding:0 10px 10px; }
+    .evp-more > summary { cursor:pointer; font-size:12px; text-decoration:underline; padding:8px 0; list-style:none; }
+    .evp-add { margin:6px 0 8px; } .evp-add textarea { min-height:0; }
+    .evp-log { padding:6px 0; }
+    .evp { padding:16px 18px 28px; }
     @media (max-width:760px) { .evp-row { flex-wrap:wrap; } .evp-row > * { flex:1 1 42%; } .cal-grid { display:none; } .cal-title { min-width:0; font-size:17px; } .evp-form { grid-template-columns:1fr; } }
   </style>
 </head>
@@ -1892,12 +1906,15 @@ function evpHtml(d, evById) {
   var mss = (d.milestones || []).filter(function(m) { return m.eventId === e.id; }).sort(function(a, b) { return (a.due || '9999') < (b.due || '9999') ? -1 : 1; });
   var logs = (d.log || []).filter(function(l) { return l.eventId === e.id; });
   var msHtml = mss.length ? mss.map(function(m) {
-    return '<div class="evp-ms' + (m.status === 'Done' ? ' done' : '') + '"><input class="ct-in" value="' + esc(m.title) + '" onchange="evpMs(\'' + m.id + '\',\'title\',this.value)"><div class="evp-row"><input type="date" class="ct-in" value="' + esc(m.due || '') + '" onchange="evpMs(\'' + m.id + '\',\'due\',this.value)"><select class="ct-sel" style="max-width:none" onchange="evpMs(\'' + m.id + '\',\'owner\',this.value)">' + opts(['Lliam', 'Imani'], m.owner, 'No owner') + '</select><select class="ct-sel" style="max-width:none" onchange="evpMs(\'' + m.id + '\',\'status\',this.value)">' + opts(['Not started', 'In progress', 'Done'], m.status) + '</select></div></div>';
+    var meta = [m.due ? cNice(m.due) : 'No date', m.owner || 'No owner', m.status === 'In progress' ? 'In progress' : ''].filter(Boolean).join(' · ');
+    return '<details class="evp-ms' + (m.status === 'Done' ? ' done' : '') + '"><summary><input type="checkbox" title="Mark done" ' + (m.status === 'Done' ? 'checked' : '') + ' onclick="event.stopPropagation()" onchange="evpMs(\'' + m.id + '\',\'status\',this.checked ? \'Done\' : \'Not started\')"><span class="evp-mt"><b>' + esc(m.title) + '</b><span class="ct-sub">' + esc(meta) + '</span></span><span class="evp-edit">Edit</span></summary>' +
+      '<div class="evp-ed"><input class="ct-in" value="' + esc(m.title) + '" onchange="evpMs(\'' + m.id + '\',\'title\',this.value)"><div class="evp-row"><input type="date" class="ct-in" value="' + esc(m.due || '') + '" onchange="evpMs(\'' + m.id + '\',\'due\',this.value)"><select class="ct-sel" style="max-width:none" onchange="evpMs(\'' + m.id + '\',\'owner\',this.value)">' + opts(['Lliam', 'Imani'], m.owner, 'No owner') + '</select><select class="ct-sel" style="max-width:none" onchange="evpMs(\'' + m.id + '\',\'status\',this.value)">' + opts(['Not started', 'In progress', 'Done'], m.status) + '</select></div></div></details>';
   }).join('') : '<div class="ct-sub">No milestones yet</div>';
-  var logHtml = logs.length ? logs.map(function(l) { return '<div class="evp-log"><div class="ct-sub">' + cNice(l.on) + ' &middot; ' + esc(l.by || 'someone') + '</div><div>' + esc(l.note) + '</div></div>'; }).join('') : '<div class="ct-sub">Nothing logged yet</div>';
+  var logRow = function(l) { return '<div class="evp-log"><div class="ct-sub">' + cNice(l.on) + ' &middot; ' + esc(l.by || 'someone') + '</div><div>' + esc(l.note) + '</div></div>'; };
+  var logHtml = logs.length ? logs.slice(0, 4).map(logRow).join('') + (logs.length > 4 ? '<details class="evp-more"><summary>Show ' + (logs.length - 4) + ' older</summary>' + logs.slice(4).map(logRow).join('') + '</details>' : '') : '<div class="ct-sub">Nothing logged yet</div>';
   var f = function(label, inner) { return '<label class="ev-f"><span>' + label + '</span>' + inner + '</label>'; };
   return wrap(close + '<div class="evp-h">' + esc(e.name) + '</div><div class="ct-sub" style="margin-bottom:10px">' + (r ? (r[0] === r[1] ? cNice(r[0]) : cNice(r[0]) + ' to ' + cNice(r[1])) : evTentText(e)) + (e.venue ? ' &middot; ' + esc(e.venue) : '') + '</div>' +
-    '<div class="evp-sec">Details</div><div class="evp-form">' +
+    '<details class="evp-fold"><summary class="evp-sec">Details</summary><div class="evp-form">' +
     f('Tier', '<select class="ct-sel" style="max-width:none" onchange="evpSet(\'' + e.id + '\',\'tier\',this.value)">' + opts(CAL_TIERS, e.tier, 'Not set') + '</select>') +
     f('City', '<select class="ct-sel" style="max-width:none" onchange="evpSet(\'' + e.id + '\',\'city\',this.value)">' + opts(CAL_CITIES, e.city, 'Not set') + '</select>') +
     f('Starts', '<input id="evp-s" type="date" class="ct-in" value="' + esc((e.date || '').slice(0, 10)) + '" onchange="evpDates()">') +
@@ -1906,8 +1923,8 @@ function evpHtml(d, evById) {
     f('Status', '<select class="ct-sel" style="max-width:none" onchange="evpSet(\'' + e.id + '\',\'status\',this.value)">' + opts(['Planning', 'Confirmed', 'Live', 'Done', 'Cancelled'], e.status) + '</select>') +
     f('Tentative from (month)', '<input id="evp-ta" type="month" class="ct-in" value="' + esc((e.tentStart || '').slice(0, 7)) + '" onchange="evpTent()">') +
     f('Tentative to (month)', '<input id="evp-tb" type="month" class="ct-in" value="' + esc((e.tentEnd || '').slice(0, 7)) + '" onchange="evpTent()">') +
-    '</div><div class="ct-sub">Set an exact start date when it locks. The tentative months then drop away.</div>' +
-    '<div class="evp-sec">Milestones</div>' + msHtml +
+    '</div><div class="ct-sub">Set an exact start date when it locks. The tentative months then drop away.</div></details>' +
+    '<div class="evp-sec">Milestones <span class="ct-pill">' + mss.length + '</span></div>' + msHtml +
     '<div class="evp-add"><input id="evp-mt" class="ct-in" placeholder="New milestone"><div class="evp-row"><input id="evp-md" type="date" class="ct-in"><select id="evp-mo" class="ct-sel" style="max-width:none">' + opts(['Lliam', 'Imani'], '', 'Owner') + '</select><button class="ct-btn" onclick="evpNewMs()">Add</button></div></div>' +
     '<div class="evp-sec">Progress log</div>' +
     '<div class="evp-add"><textarea id="evp-ln" class="ct-in" rows="2" placeholder="What happened?"></textarea><div class="evp-row"><input id="evp-ld" type="date" class="ct-in" value="' + cToday() + '"><select id="evp-lb" class="ct-sel" style="max-width:none">' + opts(['Lliam', 'Imani', 'Other'], '', 'Who') + '</select><button class="ct-btn" onclick="evpNewLog()">Log</button></div></div>' + logHtml);

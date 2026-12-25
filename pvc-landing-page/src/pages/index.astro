@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Analytics from '@vercel/analytics/astro';
-import TalentSection from '../components/TalentSection.astro';
+import TalentStrips from '../components/TalentStrips.astro';
 const PH_KEY = import.meta.env.PUBLIC_POSTHOG_KEY ?? '';
 
 const NOISE = (id: string) => `
@@ -114,7 +114,7 @@ const NOISE = (id: string) => `
   </div>
 </section>
 
-<TalentSection />
+<TalentStrips />
 
 <!-- ═══ 02 · THE THREE PILLARS ═══ -->
 <section id="pillars" data-screen-label="02 Pillars">

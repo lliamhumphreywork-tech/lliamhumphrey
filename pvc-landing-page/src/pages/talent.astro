@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import Analytics from '@vercel/analytics/astro';
-import TalentSection from '../components/TalentSection.astro';
 ---
 
 <!DOCTYPE html>
@@ -10,7 +9,7 @@ import TalentSection from '../components/TalentSection.astro';
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Private Victories Talent · Hire vetted talent</title>
-  <meta name="description" content="Private Victories Talent is PVC's recruitment arm. Hire vetted sales setters and closers, editors, developers, ad managers, designers and ops help." />
+  <meta name="description" content="Private Victories Talent is PVC's recruitment arm. Hire vetted sales setters and closers, editors, developers, ad managers, designers and ops help. You do not need to be a member." />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
   <link rel="shortcut icon" href="/favicon.ico" />
@@ -20,9 +19,9 @@ import TalentSection from '../components/TalentSection.astro';
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <Analytics />
 </head>
-<body class="talent-page">
+<body class="tp-body">
 
-<nav id="nav" class="scrolled">
+<nav id="nav">
   <a href="/" class="nav-logo">
     <div class="nav-mark"><img src="/images/pvc-v-mark-white-clean.svg" alt="PVC" /></div>
     <div class="nav-lock"><div class="nav-lock-1">Private Victories</div></div>
@@ -31,7 +30,85 @@ import TalentSection from '../components/TalentSection.astro';
   <a href="/apply" class="nav-apply">Apply for Membership</a>
 </nav>
 
-<TalentSection standalone={true} />
+<main class="tp">
+  <header class="tp-hero">
+    <div class="tp-eyebrow">Private Victories Talent</div>
+    <div class="tp-hero-body">
+      <h1>Hire someone who is <em>already vetted.</em></h1>
+      <p>You do not have to be a member to hire. If the next hire is the one that matters, tell us what you need and we match you with vetted people from the PVC Talent Network. PVC members hire free.</p>
+      <ul class="tp-roles">
+        <li>Setters</li><li>Closers</li><li>Editors</li><li>Developers</li><li>Ad managers</li><li>Designers</li><li>Operations</li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="tp-main">
+    <aside class="tp-aside">
+      <div class="tp-photo"><img src="/images/monaghan-mingle.jpg" alt="Founders connecting at a Private Victories event" /></div>
+      <div class="tp-aside-name">The PVC talent desk</div>
+      <div class="tp-aside-role">Vetting and recruitment</div>
+      <p>We take the brief ourselves, run it against the membership and the network around it, and come back with names, not a pile of applications.</p>
+    </aside>
+
+    <section class="tp-form-col" id="enquiry">
+      <div class="tp-form-label">Tell us what you need</div>
+      <form id="recForm" novalidate>
+        <div class="tp-grid">
+          <label class="tp-field"><span>Your name</span><input name="name" type="text" autocomplete="name" required maxlength="120" /></label>
+          <label class="tp-field"><span>Company</span><input name="company" type="text" autocomplete="organization" required maxlength="120" /></label>
+          <label class="tp-field"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="160" /></label>
+          <label class="tp-field"><span>WhatsApp number</span><input name="whatsapp" type="tel" autocomplete="tel" required maxlength="30" /></label>
+          <label class="tp-field tp-wide"><span>Company website</span><input name="site" type="text" inputmode="url" required maxlength="200" placeholder="yourcompany.com" /></label>
+        </div>
+
+        <fieldset class="tp-fieldset">
+          <legend>Who are you hiring? <em>Pick all that apply</em></legend>
+          <div class="tp-chips">
+            <label class="tp-chip"><input type="checkbox" name="roles" value="Setter" /><span>Setter</span></label>
+            <label class="tp-chip"><input type="checkbox" name="roles" value="Closer" /><span>Closer</span></label>
+            <label class="tp-chip"><input type="checkbox" name="roles" value="Editor" /><span>Editor</span></label>
+            <label class="tp-chip"><input type="checkbox" name="roles" value="Developer" /><span>Developer</span></label>
+            <label class="tp-chip"><input type="checkbox" name="roles" value="Ads" /><span>Ad manager</span></label>
+            <label class="tp-chip"><input type="checkbox" name="roles" value="Designer" /><span>Designer</span></label>
+            <label class="tp-chip"><input type="checkbox" name="roles" value="Operations" /><span>Operations</span></label>
+            <label class="tp-chip"><input type="checkbox" name="roles" value="Other" id="recOtherChip" /><span>Something else</span></label>
+          </div>
+          <label class="tp-field tp-other" id="recOther" hidden><span>Tell us what you need</span>
+            <input name="other" type="text" maxlength="200" placeholder="e.g. a bookkeeper, a podcast producer, a virtual assistant" /></label>
+        </fieldset>
+
+        <div class="tp-grid tp-grid-3">
+          <label class="tp-field"><span>How many people?</span>
+            <select name="hires"><option value="">Choose</option><option>1</option><option>2 to 3</option><option>4 or more</option><option>Not sure yet</option></select></label>
+          <label class="tp-field"><span>When do you need them?</span>
+            <select name="timeline"><option value="">Choose</option><option>Now</option><option>Within a month</option><option>This quarter</option><option>Just exploring</option></select></label>
+          <label class="tp-field"><span>Type of role</span>
+            <select name="engagement"><option value="">Choose</option><option>Full-time</option><option>Contract or freelance</option><option>Commission only</option><option>Not sure</option></select></label>
+        </div>
+
+        <div class="tp-grid">
+          <label class="tp-field"><span>Are you a PVC member?</span>
+            <select name="member"><option value="">Choose</option><option>Yes</option><option>No</option><option>Not sure</option></select></label>
+        </div>
+
+        <label class="tp-field tp-wide"><span>Tell us more <em>(optional)</em></span>
+          <textarea name="details" rows="4" maxlength="1800" placeholder="What the role involves, what good looks like, the industry you work in."></textarea></label>
+
+        <input type="text" name="website_confirm" class="tp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="tp-actions">
+          <button type="submit" class="tp-submit" id="recSubmit">Send enquiry</button>
+          <div class="tp-note">We reply personally, usually within a couple of working days.</div>
+        </div>
+        <div class="tp-msg" id="recMsg" role="status" aria-live="polite"></div>
+      </form>
+      <div class="tp-done" id="recDone" hidden>
+        <h2>Thanks, we have it.</h2>
+        <p>We will come back to you personally, usually within a couple of working days.</p>
+      </div>
+    </section>
+  </div>
+</main>
 
 <footer>
   <div class="footer-top">
@@ -51,6 +128,45 @@ import TalentSection from '../components/TalentSection.astro';
   </div>
 </footer>
 
+
+<script>
+  const form = document.getElementById('recForm') as HTMLFormElement;
+  const msg = document.getElementById('recMsg')!, btn = document.getElementById('recSubmit') as HTMLButtonElement;
+  const done = document.getElementById('recDone')!;
+  const other = document.getElementById('recOther') as HTMLElement, otherChip = document.getElementById('recOtherChip') as HTMLInputElement;
+  otherChip.addEventListener('change', () => { other.hidden = !otherChip.checked; if (otherChip.checked) (other.querySelector('input') as HTMLInputElement).focus(); });
+  const fail = (t: string) => { msg.textContent = t; msg.className = 'tp-msg err'; };
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); msg.textContent = ''; msg.className = 'tp-msg';
+    const fd = new FormData(form);
+    const roles = fd.getAll('roles').map(String);
+    const val = (k: string) => String(fd.get(k) ?? '').trim();
+    if (!val('name') || !val('company')) return fail('Please add your name and company.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) return fail('Please add a valid email address.');
+    if (!val('whatsapp')) return fail('Please add your WhatsApp number.');
+    if (!val('site')) return fail('Please add your company website.');
+    if (!roles.length) return fail('Pick at least one role you are hiring for.');
+    if (roles.includes('Other') && !val('other')) return fail('Tell us what other role you need.');
+    btn.disabled = true; btn.textContent = 'Sending...';
+    try {
+      const r = await fetch('/api/recruitment-enquiry', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: val('name'), company: val('company'), email: val('email'), whatsapp: val('whatsapp'), site: val('site'),
+          roles, other: val('other'), hires: val('hires'), timeline: val('timeline'), engagement: val('engagement'), member: val('member'),
+          details: val('details'), website_confirm: val('website_confirm'),
+        }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+      form.hidden = true; done.hidden = false;
+      done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (e: any) {
+      fail(e.message || 'Something went wrong. Please try again.');
+      btn.disabled = false; btn.textContent = 'Send enquiry';
+    }
+  });
+</script>
 
 </body>
 </html>

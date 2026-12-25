@@ -1071,3 +1071,12 @@ nav.scrolled .nav-link { color: var(--black); }
   .nav-link { margin-right: 12px; }
   .nav-apply { padding: 10px 14px; letter-spacing: 1.2px; }
 }
+
+.rec-fullpage { display: inline-block; margin-top: 24px; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--lavender); text-decoration: none; border-bottom: 1px solid var(--lavender); padding-bottom: 3px; }
+.rec-fullpage:hover { color: #fff; }
+#talent[data-standalone] .rec-toggle { display: none; }
+#talent[data-standalone] .rec-head { cursor: default; }
+#talent[data-standalone] { padding-top: 140px; }
+.talent-page nav { background: rgba(249,245,247,0.97); border-bottom-color: rgba(123,45,110,0.1); }
+.talent-page nav .nav-lock-1 { color: var(--black); }
+.talent-page nav .nav-mark img { filter: invert(1) sepia(1) saturate(3) hue-rotate(270deg) brightness(0.4); }

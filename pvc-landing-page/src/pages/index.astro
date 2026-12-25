@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Analytics from '@vercel/analytics/astro';
+import TalentSection from '../components/TalentSection.astro';
 const PH_KEY = import.meta.env.PUBLIC_POSTHOG_KEY ?? '';
 
 const NOISE = (id: string) => `
@@ -112,6 +113,8 @@ const NOISE = (id: string) => `
     </div>
   </div>
 </section>
+
+<TalentSection />
 
 <!-- ═══ 02 · THE THREE PILLARS ═══ -->
 <section id="pillars" data-screen-label="02 Pillars">
@@ -579,107 +582,6 @@ const NOISE = (id: string) => `
   </div>
 </section>
 
-<!-- ═══ PRIVATE VICTORIES TALENT ═══ -->
-<section id="talent" data-screen-label="Private Victories Talent">
-  <div class="rec-inner">
-    <div class="rec-tile reveal" id="recTile">
-      <div class="rec-head" id="recHead">
-        <div class="rec-head-text">
-          <div class="rec-label">Private Victories Talent</div>
-          <h2 class="rec-headline">Hire people who have <em>already been vetted.</em></h2>
-          <p class="rec-intro">Private Victories Talent is PVC's recruitment arm. It connects businesses with vetted talent: sales setters and closers, editors, developers, ad managers, designers, operations help and other freelancers. Every person in the network is reviewed personally before anyone sees their profile.</p>
-        </div>
-        <button type="button" class="rec-toggle" id="recToggle" aria-expanded="false" aria-controls="recPanel">
-          <span class="rec-toggle-text">Learn more</span><span class="rec-toggle-icon" aria-hidden="true">+</span>
-        </button>
-      </div>
-
-      <div class="rec-panel" id="recPanel" hidden>
-        <div class="rec-paths">
-          <div class="rec-path">
-            <div class="rec-path-tag">PVC members</div>
-            <h3>Hire from the network, free.</h3>
-            <p>Members hire from the Talent Network at no cost. Tell us who you need and we make the introduction.</p>
-            <button type="button" class="rec-link" data-open-form>Tell us who you need</button>
-          </div>
-          <div class="rec-path">
-            <div class="rec-path-tag">External companies</div>
-            <h3>Not a member? Enquire.</h3>
-            <p>Outside companies can hire through PVC too. Tell us the role and the timeline and we come back with matched profiles.</p>
-            <button type="button" class="rec-link" data-open-form>Make an enquiry</button>
-          </div>
-          <div class="rec-path">
-            <div class="rec-path-tag">Talent</div>
-            <h3>Looking for client work?</h3>
-            <p>Join the PVC Talent Network. Experienced or early in your career but hungry and coachable, every application is reviewed personally.</p>
-            <a href="https://tally.so/r/dWJdNz" target="_blank" rel="noopener" class="rec-link">Apply to the network</a>
-          </div>
-        </div>
-
-        <div class="rec-form-wrap" id="rec-form" hidden>
-          <div class="rec-form-head">
-            <h3>Hiring? Tell us what you need.</h3>
-            <p>Takes about two minutes. We reply personally.</p>
-          </div>
-          <form id="recForm" novalidate>
-            <div class="rec-grid">
-              <label class="rec-field"><span>Your name</span><input name="name" type="text" autocomplete="name" required maxlength="120" /></label>
-              <label class="rec-field"><span>Company</span><input name="company" type="text" autocomplete="organization" required maxlength="120" /></label>
-              <label class="rec-field"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="160" /></label>
-              <label class="rec-field"><span>WhatsApp number</span><input name="whatsapp" type="tel" autocomplete="tel" required maxlength="30" /></label>
-              <label class="rec-field rec-wide"><span>Company website</span><input name="site" type="text" inputmode="url" required maxlength="200" placeholder="yourcompany.com" /></label>
-            </div>
-
-            <fieldset class="rec-fieldset">
-              <legend>Who are you hiring? <em>Pick all that apply</em></legend>
-              <div class="rec-chips">
-                <label class="rec-chip"><input type="checkbox" name="roles" value="Setter" /><span>Setter</span></label>
-                <label class="rec-chip"><input type="checkbox" name="roles" value="Closer" /><span>Closer</span></label>
-                <label class="rec-chip"><input type="checkbox" name="roles" value="Editor" /><span>Editor</span></label>
-                <label class="rec-chip"><input type="checkbox" name="roles" value="Developer" /><span>Developer</span></label>
-                <label class="rec-chip"><input type="checkbox" name="roles" value="Ads" /><span>Ad manager</span></label>
-                <label class="rec-chip"><input type="checkbox" name="roles" value="Designer" /><span>Designer</span></label>
-                <label class="rec-chip"><input type="checkbox" name="roles" value="Operations" /><span>Operations</span></label>
-                <label class="rec-chip"><input type="checkbox" name="roles" value="Other" id="recOtherChip" /><span>Something else</span></label>
-              </div>
-              <label class="rec-field rec-other" id="recOther" hidden><span>Tell us what you need</span>
-                <input name="other" type="text" maxlength="200" placeholder="e.g. a bookkeeper, a podcast producer, a virtual assistant" /></label>
-            </fieldset>
-
-            <div class="rec-grid rec-grid-3">
-              <label class="rec-field"><span>How many people?</span>
-                <select name="hires"><option value="">Choose</option><option>1</option><option>2 to 3</option><option>4 or more</option><option>Not sure yet</option></select></label>
-              <label class="rec-field"><span>When do you need them?</span>
-                <select name="timeline"><option value="">Choose</option><option>Now</option><option>Within a month</option><option>This quarter</option><option>Just exploring</option></select></label>
-              <label class="rec-field"><span>Type of role</span>
-                <select name="engagement"><option value="">Choose</option><option>Full-time</option><option>Contract or freelance</option><option>Commission only</option><option>Not sure</option></select></label>
-            </div>
-
-            <div class="rec-grid">
-              <label class="rec-field"><span>Are you a PVC member?</span>
-                <select name="member"><option value="">Choose</option><option>Yes</option><option>No</option><option>Not sure</option></select></label>
-            </div>
-
-            <label class="rec-field rec-wide"><span>Anything else we should know? <em>(optional)</em></span>
-              <textarea name="details" rows="4" maxlength="1800" placeholder="What the role involves, what good looks like, the industry you work in."></textarea></label>
-
-            <input type="text" name="website_confirm" class="rec-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-
-            <div class="rec-actions">
-              <button type="submit" class="cta-btn rec-submit" id="recSubmit">Send enquiry</button>
-              <div class="rec-msg" id="recMsg" role="status" aria-live="polite"></div>
-            </div>
-          </form>
-          <div class="rec-done" id="recDone" hidden>
-            <h3>Thanks, we have it.</h3>
-            <p>We will come back to you personally, usually within a couple of working days.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ═══ 07 · THE FOUNDER ═══ -->
 <section id="founder" data-screen-label="06 Founder">
   <div class="founder-inner">
@@ -943,65 +845,6 @@ const NOISE = (id: string) => `
   });
 </script>
 
-<script>
-  // Private Victories Talent: tile, form and enquiry submit
-  (() => {
-    const tile = document.getElementById('recTile'); if (!tile) return;
-    const head = document.getElementById('recHead')!, toggle = document.getElementById('recToggle')!;
-    const panel = document.getElementById('recPanel')!, formWrap = document.getElementById('rec-form')!;
-    const icon = toggle.querySelector('.rec-toggle-icon')!, txt = toggle.querySelector('.rec-toggle-text')!;
-    const setOpen = (open: boolean) => {
-      panel.hidden = !open; tile.classList.toggle('open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-      icon.textContent = open ? '\u2212' : '+'; txt.textContent = open ? 'Close' : 'Learn more';
-    };
-    const openForm = () => {
-      setOpen(true); formWrap.hidden = false;
-      setTimeout(() => formWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-    };
-    head.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('a')) setOpen(panel.hidden); });
-    document.querySelectorAll('[data-open-form]').forEach((b) => b.addEventListener('click', openForm));
-    const fromHash = () => { if (location.hash === '#talent') setOpen(true); };
-    window.addEventListener('hashchange', fromHash); fromHash();
 
-    const form = document.getElementById('recForm') as HTMLFormElement;
-    const msg = document.getElementById('recMsg')!, btn = document.getElementById('recSubmit') as HTMLButtonElement;
-    const done = document.getElementById('recDone')!;
-    const other = document.getElementById('recOther') as HTMLElement, otherChip = document.getElementById('recOtherChip') as HTMLInputElement;
-    otherChip.addEventListener('change', () => { other.hidden = !otherChip.checked; if (otherChip.checked) (other.querySelector('input') as HTMLInputElement).focus(); });
-
-    const fail = (t: string) => { msg.textContent = t; msg.className = 'rec-msg err'; };
-    form.addEventListener('submit', async (ev) => {
-      ev.preventDefault(); msg.textContent = ''; msg.className = 'rec-msg';
-      const fd = new FormData(form);
-      const roles = fd.getAll('roles').map(String);
-      const val = (k: string) => String(fd.get(k) ?? '').trim();
-      if (!val('name') || !val('company')) return fail('Please add your name and company.');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) return fail('Please add a valid email address.');
-      if (!val('whatsapp')) return fail('Please add your WhatsApp number.');
-      if (!val('site')) return fail('Please add your company website.');
-      if (!roles.length) return fail('Pick at least one role you are hiring for.');
-      if (roles.includes('Other') && !val('other')) return fail('Tell us what other role you need.');
-      btn.disabled = true; btn.textContent = 'Sending...';
-      try {
-        const r = await fetch('/api/recruitment-enquiry', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: val('name'), company: val('company'), email: val('email'), whatsapp: val('whatsapp'), site: val('site'),
-            roles, other: val('other'), hires: val('hires'), timeline: val('timeline'), engagement: val('engagement'), member: val('member'),
-            details: val('details'), website_confirm: val('website_confirm'),
-          }),
-        });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
-        form.hidden = true; done.hidden = false;
-        if (typeof (window as any).posthog !== 'undefined') (window as any).posthog.capture('talent_enquiry', { roles });
-      } catch (e: any) {
-        fail(e.message || 'Something went wrong. Please try again.');
-        btn.disabled = false; btn.textContent = 'Send enquiry';
-      }
-    });
-  })();
-</script>
 </body>
 </html>

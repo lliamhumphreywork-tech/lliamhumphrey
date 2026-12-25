@@ -1,0 +1,56 @@
+---
+import '../styles/global.css';
+import Analytics from '@vercel/analytics/astro';
+import TalentSection from '../components/TalentSection.astro';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Private Victories Talent · Hire vetted talent</title>
+  <meta name="description" content="Private Victories Talent is PVC's recruitment arm. Hire vetted sales setters and closers, editors, developers, ad managers, designers and ops help." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <Analytics />
+</head>
+<body class="talent-page">
+
+<nav id="nav" class="scrolled">
+  <a href="/" class="nav-logo">
+    <div class="nav-mark"><img src="/images/pvc-v-mark-white-clean.svg" alt="PVC" /></div>
+    <div class="nav-lock"><div class="nav-lock-1">Private Victories</div></div>
+  </a>
+  <a href="/" class="nav-link">Home</a>
+  <a href="/apply" class="nav-apply">Apply for Membership</a>
+</nav>
+
+<TalentSection standalone={true} />
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-lock">
+      <div class="footer-mark"><img src="/images/pvc-v-mark-white-clean.svg" alt="PVC" /></div>
+      <div class="footer-name">Private Victories Club</div>
+    </div>
+    <div class="footer-ig-wrap">
+      <p class="footer-ig-copy">Follow what's happening inside the network.</p>
+      <a href="https://instagram.com/privatevictories.club" target="_blank" rel="noopener" class="footer-ig-btn">Follow on Instagram</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-handle"><a href="https://instagram.com/privatevictories.club" target="_blank" rel="noopener">@privatevictories.club</a> · Built in Africa</div>
+    <div class="footer-copy">© MMXXVI · Build in private. Win in public.</div>
+    <div class="footer-legal"><a href="/legal">Terms &amp; Conditions</a> · <a href="/legal#privacy">Privacy Policy</a> · <a href="/legal#refunds">Refund Policy</a></div>
+  </div>
+</footer>
+
+
+</body>
+</html>

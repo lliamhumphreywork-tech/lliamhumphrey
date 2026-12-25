@@ -43,64 +43,72 @@ import Analytics from '@vercel/analytics/astro';
   </header>
 
   <div class="tp-main">
-    <aside class="tp-aside">
-      <div class="tp-photo"><img src="/images/monaghan-mingle.jpg" alt="Founders connecting at a Private Victories event" /></div>
-      <div class="tp-aside-name">The PVC talent desk</div>
-      <div class="tp-aside-role">Vetting and recruitment</div>
-      <p>We take the brief ourselves, run it against the membership and the network around it, and come back with names, not a pile of applications.</p>
+    <aside class="tp-aside" aria-label="Enquiry steps">
+      <ol class="tp-steps">
+        <li><a href="#step-1" data-step-link="1"><span class="tp-steps-num">01</span><span class="tp-steps-text"><b>Who you are</b><i>Name, company and how to reach you</i></span></a></li>
+        <li><a href="#step-2" data-step-link="2"><span class="tp-steps-num">02</span><span class="tp-steps-text"><b>Who you need</b><i>The roles and how many</i></span></a></li>
+        <li><a href="#step-3" data-step-link="3"><span class="tp-steps-num">03</span><span class="tp-steps-text"><b>When and how</b><i>Timing, type of role, the brief</i></span></a></li>
+      </ol>
+      <p class="tp-aside-note">PVC members hire free. We reply personally, usually within a couple of working days.</p>
     </aside>
 
     <section class="tp-form-col" id="enquiry">
-      <div class="tp-form-label">Tell us what you need</div>
       <form id="recForm" novalidate>
-        <div class="tp-grid">
-          <label class="tp-field"><span>Your name</span><input name="name" type="text" autocomplete="name" required maxlength="120" /></label>
-          <label class="tp-field"><span>Company</span><input name="company" type="text" autocomplete="organization" required maxlength="120" /></label>
-          <label class="tp-field"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="160" /></label>
-          <label class="tp-field"><span>WhatsApp number</span><input name="whatsapp" type="tel" autocomplete="tel" required maxlength="30" /></label>
-          <label class="tp-field tp-wide"><span>Company website</span><input name="site" type="text" inputmode="url" required maxlength="200" placeholder="yourcompany.com" /></label>
-        </div>
-
-        <fieldset class="tp-fieldset">
-          <legend>Who are you hiring? <em>Pick all that apply</em></legend>
-          <div class="tp-chips">
-            <label class="tp-chip"><input type="checkbox" name="roles" value="Setter" /><span>Setter</span></label>
-            <label class="tp-chip"><input type="checkbox" name="roles" value="Closer" /><span>Closer</span></label>
-            <label class="tp-chip"><input type="checkbox" name="roles" value="Editor" /><span>Editor</span></label>
-            <label class="tp-chip"><input type="checkbox" name="roles" value="Developer" /><span>Developer</span></label>
-            <label class="tp-chip"><input type="checkbox" name="roles" value="Ads" /><span>Ad manager</span></label>
-            <label class="tp-chip"><input type="checkbox" name="roles" value="Designer" /><span>Designer</span></label>
-            <label class="tp-chip"><input type="checkbox" name="roles" value="Operations" /><span>Operations</span></label>
-            <label class="tp-chip"><input type="checkbox" name="roles" value="Other" id="recOtherChip" /><span>Something else</span></label>
+        <div class="tp-step" id="step-1" data-step="1">
+          <div class="tp-step-head"><span class="tp-step-num">01</span><h2>Who you are</h2></div>
+          <div class="tp-grid">
+            <label class="tp-field"><span>Your name</span><input name="name" type="text" autocomplete="name" required maxlength="120" /></label>
+            <label class="tp-field"><span>Company</span><input name="company" type="text" autocomplete="organization" required maxlength="120" /></label>
+            <label class="tp-field"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="160" /></label>
+            <label class="tp-field"><span>WhatsApp number</span><input name="whatsapp" type="tel" autocomplete="tel" required maxlength="30" /></label>
+            <label class="tp-field tp-wide"><span>Company website</span><input name="site" type="text" inputmode="url" required maxlength="200" placeholder="yourcompany.com" /></label>
           </div>
-          <label class="tp-field tp-other" id="recOther" hidden><span>Tell us what you need</span>
-            <input name="other" type="text" maxlength="200" placeholder="e.g. a bookkeeper, a podcast producer, a virtual assistant" /></label>
-        </fieldset>
-
-        <div class="tp-grid tp-grid-3">
-          <label class="tp-field"><span>How many people?</span>
-            <select name="hires"><option value="">Choose</option><option>1</option><option>2 to 3</option><option>4 or more</option><option>Not sure yet</option></select></label>
-          <label class="tp-field"><span>When do you need them?</span>
-            <select name="timeline"><option value="">Choose</option><option>Now</option><option>Within a month</option><option>This quarter</option><option>Just exploring</option></select></label>
-          <label class="tp-field"><span>Type of role</span>
-            <select name="engagement"><option value="">Choose</option><option>Full-time</option><option>Contract or freelance</option><option>Commission only</option><option>Not sure</option></select></label>
         </div>
 
-        <div class="tp-grid">
-          <label class="tp-field"><span>Are you a PVC member?</span>
-            <select name="member"><option value="">Choose</option><option>Yes</option><option>No</option><option>Not sure</option></select></label>
+        <div class="tp-step" id="step-2" data-step="2">
+          <div class="tp-step-head"><span class="tp-step-num">02</span><h2>Who you need</h2></div>
+          <fieldset class="tp-fieldset">
+            <legend>Pick all that apply</legend>
+            <div class="tp-chips">
+              <label class="tp-chip"><input type="checkbox" name="roles" value="Setter" /><span>Setter</span></label>
+              <label class="tp-chip"><input type="checkbox" name="roles" value="Closer" /><span>Closer</span></label>
+              <label class="tp-chip"><input type="checkbox" name="roles" value="Editor" /><span>Editor</span></label>
+              <label class="tp-chip"><input type="checkbox" name="roles" value="Developer" /><span>Developer</span></label>
+              <label class="tp-chip"><input type="checkbox" name="roles" value="Ads" /><span>Ad manager</span></label>
+              <label class="tp-chip"><input type="checkbox" name="roles" value="Designer" /><span>Designer</span></label>
+              <label class="tp-chip"><input type="checkbox" name="roles" value="Operations" /><span>Operations</span></label>
+              <label class="tp-chip"><input type="checkbox" name="roles" value="Other" id="recOtherChip" /><span>Something else</span></label>
+            </div>
+            <label class="tp-field tp-other" id="recOther" hidden><span>Tell us what you need</span>
+              <input name="other" type="text" maxlength="200" placeholder="e.g. a bookkeeper, a podcast producer, a virtual assistant" /></label>
+          </fieldset>
+          <div class="tp-grid">
+            <label class="tp-field"><span>How many people?</span>
+              <select name="hires"><option value="">Choose</option><option>1</option><option>2 to 3</option><option>4 or more</option><option>Not sure yet</option></select></label>
+          </div>
         </div>
 
-        <label class="tp-field tp-wide"><span>Tell us more <em>(optional)</em></span>
-          <textarea name="details" rows="4" maxlength="1800" placeholder="What the role involves, what good looks like, the industry you work in."></textarea></label>
+        <div class="tp-step" id="step-3" data-step="3">
+          <div class="tp-step-head"><span class="tp-step-num">03</span><h2>When and how</h2></div>
+          <div class="tp-grid tp-grid-3">
+            <label class="tp-field"><span>When do you need them?</span>
+              <select name="timeline"><option value="">Choose</option><option>Now</option><option>Within a month</option><option>This quarter</option><option>Just exploring</option></select></label>
+            <label class="tp-field"><span>Type of role</span>
+              <select name="engagement"><option value="">Choose</option><option>Full-time</option><option>Contract or freelance</option><option>Commission only</option><option>Not sure</option></select></label>
+            <label class="tp-field"><span>PVC member?</span>
+              <select name="member"><option value="">Choose</option><option>Yes</option><option>No</option><option>Not sure</option></select></label>
+          </div>
+          <label class="tp-field tp-wide"><span>Tell us more <em>(optional)</em></span>
+            <textarea name="details" rows="4" maxlength="1800" placeholder="What the role involves, what good looks like, the industry you work in."></textarea></label>
 
-        <input type="text" name="website_confirm" class="tp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <input type="text" name="website_confirm" class="tp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-        <div class="tp-actions">
-          <button type="submit" class="tp-submit" id="recSubmit">Send enquiry</button>
-          <div class="tp-note">We reply personally, usually within a couple of working days.</div>
+          <div class="tp-actions">
+            <button type="submit" class="tp-submit" id="recSubmit">Send enquiry</button>
+            <div class="tp-note">We reply personally, usually within a couple of working days.</div>
+          </div>
+          <div class="tp-msg" id="recMsg" role="status" aria-live="polite"></div>
         </div>
-        <div class="tp-msg" id="recMsg" role="status" aria-live="polite"></div>
       </form>
       <div class="tp-done" id="recDone" hidden>
         <h2>Thanks, we have it.</h2>
@@ -166,6 +174,18 @@ import Analytics from '@vercel/analytics/astro';
       btn.disabled = false; btn.textContent = 'Send enquiry';
     }
   });
+
+  // highlight the step in view
+  const links = document.querySelectorAll<HTMLElement>('[data-step-link]');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        const n = (e.target as HTMLElement).dataset.step;
+        links.forEach((l) => l.classList.toggle('on', l.dataset.stepLink === n));
+      }
+    });
+  }, { rootMargin: '-30% 0px -55% 0px' });
+  document.querySelectorAll('.tp-step').forEach((el) => io.observe(el));
 </script>
 
 </body>

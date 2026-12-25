@@ -8,17 +8,21 @@ const Heading = standalone ? 'h1' : 'h2';
   <div class="rec-inner">
     <div class="rec-tile" id="recTile">
       <div class="rec-head" id="recHead">
-        <div class="rec-head-text">
-          <div class="rec-label">Private Victories Talent</div>
-          <Heading class="rec-headline">Hire people who have <em>already been vetted.</em></Heading>
-          <p class="rec-intro">Private Victories Talent is PVC's recruitment arm. It connects businesses with vetted talent: sales setters and closers, editors, developers, ad managers, designers, operations help and other freelancers. Every person in the network is reviewed personally before anyone sees their profile.</p>
-        </div>
+        <div class="rec-label">Hire talent</div>
+        <p class="rec-oneliner">Hire people who have already been vetted. No membership needed.</p>
         <button type="button" class="rec-toggle" id="recToggle" aria-expanded="false" aria-controls="recPanel">
-          <span class="rec-toggle-text">Learn more</span><span class="rec-toggle-icon" aria-hidden="true">+</span>
+          <span class="rec-toggle-text">Hire vetted talent</span><span class="rec-toggle-icon" aria-hidden="true">&rarr;</span>
         </button>
       </div>
 
       <div class="rec-panel" id="recPanel" hidden>
+        {standalone && (
+          <Fragment>
+        <div class="rec-panel-head">
+          <div class="rec-label">Private Victories Talent</div>
+          <Heading class="rec-headline">Hire people who have <em>already been vetted.</em></Heading>
+          <p class="rec-intro">Private Victories Talent is PVC's recruitment arm. It connects businesses with vetted talent: sales setters and closers, editors, developers, ad managers, designers, operations help and other freelancers. Every person in the network is reviewed personally before anyone sees their profile.</p>
+        </div>
         <div class="rec-paths">
           <div class="rec-path">
             <div class="rec-path-tag">PVC members</div>
@@ -39,6 +43,9 @@ const Heading = standalone ? 'h1' : 'h2';
             <a href="https://tally.so/r/dWJdNz" target="_blank" rel="noopener" class="rec-link">Apply to the network</a>
           </div>
         </div>
+
+          </Fragment>
+        )}
 
         {!standalone && <a href="/talent" class="rec-fullpage">Open the full Private Victories Talent page</a>}
 
@@ -103,6 +110,13 @@ const Heading = standalone ? 'h1' : 'h2';
         </div>
       </div>
     </div>
+    {!standalone && (
+      <a class="rec-apply" href="https://tally.so/r/dWJdNz" target="_blank" rel="noopener">
+        <span class="rec-label">Join the network</span>
+        <span class="rec-oneliner">Looking for client work? Apply to the Private Victories Talent network.</span>
+        <span class="rec-toggle"><span class="rec-toggle-text">Become talent</span><span class="rec-toggle-icon" aria-hidden="true">&rarr;</span></span>
+      </a>
+    )}
   </div>
 </section>
 
@@ -118,13 +132,13 @@ const Heading = standalone ? 'h1' : 'h2';
     const setOpen = (open: boolean) => {
       panel.hidden = !open; tile.classList.toggle('open', open);
       toggle.setAttribute('aria-expanded', String(open));
-      icon.textContent = open ? '\u2212' : '+'; txt.textContent = open ? 'Close' : 'Learn more';
+      icon.textContent = open ? '\u2715' : '\u2192'; txt.textContent = open ? 'Close' : 'Hire vetted talent';
     };
     const openForm = () => {
       setOpen(true); formWrap.hidden = false;
       setTimeout(() => formWrap.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     };
-    head.addEventListener('click', (e) => { if (!standaloneEarly && !(e.target as HTMLElement).closest('a')) setOpen(panel.hidden); });
+    head.addEventListener('click', () => { if (standaloneEarly) return; if (panel.hidden) openForm(); else { setOpen(false); formWrap.hidden = true; } });
     document.querySelectorAll('[data-open-form]').forEach((b) => b.addEventListener('click', openForm));
     const standalone = (tile.closest('section') as HTMLElement).dataset.standalone === '1';
     if (standalone) { setOpen(true); formWrap.hidden = false; }

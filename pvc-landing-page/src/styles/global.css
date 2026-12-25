@@ -1108,6 +1108,6 @@ nav.scrolled .nav-link { color: var(--black); }
   .tp-main { grid-template-columns: 1fr; gap: 40px; }
   .tp-aside { position: static; }
   .tp-steps { display: none; }
-  .tp-aside-note { padding-left: 0; }
+  .tp-aside-note { display: none; }
   .tp-grid, .tp-grid-3 { grid-template-columns: 1fr; gap: 28px; }
 }

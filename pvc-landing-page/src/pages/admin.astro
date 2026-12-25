@@ -866,6 +866,7 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
       <button class="tab-btn grp" data-tab="content">Content</button>
       <button class="tab-btn" data-tab="events">Events</button>
       <button class="tab-btn" data-tab="partners">Partners</button>
+      <button class="tab-btn" data-tab="recruitment">Talent</button>
       <button class="tab-btn grp" data-tab="agent">Susan</button>
     </nav>
     <div class="header-end">
@@ -883,6 +884,7 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     <div id="tab-content"   class="tab-panel"><div class="spinner"></div></div>
     <div id="tab-events"    class="tab-panel"><div class="spinner"></div></div>
     <div id="tab-partners"  class="tab-panel"><div class="spinner"></div></div>
+    <div id="tab-recruitment" class="tab-panel"><div class="spinner"></div></div>
   </main>
 </div>
 
@@ -952,6 +954,7 @@ function loadTab(id) {
     case 'content':   loadContent();   break;
     case 'events':    loadEvents();    break;
     case 'partners':  loadPartners();  break;
+    case 'recruitment': loadRecruitment(); break;
   }
 }
 
@@ -2649,6 +2652,49 @@ function copyDraft(btn, text) {
 }
 
 // ── Partners & Sponsors ──
+
+// ── Recruitment enquiries (companies and members asking to hire from the talent network) ──
+var recData = [];
+var REC_STATUSES = ['New','Contacted','Scoping','Matching','Placed','Not a fit','Lost'];
+var REC_ORDER = ['New','Contacted','Scoping','Matching','Placed','Not a fit','Lost'];
+function loadRecruitment() {
+  var el = document.getElementById('tab-recruitment');
+  el.innerHTML = '<div class="spinner"></div>';
+  api('/api/admin/recruitment').then(function(d) { recData = d.enquiries || []; renderRecruitment(); })
+    .catch(function(e) { el.innerHTML = '<div class="page-title">Private Victories Talent</div><div style="color:#b91c1c;padding:16px;">' + esc(e.message) + '</div>'; });
+}
+function recRow(r) {
+  var opts = REC_STATUSES.map(function(s) { return '<option' + (r.status === s ? ' selected' : '') + '>' + s + '</option>'; }).join('');
+  var when = r.submitted ? new Date(r.submitted).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' }) : '';
+  var sub = [r.hires && (r.hires + ' hire' + (r.hires === '1' ? '' : 's')), r.timeline, r.engagement].filter(Boolean).join(' \u00B7 ');
+  var contact = esc(r.name) + (r.email ? '<br><a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' : '') + (r.whatsapp ? '<br>' + esc(r.whatsapp) : '');
+  return '<tr><td><strong>' + esc(r.company) + '</strong>' + (r.member === 'Yes' ? ' <span class="badge" style="background:#ecfdf5;color:#065f46;">PVC member, free</span>' : '') +
+    (r.website ? '<br><a href="' + esc(r.website) + '" target="_blank" rel="noopener">' + esc(r.website.replace(/^https?:\/\//, '')) + '</a>' : '') + '</td>' +
+    '<td>' + contact + '</td>' +
+    '<td>' + esc((r.roles || []).join(', ')) + (sub ? '<br><span style="color:#333;font-size:12px;">' + esc(sub) + '</span>' : '') + '</td>' +
+    '<td style="max-width:320px;">' + (r.details ? '<div class="clip1" title="' + esc(r.details) + '">' + esc(r.details) + '</div>' : '<span style="color:#555;">No details</span>') + '</td>' +
+    '<td>' + esc(when) + '</td>' +
+    '<td><select class="pt-sel" onchange="recStatus(\'' + r.id + '\', this)">' + opts + '</select></td></tr>';
+}
+function renderRecruitment() {
+  var el = document.getElementById('tab-recruitment');
+  var open = recData.filter(function(r) { return ['Placed','Not a fit','Lost'].indexOf(r.status) < 0; }).length;
+  var fresh = recData.filter(function(r) { return r.status === 'New'; }).length;
+  el.innerHTML = '<div class="page-title">Private Victories Talent</div>' +
+    '<div class="page-sub">Who wants to hire from the talent network. <button class="refresh-btn" onclick="loaded.recruitment=false; loadRecruitment()">Refresh</button></div>' +
+    '<div class="stat-grid">' + statCard('New enquiries', fresh, 'Waiting for a first reply') + statCard('Open', open, 'Not placed or closed') + statCard('Total', recData.length, 'All time') + '</div>' +
+    groupHead('Enquiries', 'Companies and members asking to hire from the talent network. Members hire free, outside companies pay.') +
+    (recData.length ? '<div class="table-wrap"><table><thead><tr><th>Company</th><th>Contact</th><th>Hiring for</th><th>Details</th><th>Date</th><th>Status</th></tr></thead><tbody>' +
+      groupedRows(recData, function(r) { return r.status; }, REC_ORDER, recRow, 6, ['Placed','Not a fit','Lost']) + '</tbody></table></div>'
+      : '<div style="padding:24px;color:#333;">No enquiries yet. They land here when someone fills in the form on the website.</div>');
+}
+function recStatus(id, sel) {
+  var status = sel.value; sel.disabled = true;
+  fetch('/api/admin/recruitment', { method: 'PATCH', headers: { [AUTH_NAME]: AUTH_VALUE, 'Content-Type': 'application/json' }, body: JSON.stringify({ pageId: id, status: status }) })
+    .then(function(r) { if (!r.ok) throw new Error('failed'); recData.forEach(function(x) { if (x.id === id) x.status = status; }); toast('Moved to ' + status); renderRecruitment(); })
+    .catch(function() { sel.disabled = false; toast('Could not save, try again', true); });
+}
+
 var partnersData = [];
 var partnersFilter = { category: '', type: '', priority: '' };
 

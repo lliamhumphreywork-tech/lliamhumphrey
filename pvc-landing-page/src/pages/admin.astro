@@ -2461,6 +2461,9 @@ function initFirebase() {
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('admin-app').classList.add('visible');
         var first = allowedTabs[0];
+        var want = (location.hash || '').replace('#', '');
+        if (want === 'talent') want = 'recruitment';
+        if (want && allowedTabs.indexOf(want) >= 0) first = want;
         document.querySelector('.tab-btn[data-tab=' + first + ']').click();
       }).catch(function() {
         auth.signOut();

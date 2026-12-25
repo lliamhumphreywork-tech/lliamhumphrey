@@ -75,19 +75,23 @@ export const POST: APIRoute = async ({ request }) => {
   const fullDetails = [other ? `Other role needed: ${other}` : '', details].filter(Boolean).join('\n\n').slice(0, 1900);
   if (fullDetails) props['Details']    = textProp(fullDetails);
 
+  let page: any = null;
   try {
-    await notionCreate(DB_ID, props);
+    page = await notionCreate(DB_ID, props);
   } catch (e) {
     console.error('recruitment-enquiry notion error', e);
     return json(502, { error: 'Something went wrong on our side. Please try again in a minute.' });
   }
 
   if (SLACK_LEADS_URL) {
-    waitUntil(postWebhook(
-      SLACK_LEADS_URL,
-      `*New Private Victories Talent enquiry*\n*${company}* (${name}) wants: ${[...new Set(roles)].join(', ')}${other ? ` (${other})` : ''}` +
-      `${timeline ? `\n*Timeline:* ${timeline}` : ''}${member === 'Yes' ? '\n*PVC member:* yes (free)' : ''}`
-    ).catch(() => {}));
+    const crm = 'https://privatevictoriesclub.com/admin#talent';
+    const notionUrl = typeof page?.url === 'string' ? page.url : '';
+    const text =
+      `<!channel> *New Private Victories Talent enquiry*\n` +
+      `*${company}* (${name}) wants: ${[...new Set(roles)].join(', ')}${other ? ` (${other})` : ''}` +
+      `${timeline ? `\n*Timeline:* ${timeline}` : ''}${member === 'Yes' ? '\n*PVC member:* yes (hires free)' : ''}` +
+      `\n<${crm}|Open in the CRM> for their email, WhatsApp and full brief${notionUrl ? ` (<${notionUrl}|Notion entry>)` : ''}`;
+    waitUntil(postWebhook(SLACK_LEADS_URL, text).catch(() => {}));
   }
   return json(200, { ok: true });
 };

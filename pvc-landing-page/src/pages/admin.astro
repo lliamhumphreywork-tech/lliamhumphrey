@@ -666,6 +666,15 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     .ct-in { width:100%; }
     .ct-sel { max-width:170px; }
     .ct-btn { font-family:var(--s); font-size:13px; padding:7px 14px; border:0; border-radius:8px; background:var(--navy); color:#fff; cursor:pointer; white-space:nowrap; }
+    .ct-ang { display:grid; grid-template-columns:150px minmax(0,1fr) 90px 80px; gap:12px; align-items:center; padding:8px 0; border-top:1px solid var(--border-ll); font-size:13px; }
+    .ct-ang:first-of-type { border-top:0; }
+    .ct-ang-n span { display:block; font-size:11px; color:var(--text-secondary); font-weight:400; }
+    .ct-ang-n { font-weight:600; color:var(--text-primary); }
+    .ct-ang-bar { height:8px; background:var(--border-ll); border-radius:99px; overflow:hidden; }
+    .ct-ang-bar i { display:block; height:100%; background:var(--navy); border-radius:99px; }
+    .ct-ang-v { text-align:right; font-variant-numeric:tabular-nums; }
+    .ct-ang-v.up { color:#1f9d6b; font-weight:700; } .ct-ang-v.down { color:#c94a5c; font-weight:700; }
+    @media (max-width:640px) { .ct-ang { grid-template-columns:1fr 1fr; } .ct-ang-bar { grid-column:1 / -1; order:3; } }
     .ct-pill.ok { background:#e6f6ee; color:#1f7a53; }
     .ev-h { font-family:var(--g); font-size:13px; font-weight:700; color:var(--text-secondary); margin:20px 2px 10px; }
     .ev-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:14px; margin-bottom:6px; }
@@ -1670,6 +1679,19 @@ function renderContent(d) {
     '<div class="an-card"><div class="an-title">Do better</div><div class="ct-sub" style="margin:-8px 0 8px">Strong views but little lift. Try a clearer reason to click the link in bio</div>' +
       (doBetter.length ? doBetter.map(function(p) { return item(p, ctNum(p.views) + ' views', 'down'); }).join('') : '<div class="ct-sub">Nothing flagged</div>') + '</div></div>';
 
+
+  // Angle results: which angles earn views and applications, with the next ideas for the best one
+  var angMap = {};
+  published.forEach(function(p) { if (!p.angle) return; var a = angMap[p.angle] = angMap[p.angle] || { n: 0, views: 0, saves: 0, shares: 0, apps: 0 }; a.n++; a.views += p.views || 0; a.saves += p.saves || 0; a.shares += p.shares || 0; a.apps += p.extraApps || 0; });
+  var angList = Object.keys(angMap).map(function(k) { var a = angMap[k]; a.name = k; a.avg = a.n ? Math.round(a.views / a.n) : 0; return a; }).sort(function(x, y) { return y.avg - x.avg; });
+  var angMax = angList.length ? Math.max.apply(null, angList.map(function(a) { return a.avg; })) || 1 : 1;
+  var angTop = angList.length ? angList[0].name : '';
+  var angCard = angList.length ? '<div class="an-card" style="margin-bottom:14px"><div class="an-title">What each angle earns</div><div class="ct-sub" style="margin:-8px 0 10px">Average views per post, with extra applications in the 72 hours after posting</div>' +
+    angList.map(function(a) {
+      return '<div class="ct-ang"><div class="ct-ang-n">' + esc(a.name) + '<span>' + a.n + ' post' + (a.n === 1 ? '' : 's') + '</span></div><div class="ct-ang-bar"><i style="width:' + Math.max(4, Math.round(a.avg / angMax * 100)) + '%"></i></div><div class="ct-ang-v">' + ctNum(a.avg) + ' views</div><div class="ct-ang-v ' + (a.apps > 0 ? 'up' : 'down') + '">' + ctSigned(Math.round(a.apps * 10) / 10) + ' apps</div></div>';
+    }).join('') +
+    (angTop ? '<div class="ct-sub" style="margin-top:10px">Lead with ' + esc(angTop) + ' posts. The ideas on the board below are written to match.</div>' : '') + '</div>' : '';
+
   // Idea board + new idea form
   var ideaForm = '<div class="an-card" style="margin-bottom:14px"><div class="an-title">Ideas <span class="ct-pill">' + ideas.length + '</span></div>' +
     '<div class="ct-form"><input id="ct-new-title" placeholder="New idea, one line"><select id="ct-new-angle" class="ct-sel">' + ctOpts('Angle') + '</select><select id="ct-new-icp" class="ct-sel">' + ctOpts('ICP fit') + '</select><select id="ct-new-goal" class="ct-sel">' + ctOpts('Goal') + '</select><input id="ct-new-hook" placeholder="Hook (optional)"><button class="ct-btn" onclick="ctNewPost()">Add idea</button></div>' +
@@ -1732,7 +1754,7 @@ function renderContent(d) {
     '<div class="ct-form" style="margin-top:12px"><input id="ct-icp-name" placeholder="Version name"><button class="ct-btn" onclick="ctNewIcp()">Add version</button></div>' +
     '<textarea id="ct-icp-body" class="ct-in" rows="4" style="width:100%;margin-top:8px" placeholder="Write the ICP here. One paragraph per line."></textarea></div>';
 
-  el.innerHTML = head + cards + rec + ideaForm + board + '<div class="ct-two">' + winsHTML + '</div>' + callsHTML + icpHTML;
+  el.innerHTML = head + cards + rec + angCard + ideaForm + board + '<div class="ct-two">' + winsHTML + '</div>' + callsHTML + icpHTML;
 }
 
 // ── Events ──

@@ -1191,11 +1191,13 @@ function renderHome(rev, leads, mems, brief) {
   var hotLeads      = (leads || []).filter(function(l) { return l.t === 'A'; }).length;
   var newApps       = (leads || []).filter(function(l) { return l.status === 'Applied'; }).length;
   var activeMembers = (mems || []).filter(function(m) { return m.status !== 'Not continuing'; }).length;
+  var cnt = function(st) { return (mems || []).filter(function(m) { return m.status === st; }).length; };
+  var memberBreakdown = cnt('Paying') + ' paying, ' + cnt('Trial / new pricing') + ' trial, ' + cnt('Outstanding') + ' outstanding, ' + cnt('Team / Partner') + ' team';
 
   var pendingN = (leads || []).filter(function(l) { return l.status === 'Pending Review'; }).length;
   var kpis = '<div class="stat-grid">' +
     statCard('Revenue this month', fmt(rev.thisMonth || 0), fmt(rev.total || 0) + ' all time') +
-    statCard('Active members', activeMembers || (mems || []).length, 'In the club') +
+    statCard('Current members', activeMembers || (mems || []).length, memberBreakdown) +
     statCard('Awaiting your review', pendingN, newApps + ' new applications') +
   '</div>';
 

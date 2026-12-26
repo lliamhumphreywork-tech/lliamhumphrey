@@ -39,7 +39,7 @@ export default async function MemberProfilePage({ params }: { params: { id: stri
       {/* Profile header */}
       <div
         style={{
-          background: "var(--bg-surface)",
+          background: "linear-gradient(135deg, rgba(123,45,110,0.28), rgba(123,45,110,0.03) 65%), var(--bg-surface)",
           border: "1px solid var(--border)",
           borderRadius: "var(--radius-xl)",
           padding: "28px",

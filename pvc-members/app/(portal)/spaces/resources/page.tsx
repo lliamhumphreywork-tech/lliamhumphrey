@@ -191,8 +191,9 @@ export default function ResourcesPage() {
       <input ref={fileInputRef} type="file" accept="video/*,audio/*,image/*,.pdf,.doc,.docx,.mp4,.mov,.m4v,.mp3,.m4a,.wav,.webm" style={{ display: "none" }} onChange={handleFileSelect} />
 
       {/* Header */}
-      <div style={{ padding: "24px 16px 16px", borderBottom: "1px solid var(--border-subtle)" }} className="resources-header">
-        <div style={{ maxWidth: 800, margin: "0 auto", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16 }}>
+      <div style={{ position: "relative", overflow: "hidden", padding: "24px 16px 16px", borderBottom: "1px solid var(--border-subtle)", background: "linear-gradient(135deg, rgba(123,45,110,0.4), rgba(123,45,110,0.04) 65%)" }} className="resources-header">
+        <svg viewBox="235 220 610 590" aria-hidden="true" style={{ position: "absolute", right: 20, bottom: -50, width: 200, opacity: 0.07, pointerEvents: "none" }}><path fill="#fff" d="M245,230 L345,230 Q480,400 540,640 Q600,400 735,230 L835,230 Q620,470 556,792 L524,792 Q460,470 245,230 Z" /></svg>
+        <div style={{ position: "relative", maxWidth: 800, margin: "0 auto", display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16 }}>
           <div>
             <h1 style={{ fontFamily: "Syne, sans-serif", fontSize: 26, fontWeight: 700, color: "var(--text-primary)", margin: "0 0 6px" }}>
               Info Library

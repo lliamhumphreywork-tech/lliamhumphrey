@@ -1189,7 +1189,7 @@ function renderHome(rev, leads, mems, brief) {
   var el = document.getElementById('tab-home');
   brief = brief || {};
   var hotLeads      = (leads || []).filter(function(l) { return l.t === 'A'; }).length;
-  var newApps       = (leads || []).filter(function(l) { return l.status === 'Applied'; }).length;
+  var newApps       = (leads || []).filter(function(l) { return l.status === 'Applied' && !isLegacySignup(l); }).length;
   var activeMembers = (mems || []).filter(function(m) { return m.status !== 'Not continuing'; }).length;
   var cnt = function(st) { return (mems || []).filter(function(m) { return m.status === st; }).length; };
   var memberBreakdown = cnt('Paying') + ' paying, ' + cnt('Trial / new pricing') + ' trial, ' + cnt('Outstanding') + ' outstanding, ' + cnt('Team / Partner') + ' team';
@@ -1307,8 +1307,16 @@ function groupedRows(items, groupOf, order, rowFn, cols, collapsed) {
     return '<tr class="grp-row" data-open="' + (closed ? '0' : '1') + '" onclick="toggleGrp(\'' + id + '\', this)" style="cursor:pointer"><td colspan="' + cols + '"><span class="grp-caret">' + (closed ? '\u25B8' : '\u25BE') + '</span> ' + g + ' <span style="font-weight:400">(' + buckets[g].length + ')</span></td></tr>' + rows;
   }).join('');
 }
+// Old Tally sign-ups for past events (dinner, Cape Town Mastermind) with no submission date. Kept in the CRM, but tucked away.
+function isLegacySignup(l) {
+  var st = l.status || '';
+  if (l.submitted) return false;
+  if (st !== 'Applied' && st !== 'Reserved - Pending Review') return false;
+  return (l.type || []).some(function(t) { return t === 'Dinner Applicant' || t === 'Cape Town Mastermind' || t === 'CT Mastermind Applicant'; });
+}
 function pipelineGroup(l) {
   var st = l.status || '';
+  if (isLegacySignup(l)) return 'Past events (old sign-ups)';
   if (st === 'Pending Review') return 'Needs your decision';
   if (['Applied'].indexOf(st) >= 0) return 'New';
   if (['In Conversation','Accepted','Call Booked','Call Done','Invited','Confirmed'].indexOf(st) >= 0) return 'In conversation';
@@ -1316,7 +1324,7 @@ function pipelineGroup(l) {
   if (['Rejected','No-Show','Lost / Dead Lead','Not a Fit'].indexOf(st) >= 0) return 'Closed';
   return 'Other';
 }
-var PIPE_ORDER = ['Needs your decision','New','In conversation','Won','Other','Closed'];
+var PIPE_ORDER = ['Needs your decision','New','In conversation','Won','Other','Closed','Past events (old sign-ups)'];
 function groupHead(title, sub) {
   return '<div class="grp-head"><div class="grp-title">' + title + '</div>' + (sub ? '<div class="grp-sub">' + sub + '</div>' : '') + '</div>';
 }
@@ -1415,7 +1423,7 @@ function renderPipeline(leads, filter, q) {
         '<td class="notes-cell"><span class="editable" onclick="editNotes(this, \'' + l.id + '\')">' + (esc(l.w) || '<span style="color:#9ca3af">Add notes...</span>') + '</span></td>' +
         '<td><button class="delete-btn" title="Archive" onclick="deleteEntry(\'' + l.id + '\', document.getElementById(\'row-' + l.id + '\'))">✕</button></td>' +
       '</tr>';
-    }, 7, ['Closed']);
+    }, 7, ['Closed','Past events (old sign-ups)']);
     content = filtered.length
       ? '<div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Event</th><th>Revenue</th><th>Tier / Score</th><th>Status</th><th>Goals / Notes</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
       : '<div class="empty-state"><p>No leads found</p></div>';

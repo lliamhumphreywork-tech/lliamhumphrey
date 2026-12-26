@@ -15,20 +15,14 @@ export async function POST(req: Request) {
   const payload = {
     name: session.user.name || session.user.email.split("@")[0],
     email: session.user.email,
-    company: b.company,
-    whatsapp: b.whatsapp,
-    site: b.site,
     roles: b.roles,
     other: b.other,
-    hires: b.hires,
-    timeline: b.timeline,
-    engagement: b.engagement,
     member: "Yes",
     details: ["Sent from the member portal.", String(b.details ?? "").trim()].filter(Boolean).join("\n\n"),
   }
 
   try {
-    const r = await fetch(ENQUIRY_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+    const r = await fetch(ENQUIRY_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-portal-key": process.env.PORTAL_INTAKE_KEY ?? "" }, body: JSON.stringify(payload) })
     const data = await r.json().catch(() => ({}))
     if (!r.ok) return NextResponse.json({ error: data.error || "Something went wrong. Try again." }, { status: r.status })
     return NextResponse.json({ ok: true })

@@ -4,9 +4,6 @@ import { useState } from "react"
 import { X } from "lucide-react"
 
 const ROLES = ["Setter", "Closer", "Editor", "Developer", "Ads", "Designer", "Operations", "Other"]
-const HIRES = ["1", "2 to 3", "4 or more", "Not sure yet"]
-const TIMELINES = ["Now", "Within a month", "This quarter", "Just exploring"]
-const ENGAGEMENTS = ["Full-time", "Contract or freelance", "Commission only", "Not sure"]
 
 const field: React.CSSProperties = {
   width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border)",
@@ -17,7 +14,7 @@ const label: React.CSSProperties = { fontSize: 12, color: "var(--text-secondary)
 export function AskForTalent() {
   const [open, setOpen] = useState(false)
   const [roles, setRoles] = useState<string[]>([])
-  const [f, setF] = useState({ company: "", whatsapp: "", site: "", other: "", hires: "", timeline: "", engagement: "", details: "" })
+  const [f, setF] = useState({ other: "", details: "" })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [done, setDone] = useState(false)
@@ -27,7 +24,6 @@ export function AskForTalent() {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setErr("")
-    if (!f.company.trim() || !f.whatsapp.trim() || !f.site.trim()) return setErr("Add your company, WhatsApp number and website.")
     if (!roles.length) return setErr("Pick at least one role.")
     if (roles.includes("Other") && !f.other.trim()) return setErr("Tell us what other role you need.")
     setBusy(true)
@@ -45,7 +41,7 @@ export function AskForTalent() {
 
   function close() {
     setOpen(false)
-    if (done) { setDone(false); setRoles([]); setF({ company: "", whatsapp: "", site: "", other: "", hires: "", timeline: "", engagement: "", details: "" }) }
+    if (done) { setDone(false); setRoles([]); setF({ other: "", details: "" }) }
   }
 
   const pill = (active: boolean): React.CSSProperties => ({
@@ -60,7 +56,7 @@ export function AskForTalent() {
         padding: "8px 16px", borderRadius: 99, border: 0, background: "#f5f5f5", color: "#111",
         fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit",
       }}>
-        Ask for talent
+        Can't see who you need?
       </button>
 
       {open && (
@@ -73,7 +69,7 @@ export function AskForTalent() {
               <div>
                 <div style={{ fontFamily: "Syne, sans-serif", fontSize: 20, fontWeight: 700 }}>{done ? "Request sent" : "Ask for talent"}</div>
                 <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 4 }}>
-                  {done ? "We will message you on WhatsApp with matches." : "Members hire from the network free. Tell us who you need."}
+                  {done ? "We will message you with matches." : "Can't see who you need? Tell us and we will find them. Members hire free."}
                 </div>
               </div>
               <button onClick={close} aria-label="Close" style={{ background: "none", border: 0, color: "var(--text-muted)", cursor: "pointer" }}><X size={18} /></button>
@@ -81,11 +77,6 @@ export function AskForTalent() {
 
             {!done && (
               <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                <div><label style={label}>Company</label><input style={field} value={f.company} onChange={e => set("company", e.target.value)} /></div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                  <div><label style={label}>WhatsApp</label><input style={field} inputMode="tel" value={f.whatsapp} onChange={e => set("whatsapp", e.target.value)} /></div>
-                  <div><label style={label}>Company website</label><input style={field} value={f.site} onChange={e => set("site", e.target.value)} /></div>
-                </div>
                 <div>
                   <label style={label}>Who do you need?</label>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -95,15 +86,7 @@ export function AskForTalent() {
                 {roles.includes("Other") && (
                   <div><label style={label}>What other role?</label><input style={field} value={f.other} onChange={e => set("other", e.target.value)} /></div>
                 )}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                  <div><label style={label}>How many</label>
-                    <select style={field} value={f.hires} onChange={e => set("hires", e.target.value)}><option value="">Choose</option>{HIRES.map(o => <option key={o}>{o}</option>)}</select></div>
-                  <div><label style={label}>When</label>
-                    <select style={field} value={f.timeline} onChange={e => set("timeline", e.target.value)}><option value="">Choose</option>{TIMELINES.map(o => <option key={o}>{o}</option>)}</select></div>
-                </div>
-                <div><label style={label}>Type of role</label>
-                  <select style={field} value={f.engagement} onChange={e => set("engagement", e.target.value)}><option value="">Choose</option>{ENGAGEMENTS.map(o => <option key={o}>{o}</option>)}</select></div>
-                <div><label style={label}>Anything else we should know</label><textarea style={{ ...field, minHeight: 80, resize: "vertical" }} value={f.details} onChange={e => set("details", e.target.value)} /></div>
+                <div><label style={label}>Anything we should know (optional)</label><textarea style={{ ...field, minHeight: 80, resize: "vertical" }} value={f.details} onChange={e => set("details", e.target.value)} /></div>
                 {err && <div style={{ fontSize: 13, color: "#ef4444" }}>{err}</div>}
                 <button type="submit" disabled={busy} style={{
                   padding: "12px", borderRadius: 99, border: 0, background: "#f5f5f5", color: "#111",

@@ -30,6 +30,8 @@ function cleanUrl(v: unknown): string {
   try { const u = new URL(withProto); return u.hostname.includes('.') ? u.toString() : ''; } catch { return ''; }
 }
 
+const PORTAL_KEY = import.meta.env.PORTAL_INTAKE_KEY ?? '';
+
 export const POST: APIRoute = async ({ request }) => {
   const { allowed, retryAfter } = checkRateLimit(getClientIp(request));
   if (!allowed) return json(429, { error: `Too many attempts. Try again in ${retryAfter}s.` });
@@ -40,8 +42,10 @@ export const POST: APIRoute = async ({ request }) => {
   // Honeypot: real people leave this empty. Pretend success so bots move on.
   if (clean(b.website_confirm, 50)) return json(200, { ok: true });
 
-  const company = clean(b.company, 120);
+  // The member portal sends a private key: members are already known, so company, WhatsApp and website are optional.
+  const fromPortal = !!PORTAL_KEY && request.headers.get('x-portal-key') === PORTAL_KEY;
   const name    = clean(b.name, 120);
+  const company = clean(b.company, 120) || (fromPortal ? name : '');
   const email   = clean(b.email, 160).toLowerCase();
   const other   = clean(b.other, 200);
   const details = String(b.details ?? '').trim().slice(0, 1800);
@@ -55,8 +59,8 @@ export const POST: APIRoute = async ({ request }) => {
   const hires = pick(b.hires, HIRES), timeline = pick(b.timeline, TIMELINES);
   const engagement = pick(b.engagement, ENGAGEMENTS), member = pick(b.member, MEMBER);
   const whatsapp = clean(b.whatsapp, 30), website = cleanUrl(b.site);
-  if (!whatsapp) return json(400, { error: 'Please add your WhatsApp number.' });
-  if (!website) return json(400, { error: 'Please add a valid company website.' });
+  if (!whatsapp && !fromPortal) return json(400, { error: 'Please add your WhatsApp number.' });
+  if (!website && !fromPortal) return json(400, { error: 'Please add a valid company website.' });
 
   const props: Record<string, any> = {
     'Company':      titleProp(company),

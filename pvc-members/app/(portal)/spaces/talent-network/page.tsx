@@ -116,8 +116,9 @@ export default function TalentNetworkPage() {
   return (
     <div style={{ minHeight: "100vh" }}>
       {/* Header */}
-      <div style={{ padding: "24px 16px 16px", borderBottom: "1px solid var(--border-subtle)" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto" }}>
+      <div style={{ position: "relative", overflow: "hidden", padding: "24px 16px 16px", borderBottom: "1px solid var(--border-subtle)", background: "linear-gradient(135deg, rgba(123,45,110,0.35), rgba(123,45,110,0.03) 65%)" }}>
+        <svg viewBox="235 220 610 590" aria-hidden="true" style={{ position: "absolute", right: 20, bottom: -50, width: 200, opacity: 0.07, pointerEvents: "none" }}><path fill="#fff" d="M245,230 L345,230 Q480,400 540,640 Q600,400 735,230 L835,230 Q620,470 556,792 L524,792 Q460,470 245,230 Z" /></svg>
+        <div style={{ position: "relative", maxWidth: 960, margin: "0 auto" }}>
           <h1 style={{ fontFamily: "Syne, sans-serif", fontSize: 26, fontWeight: 700, color: "var(--text-primary)", margin: "0 0 6px" }}>
             Talent Network
           </h1>

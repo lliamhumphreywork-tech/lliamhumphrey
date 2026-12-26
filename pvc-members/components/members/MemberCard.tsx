@@ -24,7 +24,7 @@ export function MemberCard({ member }: MemberCardProps) {
         transition: "border-color 0.15s",
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = "var(--border-strong)"
+        e.currentTarget.style.borderColor = "rgba(155,77,142,0.5)"
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.borderColor = "var(--border)"

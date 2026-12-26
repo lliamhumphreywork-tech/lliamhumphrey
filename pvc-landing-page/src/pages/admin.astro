@@ -823,7 +823,23 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     .evp-log { padding:6px 0; }
     .evp { padding:16px 18px 28px; }
     @media (max-width:760px) { .evp-row { flex-wrap:wrap; } .evp-row > * { flex:1 1 42%; } .cal-grid { display:none; } .cal-title { min-width:0; font-size:17px; } .evp-form { grid-template-columns:1fr; } }
-  </style>
+  
+    /* Calm and grouped: shared polish across every tab */
+    .tab-panel, [id^="tab-"] { animation: pvcIn .18s ease-out; }
+    @keyframes pvcIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+    @media (prefers-reduced-motion: reduce) { .tab-panel, [id^="tab-"] { animation:none; } }
+    .an-card, .stat-card, .table-wrap, .ev-card { box-shadow:none; transition:border-color .15s; }
+    .an-card:hover, .ev-card:hover { border-color:#d6c6d2; }
+    tbody tr:not(.grp-row) { transition:background .12s; }
+    tbody tr:not(.grp-row):hover td { background:#faf6f9; }
+    tr.grp-row td { background:transparent !important; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:#6b5a66; padding:16px 16px 8px; border-top:1px solid var(--border-l); }
+    tr.grp-row:first-child td { border-top:0; }
+    tr.grp-row:hover td { color:#000; }
+    .ct-cards, .ct-two, .stat-grid { gap:16px; }
+    .page-title { margin-bottom:4px; }
+    button, select, .tab-btn { transition:background .12s, color .12s, border-color .12s; }
+    :focus-visible { outline:2px solid #7B2D6E; outline-offset:2px; }
+</style>
 </head>
 <body>
 
@@ -1695,9 +1711,9 @@ function renderContent(d) {
   // Idea board + new idea form
   var ideaForm = '<div class="an-card" style="margin-bottom:14px"><div class="an-title">Ideas <span class="ct-pill">' + ideas.length + '</span></div>' +
     '<div class="ct-form"><input id="ct-new-title" placeholder="New idea, one line"><select id="ct-new-angle" class="ct-sel">' + ctOpts('Angle') + '</select><select id="ct-new-icp" class="ct-sel">' + ctOpts('ICP fit') + '</select><select id="ct-new-goal" class="ct-sel">' + ctOpts('Goal') + '</select><input id="ct-new-hook" placeholder="Hook (optional)"><button class="ct-btn" onclick="ctNewPost()">Add idea</button></div>' +
-    (ideas.length ? '<div class="ct-scroll"><table class="ct-table"><thead><tr><th>Idea</th><th>Status</th><th>Angle</th><th>ICP fit</th><th>Goal</th><th>Hook</th></tr></thead><tbody>' + ideas.map(function(p) {
-      return '<tr><td><input class="ct-in" value="' + esc(p.post) + '" onchange="ctEdit(\'' + p.id + '\',\'Post\',this.value)"></td><td>' + ctSelect(p.id, 'Status', p.status) + '</td><td>' + ctSelect(p.id, 'Angle', p.angle) + '</td><td>' + ctSelect(p.id, 'ICP fit', p.icp) + '</td><td>' + ctSelect(p.id, 'Goal', p.goal) + '</td><td><input class="ct-in" value="' + esc(p.hook || '') + '" onchange="ctEdit(\'' + p.id + '\',\'Hook\',this.value)"></td></tr>';
-    }).join('') + '</tbody></table></div>' : '<div class="ct-sub">No ideas on the board. Add one above.</div>') + '</div>';
+    (ideas.length ? '<div class="ct-scroll"><table class="ct-table"><thead><tr><th>Idea</th><th>Status</th><th>Angle</th><th>ICP fit</th><th>Goal</th><th>Hook</th></tr></thead><tbody>' + groupedRows(ideas, function(p) { return p.angle || 'No angle yet'; }, CT_OPTS.Angle.concat(['No angle yet']), function(p) {
+      return '<tr class="ct-r"><td><input class="ct-in" value="' + esc(p.post) + '" onchange="ctEdit(\'' + p.id + '\',\'Post\',this.value)"></td><td>' + ctSelect(p.id, 'Status', p.status) + '</td><td>' + ctSelect(p.id, 'Angle', p.angle) + '</td><td>' + ctSelect(p.id, 'ICP fit', p.icp) + '</td><td>' + ctSelect(p.id, 'Goal', p.goal) + '</td><td><input class="ct-in" value="' + esc(p.hook || '') + '" onchange="ctEdit(\'' + p.id + '\',\'Hook\',this.value)"></td></tr>';
+    }, 6) + '</tbody></table></div>' : '<div class="ct-sub">No ideas on the board. Add one above.</div>') + '</div>';
 
   // Scoreboard (published posts) with editable creative columns
   var formats = ['All'].concat(Array.from(new Set(published.map(function(p) { return p.format; }).filter(Boolean))));

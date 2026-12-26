@@ -36,8 +36,11 @@ export default async function FeedPage() {
       <div style={{ borderBottom: "1px solid var(--border-subtle)", background: "var(--bg-surface)" }}>
         <div className="page-container" style={{ maxWidth: 720, margin: "0 auto", padding: "16px 24px 0" }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 10 }}>
+            <svg viewBox="235 220 610 590" aria-hidden="true" style={{ width: 18, height: 18, alignSelf: "center", flexShrink: 0 }}>
+              <path fill="#9B4D8E" d="M245,230 L345,230 Q480,400 540,640 Q600,400 735,230 L835,230 Q620,470 556,792 L524,792 Q460,470 245,230 Z" />
+            </svg>
             <h1 style={{ fontFamily: "Syne, sans-serif", fontSize: 20, fontWeight: 800, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
-              Feed
+              {currentUser?.name ? `Welcome back, ${currentUser.name.split(" ")[0]}` : "Feed"}
             </h1>
             <span className="feed-header-subtitle" style={{ fontSize: 12.5, color: "var(--text-muted)", letterSpacing: "0.01em" }}>
               What&apos;s happening in the community

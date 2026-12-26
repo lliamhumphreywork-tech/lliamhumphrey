@@ -67,6 +67,29 @@ export default async function EventsPage() {
         )}
       </div>
 
+      {upcomingEvents[0] && (() => {
+        const next = upcomingEvents[0]
+        return (
+          <div style={{
+            position: "relative", overflow: "hidden", marginBottom: 32, padding: "26px 28px",
+            borderRadius: 16, border: "1px solid var(--border)",
+            background: "linear-gradient(135deg, rgba(123,45,110,0.5), rgba(123,45,110,0.06) 70%), var(--bg-elevated)",
+          }}>
+            <svg viewBox="235 220 610 590" aria-hidden="true" style={{ position: "absolute", right: -30, bottom: -50, width: 220, opacity: 0.07 }}>
+              <path fill="#fff" d="M245,230 L345,230 Q480,400 540,640 Q600,400 735,230 L835,230 Q620,470 556,792 L524,792 Q460,470 245,230 Z" />
+            </svg>
+            <div style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--plum-soft)", marginBottom: 8 }}>Your next room</div>
+            <div style={{ fontFamily: "Syne, sans-serif", fontSize: 26, fontWeight: 700, letterSpacing: "-0.01em", marginBottom: 6 }}>{next.title}</div>
+            <div style={{ fontSize: 14, color: "var(--text-secondary)" }}>
+              {formatDate(next.startDate)} · {formatTime(next.startDate)}{next.location ? ` · ${next.location}` : next.isOnline ? " · Online" : ""}
+            </div>
+            <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 8 }}>
+              {next._count.rsvps} going. RSVP below.
+            </div>
+          </div>
+        )
+      })()}
+
       {/* Two-column layout */}
       <div className="events-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 32, alignItems: "start" }}>
         {/* Left: In-person / online events */}

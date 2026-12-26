@@ -458,3 +458,18 @@ input, textarea {
     display: none;
   }
 }
+
+/* Feel pass: smoother, more responsive, same look */
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+main, [data-page] { animation: pvcFade .22s ease-out; }
+@keyframes pvcFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+a, button, [role="button"], input, textarea, select { transition: background-color .15s, color .15s, border-color .15s, opacity .15s, transform .12s; }
+button:active:not(:disabled), [role="button"]:active { transform: scale(.98); }
+:focus-visible { outline: 2px solid var(--plum-mid, #9B4D8E); outline-offset: 2px; border-radius: 6px; }
+::selection { background: rgba(123,45,110,.45); color: #fff; }
+@media (hover: none) { button:active:not(:disabled) { opacity: .85; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  main, [data-page] { animation: none; }
+  a, button, [role="button"], input, textarea, select { transition: none; }
+}

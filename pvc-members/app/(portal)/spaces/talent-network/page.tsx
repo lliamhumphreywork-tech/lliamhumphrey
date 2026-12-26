@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { ExternalLink, Mail, Search, Trash2, Pencil, X, Instagram } from "lucide-react"
 import { useSession } from "next-auth/react"
+import { AskForTalent } from "@/components/talent/AskForTalent"
 
 type TalentEntry = {
   id: string
@@ -125,6 +126,7 @@ export default function TalentNetworkPage() {
           <p style={{ fontSize: 14, color: "var(--text-muted)", margin: "0 0 18px" }}>
             Vetted talent you can hire into your business
           </p>
+          <div style={{ marginBottom: 16 }}><AskForTalent /></div>
 
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             <div style={{ position: "relative" }}>

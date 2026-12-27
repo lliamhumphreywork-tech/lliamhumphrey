@@ -1344,12 +1344,14 @@ function pipelineGroup(l) {
   if (isLegacySignup(l)) return 'Past events (old sign-ups)';
   if (st === 'Pending Review') return 'Needs your decision';
   if (['Applied'].indexOf(st) >= 0) return 'New';
-  if (['In Conversation','Accepted','Call Booked','Call Done','Invited','Confirmed'].indexOf(st) >= 0) return 'In conversation';
-  if (['Paid','Member','Attended'].indexOf(st) >= 0) return 'Won';
-  if (['Rejected','No-Show','Lost / Dead Lead','Not a Fit'].indexOf(st) >= 0) return 'Closed';
+  if (['In Conversation','Accepted','Call Booked','Call Done','Invited','Confirmed','Contacted'].indexOf(st) >= 0) return 'In conversation';
+  if (['Qualified','Highest Room Track'].indexOf(st) >= 0) return 'Qualified leads';
+  if (['Paid','Member','Attended','Membership Activated','Founding Member','CPT PAID'].indexOf(st) >= 0) return 'Won';
+  if (st === 'Free Community Funnel') return 'Community funnel';
+  if (['Rejected','No-Show','Lost / Dead Lead','Not a Fit','Former Member'].indexOf(st) >= 0) return 'Closed';
   return 'Other';
 }
-var PIPE_ORDER = ['Needs your decision','New','In conversation','Won','Other','Closed','Past events (old sign-ups)'];
+var PIPE_ORDER = ['Needs your decision','New','In conversation','Qualified leads','Won','Community funnel','Other','Closed','Past events (old sign-ups)'];
 function groupHead(title, sub) {
   return '<div class="grp-head"><div class="grp-title">' + title + '</div>' + (sub ? '<div class="grp-sub">' + sub + '</div>' : '') + '</div>';
 }
@@ -1448,7 +1450,7 @@ function renderPipeline(leads, filter, q) {
         '<td class="notes-cell"><span class="editable" onclick="editNotes(this, \'' + l.id + '\')">' + (esc(l.w) || '<span style="color:#9ca3af">Add notes...</span>') + '</span></td>' +
         '<td><button class="delete-btn" title="Archive" onclick="deleteEntry(\'' + l.id + '\', document.getElementById(\'row-' + l.id + '\'))">✕</button></td>' +
       '</tr>';
-    }, 7, ['Closed','Past events (old sign-ups)']);
+    }, 7, ['Community funnel','Closed','Past events (old sign-ups)']);
     content = filtered.length
       ? '<div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Event</th><th>Revenue</th><th>Tier / Score</th><th>Status</th><th>Goals / Notes</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
       : '<div class="empty-state"><p>No leads found</p></div>';
@@ -2507,6 +2509,7 @@ function initFirebase() {
         var allowedTabs = d.tabs || ['home'];
         document.querySelectorAll('.tab-btn').forEach(function(b) { b.style.display = allowedTabs.indexOf(b.dataset.tab) >= 0 ? '' : 'none'; });
         document.getElementById('loading').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('visible');
         document.getElementById('admin-app').classList.add('visible');
         var first = allowedTabs[0];
         var want = (location.hash || '').replace('#', '');
@@ -2737,7 +2740,7 @@ function renderRecruitment() {
     groupHead('Enquiries', 'Companies and members asking to hire from the talent network. Members hire free, outside companies pay.') +
     (recData.length ? '<div class="table-wrap"><table><thead><tr><th>Company</th><th>Contact</th><th>Hiring for</th><th>Details</th><th>Date</th><th>Status</th></tr></thead><tbody>' +
       groupedRows(recData, function(r) { return r.status; }, REC_ORDER, recRow, 6, ['Placed','Not a fit','Lost']) + '</tbody></table></div>'
-      : '<div style="padding:24px;color:#333;">No enquiries yet. They land here when someone fills in the form on the website.</div>');
+      : '<div style="padding:24px;color:#333;">No enquiries yet. They land here when someone fills in the form on the website or asks from the member portal.</div>');
 }
 function recStatus(id, sel) {
   var status = sel.value; sel.disabled = true;

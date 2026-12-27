@@ -34,7 +34,7 @@ export const GET: APIRoute = async ({ request }) => {
     ]);
     const body = {
       posts: posts.map(r => { const p = r.properties; return {
-        id: r.id, post: txt(p.Post), at: p['Posted at']?.date?.start ?? null, format: sel(p.Format), angle: sel(p.Angle), goal: sel(p.Goal), icp: sel(p['ICP fit']),
+        id: r.id, post: txt(p.Post), at: p['Posted at']?.date?.start ?? null, format: sel(p.Format), status: sel(p.Status), hook: txt(p.Hook), angle: sel(p.Angle), goal: sel(p.Goal), icp: sel(p['ICP fit']),
         link: p.Link?.url ?? null, views: num(p.Views), reach: num(p.Reach), likes: num(p.Likes), comments: num(p.Comments), shares: num(p.Shares), saves: num(p.Saves),
         profileVisits: num(p['Profile visits']), follows: num(p.Follows), extraVisits: num(p['Extra site visits']), extraApps: num(p['Extra applications']),
         calls: num(p['Calls booked']), closes: num(p.Closes), overlaps: !!p['Overlaps another post']?.checkbox, overlapNote: txt(p['Overlap note']),

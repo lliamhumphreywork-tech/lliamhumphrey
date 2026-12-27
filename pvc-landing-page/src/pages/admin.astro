@@ -1065,7 +1065,7 @@ function esc(s) {
 }
 
 // ── Status select HTML ──
-var CRM_STATUSES = ['Pending Review','In Conversation','Accepted','Call Booked','Call Done','Lost / Dead Lead','Not a Fit','Rejected','Member','Free Community Funnel','Applied','Invited','Confirmed','Paid','Attended','No-Show','Daily Briefing'];
+var CRM_STATUSES = ['Pending Review','In Conversation','Accepted','Call Booked','Call Done','Lost / Dead Lead','Not a Fit','Rejected','Member','Free Community Funnel','Applied','Invited','Confirmed','Paid','Attended','No-Show','Daily Briefing','Contacted','Qualified','Highest Room Track','Membership Activated','Founding Member','CPT PAID','Former Member','Reserved - Pending Review'];
 var MEMBER_STATUSES = ['Paying','Trial / new pricing','Outstanding','Team / Partner','Not continuing'];
 
 function statusSelect(id, current, options) {
@@ -2752,7 +2752,7 @@ function recStatus(id, sel) {
 var partnersData = [];
 var partnersFilter = { category: '', type: '', priority: '' };
 
-var PARTNER_STATUSES = ['Idea','Researching','Drafted','Contacted','In conversation','Agreed','On hold','Paused','Done'];
+var PARTNER_STATUSES = ['Idea','Researching','Drafted','Contacted','In conversation','Agreed','Live perk','On hold','Declined'];
 var STATUS_COLORS = {
   'idea':           '#9ca3af',
   'researching':    '#a78bfa',
@@ -2815,7 +2815,7 @@ function renderPartners() {
 
   // Due strip — overdue or due today
   var dueItems = partnersData.filter(function(p) {
-    return (isOverdue(p.nextActionDate) || isDueToday(p.nextActionDate)) && p.status !== 'Done' && p.status !== 'Agreed';
+    return (isOverdue(p.nextActionDate) || isDueToday(p.nextActionDate)) && p.status !== 'Done' && p.status !== 'Agreed' && p.status !== 'Live perk' && p.status !== 'Declined';
   });
 
   // Group by status
@@ -2833,7 +2833,7 @@ function renderPartners() {
     if (!p.category) return;
     if (!categories[p.category]) categories[p.category] = { total: 0, agreed: 0 };
     categories[p.category].total++;
-    if (p.status === 'Agreed' || p.status === 'Done') categories[p.category].agreed++;
+    if (p.status === 'Agreed' || p.status === 'Live perk' || p.status === 'Done') categories[p.category].agreed++;
   });
   var gapHtml = Object.keys(categories).sort().map(function(cat) {
     var c = categories[cat];

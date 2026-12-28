@@ -916,8 +916,22 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
   .table-wrap td .clip1 { white-space: normal; }
   .table-wrap td .editable { text-align: right; }
 
-  /* Tables that stay scrollable (Content scoreboard): fade shows there is more to the right */
-  .ct-scroll { -webkit-mask-image: linear-gradient(to right, #000 92%, transparent); mask-image: linear-gradient(to right, #000 92%, transparent); }
+
+  /* Content tables (ideas and scoreboard): one card per row instead of sideways scrolling */
+  .ct-scroll { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .ct-table, .ct-table tbody, .ct-table tr, .ct-table td { display: block; width: 100%; box-sizing: border-box; }
+  .ct-table thead { display: none; }
+  .ct-table tr:not(.grp-row) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; background: #fff; border: 1px solid var(--border-l); border-radius: 14px; padding: 12px 14px; margin: 0 0 10px; }
+  .ct-table tr.grp-row { background: transparent; border: 0; padding: 0; margin: 18px 0 8px; }
+  .ct-table tr.grp-row td { padding: 0; border: 0; background: transparent !important; }
+  .ct-table tr:not(.grp-row) td { border: 0; padding: 0; min-width: 0 !important; max-width: none !important; text-align: left; word-break: break-word; }
+  .ct-table tr:not(.grp-row) td::before { content: attr(data-label); display: block; font-size: 11px; color: var(--text-secondary); font-weight: 600; margin-bottom: 2px; }
+  .ct-table tr:not(.grp-row) td:first-child { grid-column: 1 / -1; padding-bottom: 8px; border-bottom: 1px solid var(--border-ll); font-size: 14px; }
+  .ct-table tr:not(.grp-row) td:first-child::before, .ct-table tr:not(.grp-row) td[data-label=""]::before { display: none; }
+  .ct-table tr:not(.grp-row) td:has(input:not([type="checkbox"])) { grid-column: 1 / -1; }
+  .ct-table tr:not(.grp-row) td[data-empty="1"] { display: none; }
+  .ct-table td.r { text-align: left; }
+  .ct-table select, .ct-table input { width: 100%; min-height: 40px; font-size: 16px; }
 }
 </style>
 </head>
@@ -2681,8 +2695,8 @@ try { new MutationObserver(function() { syncMobileNav(); }).observe(document.que
 
 // Table cards need a label per cell: copy each column heading onto its cells whenever a table renders
 function labelTables(root) {
-  (root || document).querySelectorAll('.table-wrap table').forEach(function(tb) {
-    var heads = Array.prototype.map.call(tb.querySelectorAll('thead th'), function(th) { return th.textContent.trim(); });
+  (root || document).querySelectorAll('.table-wrap table, .ct-table').forEach(function(tb) {
+    var heads = Array.prototype.map.call(tb.querySelectorAll('thead th'), function(th) { return th.textContent.replace(/[\u25B2\u25BC]/g, '').trim(); });
     if (!heads.length) return;
     tb.querySelectorAll('tbody tr:not(.grp-row)').forEach(function(tr) {
       Array.prototype.forEach.call(tr.children, function(td, i) {

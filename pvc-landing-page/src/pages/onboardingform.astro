@@ -350,6 +350,27 @@ html, body {
 .next-btn.plum { background: var(--plum); color: var(--white); }
 .next-btn.plum:hover { background: var(--plum-mid); }
 
+.field-hint { font-family: var(--s); font-size: 12px; font-weight: 300; color: var(--lavender-dim); }
+.seal-consent {
+  display: flex; gap: 14px; align-items: flex-start;
+  margin-top: 28px; padding: 16px 18px;
+  border: 1px solid var(--border); cursor: pointer;
+  transition: border-color 0.2s;
+}
+.seal-consent:hover { border-color: var(--border-hover); }
+.seal-consent input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--plum-mid); }
+.seal-consent-text { display: flex; flex-direction: column; gap: 6px; }
+.seal-consent-text strong { font-family: var(--g); font-size: 13px; font-weight: 600; letter-spacing: 0.3px; color: var(--white); line-height: 1.4; }
+.seal-consent-text span { font-family: var(--s); font-size: 13px; font-weight: 300; color: var(--lavender-dim); line-height: 1.55; }
+.seal-note { font-family: var(--s); font-size: 13px; font-weight: 300; color: var(--lavender-dim); }
+.sealed-list { margin-top: 32px; max-width: 440px; border-top: 1px solid var(--border); }
+.sealed-row { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); font-family: var(--s); font-size: 14px; font-weight: 300; color: var(--lavender-dim); }
+.sealed-row b { font-weight: 500; color: var(--white); text-align: right; }
+.sealed-mark { width: 72px; height: 72px; border-radius: 50%; border: 1px solid var(--lavender-dim); display: flex; align-items: center; justify-content: center; margin-bottom: 28px; background: var(--plum); }
+.sealed-mark svg { width: 30px; height: 30px; }
+@media (prefers-reduced-motion: no-preference) { .sealed-mark { animation: sealPress .7s cubic-bezier(.2,.8,.2,1) both; } }
+@keyframes sealPress { from { transform: scale(1.35); opacity: 0; } }
+
 .field-error {
   font-family: var(--s);
   font-size: 11px;
@@ -555,7 +576,7 @@ html, body {
     <nav class="nav">
       <a href="/" class="nav-wordmark">Private Victories</a>
       <div class="nav-right">
-        <span class="step-counter" id="stepCounter">1 / 8</span>
+        <span class="step-counter" id="stepCounter">1 / 9</span>
         <button class="nav-back" id="backBtn" onclick="prevStep()" hidden>← Back</button>
       </div>
     </nav>
@@ -565,11 +586,19 @@ html, body {
     </div>
 
     <div class="success-step" id="successStep">
-      <p class="success-eyebrow">Onboarding Complete</p>
-      <h1 class="success-title">You're set up.<br>See you in the room.</h1>
-      <p class="success-body">
-        We've got everything we need. Your integration call is next<br><br>
-        if you haven't booked it yet, check your welcome email for the link.
+      <div class="sealed-mark" aria-hidden="true">
+        <svg viewBox="235 220 610 590"><path fill="#F4F1EE" d="M245,230 L345,230 Q480,400 540,640 Q600,400 735,230 L835,230 Q620,470 556,792 L524,792 Q460,470 245,230 Z"/></svg>
+      </div>
+      <p class="success-eyebrow" id="successEyebrow">Sealed</p>
+      <h1 class="success-title" id="successTitle">Sealed.<br>Opens on <span id="opensOnText"></span>.</h1>
+      <div class="sealed-list">
+        <div class="sealed-row"><span>Your victory</span><b>Locked</b></div>
+        <div class="sealed-row" id="sealedOnRow"><span>Sealed on</span><b id="sealedOnText"></b></div>
+        <div class="sealed-row" id="celebrateRow"><span>If you hit it</span><b id="celebrateText"></b></div>
+      </div>
+      <p class="success-body" style="margin-top:28px">
+        We open it together on that date. Until then, it stays exactly as you wrote it.<br><br>
+        Your integration call is next. If you haven't booked it yet, check your welcome email for the link.
       </p>
     </div>
 
@@ -663,18 +692,13 @@ html, body {
 
         <!-- Step 4: Where you're going -->
         <div class="step" data-step="3">
-          <p class="step-eyebrow">Section 03 · Where You're Going</p>
-          <h2 class="step-title">Where are you right now, and where are you headed?</h2>
+          <p class="step-eyebrow">Section 03 · Where You Are</p>
+          <h2 class="step-title">Where are you right now?</h2>
           <p class="step-hint">Not the polished version. What's actually on your plate.</p>
           <div class="field">
             <label for="challenge">What's your biggest business challenge right now? *</label>
             <textarea id="challenge" placeholder="Be direct. What's the thing you're wrestling with?" rows="4"></textarea>
             <span class="field-error" id="challengeErr">Required</span>
-          </div>
-          <div class="field">
-            <label for="goal90">What's your primary goal over the next 90 days? *</label>
-            <textarea id="goal90" placeholder="Specific and measurable if possible." rows="4"></textarea>
-            <span class="field-error" id="goal90Err">Required</span>
           </div>
           <div class="step-nav">
             <button type="button" class="next-btn" onclick="nextStep()">Continue <span>→</span></button>
@@ -824,9 +848,37 @@ html, body {
             <label for="anythingElse">Anything else we should know to help you get the most out of PVC?</label>
             <textarea id="anythingElse" placeholder="Open floor." rows="3"></textarea>
           </div>
+          <div class="step-nav">
+            <button type="button" class="next-btn" onclick="nextStep()">Continue <span>→</span></button>
+          </div>
+        </div>
+
+        <!-- Step 9: Seal your victory -->
+        <div class="step" data-step="8">
+          <p class="step-eyebrow">Section 07 · Your Victory</p>
+          <h2 class="step-title">Seal your victory for the next 90 days.</h2>
+          <p class="step-hint">One result you will have by <span id="sealDue">in 90 days</span>. The PVC team can see it so we can help you hit it. You won't see it again until we open it together.</p>
+          <div class="field">
+            <label for="sealGoal">Your victory *</label>
+            <textarea id="sealGoal" maxlength="500" placeholder="e.g. Two months in a row at R80k+" rows="3"></textarea>
+            <span class="field-hint">A number or a clear yes or no.</span>
+            <span class="field-error" id="sealGoalErr">Write the one result you are sealing</span>
+          </div>
+          <div class="field">
+            <label for="sealWhy">Why it matters to you</label>
+            <textarea id="sealWhy" maxlength="1000" placeholder="A line or two." rows="3"></textarea>
+          </div>
+          <label class="seal-consent" for="sealConsent">
+            <input type="checkbox" id="sealConsent" />
+            <span class="seal-consent-text">
+              <strong>If I hit this, PVC can celebrate it publicly.</strong>
+              <span>Members of the quarter, in the community and on our page. Leave it unticked to keep it between us.</span>
+            </span>
+          </label>
           <div class="step-nav" style="flex-direction:column;align-items:flex-start;gap:12px">
+            <p class="seal-note">Once it's sealed, it can't be changed.</p>
             <button type="submit" class="next-btn plum" id="submitBtn">
-              Submit <span>→</span>
+              Seal it <span>→</span>
             </button>
             <span class="step-error" id="formError"></span>
           </div>
@@ -860,7 +912,7 @@ html, body {
 </div>
 
 <script is:inline>
-  const TOTAL = 8;
+  const TOTAL = 9;
   let current = 0;
   let selectedTeam = '';
   let selectedGoals = [];
@@ -883,6 +935,14 @@ html, body {
     stepCtr.textContent = `${n + 1} / ${TOTAL}`;
     window.scrollTo(0, 0);
   }
+
+  (function() {
+    // 90 days from today's South African date, so it never depends on the phone's timezone
+    const saToday = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Johannesburg' });
+    const [y, m, d] = saToday.split('-').map(Number);
+    const due = new Date(Date.UTC(y, m - 1, d + 90, 12));
+    document.getElementById('sealDue').textContent = due.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  })();
 
   function nextStep() {
     if (current < TOTAL - 1) setStep(current + 1);
@@ -947,12 +1007,14 @@ html, body {
 
   document.getElementById('onboardForm').addEventListener('submit', async function(e) {
     e.preventDefault();
+    // Enter on an earlier step moves on. Only the seal step submits.
+    if (current !== TOTAL - 1) { nextStep(); return; }
 
     const fullName         = document.getElementById('fullName').value.trim();
     const email            = document.getElementById('email').value.trim();
     const businessDesc     = document.getElementById('businessDescription').value.trim();
     const challenge        = document.getElementById('challenge').value.trim();
-    const goal90           = document.getElementById('goal90').value.trim();
+    const sealGoal         = document.getElementById('sealGoal').value.trim();
     const whatYouBring     = document.getElementById('whatYouBring').value.trim();
 
     let valid = true;
@@ -960,19 +1022,19 @@ html, body {
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { document.getElementById('emailErr').classList.add('visible'); valid = false; }
     if (!businessDesc)  { document.getElementById('businessDescErr').classList.add('visible'); valid = false; }
     if (!challenge)     { document.getElementById('challengeErr').classList.add('visible'); valid = false; }
-    if (!goal90)        { document.getElementById('goal90Err').classList.add('visible'); valid = false; }
+    if (sealGoal.length < 3) { document.getElementById('sealGoalErr').classList.add('visible'); valid = false; }
     if (!whatYouBring)  { document.getElementById('whatYouBringErr').classList.add('visible'); valid = false; }
 
     if (!valid) {
       const errEl = document.getElementById('formError');
-      errEl.textContent = 'Please go back and fill in all required fields.';
+      errEl.textContent = 'Please go back and fill in all required fields, including your victory.';
       errEl.classList.add('visible');
       return;
     }
 
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
-    btn.querySelector('span').previousSibling.textContent = 'Submitting… ';
+    btn.querySelector('span').previousSibling.textContent = 'Sealing… ';
 
     try {
       const res = await fetch('/api/onboarding', {
@@ -988,7 +1050,9 @@ html, body {
           business_description: businessDesc,
           team_size:         selectedTeam,
           challenge,
-          goal_90_days:      goal90,
+          seal_goal:         sealGoal,
+          seal_why:          document.getElementById('sealWhy').value.trim(),
+          seal_consent:      document.getElementById('sealConsent').checked,
           pvc_goals:         selectedGoals.join(', '),
           wants_from_room:   document.getElementById('wantsFromRoom').value.trim(),
           support_areas:     selectedSupportAreas.join(', '),
@@ -1005,7 +1069,22 @@ html, body {
         throw new Error(d.error || 'Something went wrong. Please try again.');
       }
 
-      document.getElementById('cardStatus').textContent = 'Complete';
+      const out = await res.json().catch(() => ({}));
+      const fmtDate = (iso) => iso ? new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      document.getElementById('opensOnText').textContent = fmtDate(out.opensOn);
+      if (out.alreadySealed) {
+        document.getElementById('successEyebrow').textContent = 'Already sealed';
+        document.getElementById('successTitle').innerHTML = 'You sealed this earlier.<br>Opens on <span id="opensOnText2"></span>.';
+        document.getElementById('opensOnText2').textContent = fmtDate(out.opensOn);
+        document.getElementById('sealedOnRow').style.display = 'none';
+        document.getElementById('celebrateRow').style.display = 'none';
+      } else {
+        document.getElementById('sealedOnText').textContent = fmtDate(out.sealedOn);
+        document.getElementById('celebrateText').textContent = out.consent ? 'Members of the quarter' : 'Stays between us';
+      }
+      document.getElementById('cardStatus').textContent = 'Sealed';
+      backBtn.hidden = true;
+      stepCtr.textContent = '';
       document.getElementById('previewCard').classList.add('submitted');
       document.getElementById('stepsWrap').style.display = 'none';
       document.getElementById('successStep').classList.add('visible');
@@ -1020,7 +1099,7 @@ html, body {
       errEl.textContent = err.message;
       errEl.classList.add('visible');
       btn.disabled = false;
-      btn.querySelector('span').previousSibling.textContent = 'Submit ';
+      btn.querySelector('span').previousSibling.textContent = 'Seal it ';
     }
   });
 

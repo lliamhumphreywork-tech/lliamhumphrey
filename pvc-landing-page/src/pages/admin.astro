@@ -2113,6 +2113,13 @@ function markIntroSent(idx, btn) {
   });
 }
 
+function setSealResult(pageId, sel) {
+  sel.disabled = true;
+  api('/api/admin/members', { method: 'PATCH', body: JSON.stringify({ pageId: pageId, sealResult: sel.value }) })
+    .then(function() { toast('Seal result saved'); sel.disabled = false; if (appData.membersMap && appData.membersMap[pageId]) appData.membersMap[pageId].sealResult = sel.value; })
+    .catch(function(e) { toast('Failed: ' + e.message, true); sel.disabled = false; });
+}
+
 function updateMemberStatus(pageId, selectEl) {
   var status = selectEl.value;
   var prev = selectEl.dataset.prev || selectEl.value;
@@ -2292,6 +2299,13 @@ function openMemberDrawer(m) {
     '<div class="d-section">Member Intelligence</div>' +
     dField('Current Bottleneck', esc(m.bottleneck)) +
     dField('Goal (3 months)', esc(m.goal)) +
+    (m.sealedGoal ? '<div class="d-section">Sealed victory</div>' +
+      dField('Victory', esc(m.sealedGoal)) +
+      dField('Why it matters', esc(m.sealWhy)) +
+      dField('Celebrate publicly if hit', m.sealConsent ? 'Yes' : 'No') +
+      dField('Sealed on', esc(m.sealedOn)) +
+      dField('Opens on', esc(m.opensOn)) +
+      '<div class="d-field"><div class="d-label">Result</div><div class="d-value"><select class="status-select" onchange="setSealResult(\'' + m.id + '\', this)"><option value="">Not opened yet</option>' + ['Hit','Partly','Missed'].map(function(o) { return '<option' + (m.sealResult === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div></div>' : '') +
     dField('Recent Result', esc(m.result)) +
     dField('Connection Made', esc(m.connection)) +
     dField('Action Taken', esc(m.action)) +

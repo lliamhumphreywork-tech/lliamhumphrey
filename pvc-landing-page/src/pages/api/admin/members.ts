@@ -28,6 +28,12 @@ function parseMember(page: any) {
     bottleneck: getText('Current Bottleneck'),
     goal:       getText('Goal (3 months)'),
     result:     getText('Result'),
+    sealedGoal: getText('Sealed Goal'),
+    sealWhy:    getText('Seal Why'),
+    sealConsent: !!p['Seal Consent']?.checkbox,
+    sealedOn:   p['Sealed On']?.date?.start ?? '',
+    opensOn:    p['Opens On']?.date?.start ?? '',
+    sealResult: p['Seal Result']?.select?.name ?? '',
     connection: getText('Connection Made'),
     action:     getText('Action Taken'),
     checkin:    p['Last Check-in']?.date?.start ?? '',
@@ -47,9 +53,17 @@ export const PATCH: APIRoute = async ({ request }) => {
     return new Response('Invalid JSON', { status: 400 });
   }
 
-  const { pageId, status } = body;
+  const { pageId, status, sealResult } = body;
   if (!pageId || !PAGE_ID_RE.test(pageId)) return new Response('Invalid pageId', { status: 400 });
-  if (!status || !ALLOWED_STATUSES.includes(status)) return new Response('Invalid status', { status: 400 });
+  const props: Record<string, any> = {};
+  if (sealResult !== undefined) {
+    if (!['Hit', 'Partly', 'Missed', ''].includes(sealResult)) return new Response('Invalid result', { status: 400 });
+    props['Seal Result'] = sealResult ? { select: { name: sealResult } } : { select: null };
+  }
+  if (status !== undefined || sealResult === undefined) {
+    if (!status || !ALLOWED_STATUSES.includes(status)) return new Response('Invalid status', { status: 400 });
+    props['Payment Status'] = { select: { name: status } };
+  }
 
   const res = await fetch(`https://api.notion.com/v1/pages/${pageId}`, {
     method: 'PATCH',
@@ -58,7 +72,7 @@ export const PATCH: APIRoute = async ({ request }) => {
       'Content-Type': 'application/json',
       'Notion-Version': '2022-06-28',
     },
-    body: JSON.stringify({ properties: { 'Payment Status': { select: { name: status } } } }),
+    body: JSON.stringify({ properties: props }),
   });
 
   if (!res.ok) {

@@ -7,6 +7,7 @@ import {
 } from '../../../lib/notion';
 import { sendTemplate } from '../../../lib/brevo';
 import { postWebhook } from '../../../lib/slack';
+import { matchMI, toMIRow } from '../../../lib/mi-match';
 
 const ADMIN_KEY               = import.meta.env.ADMIN_KEY ?? '';
 const NOTION_CRM_DB           = '872bd20eee31468f91bed1cd472e157a';
@@ -37,17 +38,21 @@ async function findCRMRecord(email?: string, name?: string) {
   return null;
 }
 
-async function findMIRecord(firstName: string) {
-  const r = await notionQuery(NOTION_MI_DB, { property: 'Member', title: { contains: firstName } });
-  return r.length ? r[0] : null;
+// Match on email, the CRM link or the exact full name (rules in lib/mi-match.ts). Never first name alone.
+async function findMIRecord(fullName: string, crmPageId: string, email: string) {
+  const pages = await notionQuery(NOTION_MI_DB);
+  const { row } = matchMI(pages.map(toMIRow), [crmPageId], fullName, email);
+  return row ? pages.find(pg => pg.id === row.id) ?? null : null;
 }
 
-async function createMIRecord(name: string, business: string, tier: string) {
+async function createMIRecord(name: string, business: string, tier: string, email = '', crmPageId = '') {
   const today = new Date().toISOString().split('T')[0];
   return notionCreate(NOTION_MI_DB, {
     'Member':            titleProp(name),
     'Business':          textProp(business),
     'Tier':              tier ? selectProp(tier) : undefined,
+    'Email':             email ? { email: String(email).toLowerCase() } : undefined,
+    'CRM Page ID':       crmPageId ? textProp(crmPageId) : undefined,
     'Last Check-in':     { date: { start: today } },
     'Next Follow-up':    { date: { start: new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0] } },
   });
@@ -127,10 +132,10 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     // 3. Create MI record if missing
-    const existingMI = await findMIRecord(firstName);
+    const existingMI = await findMIRecord(memberName, crmPageId, memberEmail);
     let miPageId: string | null = existingMI?.id ?? null;
     if (!existingMI) {
-      const mi = await createMIRecord(memberName, memberBiz, tier);
+      const mi = await createMIRecord(memberName, memberBiz, tier, memberEmail, crmPageId);
       miPageId  = mi.id;
       steps.push('Member Intelligence record created');
     } else {

@@ -42,7 +42,7 @@ async function fetchAllMembers(): Promise<MemberRecord[]> {
         pageId:       r.id,
         name:         getTitle(p, 'Member'),
         business:     getText(p, 'Business'),
-        goal:         getText(p, 'Goal (3 months)'),
+        goal:         getText(p, 'Goal (3 months)') || getText(p, 'Sealed Goal'),
         bottleneck:   getText(p, 'Current Bottleneck'),
         actionTaken:  getText(p, 'Action Taken'),
         result:       getText(p, 'Result'),

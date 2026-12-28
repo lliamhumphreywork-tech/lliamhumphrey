@@ -47,7 +47,7 @@ async function queryMemberIntelligence(name: string) {
   return {
     pageId:          results[0].id,
     business:        getText(p, 'Business'),
-    goal:            getText(p, 'Goal (3 months)'),
+    goal:            getText(p, 'Goal (3 months)') || getText(p, 'Sealed Goal'),
     bottleneck:      getText(p, 'Current Bottleneck'),
     connections:     getText(p, 'Connection Made'),
     actionTaken:     getText(p, 'Action Taken'),

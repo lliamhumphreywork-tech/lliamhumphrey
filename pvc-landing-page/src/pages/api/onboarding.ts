@@ -1,10 +1,15 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
-import { notionQuery, notionPatch, notionCreate, titleProp, textProp, selectProp, dateProp, checkProp } from '../../lib/notion';
+import { notionQuery, notionPatch, notionCreate, titleProp, textProp, selectProp, dateProp, checkProp, emailProp, getTitle, getText, getDate } from '../../lib/notion';
 import { postWebhook } from '../../lib/slack';
+import { matchMI, toMIRow } from '../../lib/mi-match';
+import { sealDates, addDays } from '../../lib/seal-dates';
 
 const NOTION_MI_DB   = 'd7f078c6-fd75-4feb-aba1-6d5d41d5c956';
+const NOTION_CRM_DB  = '872bd20eee31468f91bed1cd472e157a';
 const NOTION_TOKEN   = import.meta.env.NOTION_TOKEN ?? '';
+// Preview switch: reads Notion to prove the matching, but writes nothing and sends nothing. Never set in production.
+const DRY_RUN        = (import.meta.env.ONBOARDING_DRY_RUN ?? process.env.ONBOARDING_DRY_RUN) === '1';
 const SLACK_OPS_URL  = import.meta.env.SLACK_MEMBER_INTEL_URL ?? '';
 const POSTHOG_HOST   = 'https://eu.posthog.com';
 const POSTHOG_API_KEY = import.meta.env.POSTHOG_API_KEY ?? '';
@@ -42,6 +47,20 @@ async function appendBlocks(pageId: string, children: any[]) {
   });
 }
 
+
+// Find a member's Member Intelligence row (rules live in lib/mi-match.ts).
+async function findMIRecord(fullName: string, email: string): Promise<{ page: any | null; how: string }> {
+  const pages = await notionQuery(NOTION_MI_DB);
+  const mail = String(email || '').trim().toLowerCase();
+  let crmIds: string[] = [];
+  if (mail) {
+    try { crmIds = (await notionQuery(NOTION_CRM_DB, { property: 'Email', email: { equals: mail } })).map((c: any) => c.id); }
+    catch (e: any) { console.error('[onboarding] CRM lookup failed:', e.message); }
+  }
+  const { row, how } = matchMI(pages.map(toMIRow), crmIds, fullName, email);
+  return { page: row ? pages.find(pg => pg.id === row.id) ?? null : null, how };
+}
+
 export const POST: APIRoute = async ({ request }) => {
   let body: any;
   try { body = await request.json(); } catch { return new Response('Invalid JSON', { status: 400 }); }
@@ -49,7 +68,8 @@ export const POST: APIRoute = async ({ request }) => {
   const {
     full_name, preferred_name, email, location, social,
     business_name, business_description, team_size,
-    challenge, goal_90_days,
+    challenge,
+    seal_goal, seal_why, seal_consent,
     pvc_goals, wants_from_room, support_areas, introductions,
     what_you_bring,
     interests_multi, interests_other, anything_else,
@@ -58,43 +78,75 @@ export const POST: APIRoute = async ({ request }) => {
   if (!full_name || !email) {
     return new Response(JSON.stringify({ error: 'name and email required' }), { status: 400 });
   }
+  const sealGoal = String(seal_goal ?? '').trim().slice(0, 500);
+  const sealWhy  = String(seal_why ?? '').trim().slice(0, 1000);
+  const sealYes  = seal_consent === true;
+  if (sealGoal.length < 3) {
+    return new Response(JSON.stringify({ error: 'Write the one result you are sealing.' }), { status: 400 });
+  }
 
-  const firstName = preferred_name || full_name.split(' ')[0];
-  const today = new Date().toISOString().split('T')[0];
+  const { sealedOn, opensOn } = sealDates(new Date());
+  const today = sealedOn;
 
-  // Find or create MI record
+  // Find the member's MI row (full name or email, never first name only), or create one
   let miPageId: string | null = null;
+  let alreadySealed = false;
+  let existingOpensOn = '';
+  let matchHow = 'none';
   try {
-    const existing = await notionQuery(NOTION_MI_DB, {
-      property: 'Member', title: { contains: full_name.split(' ')[0] },
-    });
-    if (existing.length) {
-      miPageId = existing[0].id;
-      await notionPatch(miPageId, {
-        'Goal (3 months)':          textProp(goal_90_days ?? ''),
-        'Current Bottleneck':       textProp(challenge ?? ''),
-        'Last Check-in':            dateProp(today),
-        'Onboarding Form Complete': checkProp(true),
-      });
+    const { page, how } = DRY_RUN
+      ? await findMIRecord(full_name, email).catch(() => ({ page: null, how: 'notion-not-read-in-preview' }))
+      : await findMIRecord(full_name, email);
+    matchHow = how;
+    if (page) {
+      miPageId = page.id;
+      existingOpensOn = getDate(page.properties, 'Opens On');
+      alreadySealed = !!getDate(page.properties, 'Sealed On');
+    }
+
+    const common: Record<string, any> = {
+      'Current Bottleneck':       textProp(challenge ?? ''),
+      'Last Check-in':            dateProp(today),
+      'Onboarding Form Complete': checkProp(true),
+      'Email':                    emailProp(String(email).trim().toLowerCase()),
+    };
+    const sealProps: Record<string, any> = alreadySealed ? {} : {
+      'Sealed Goal':  textProp(sealGoal),
+      'Seal Why':     textProp(sealWhy),
+      'Seal Consent': checkProp(sealYes),
+      'Sealed On':    dateProp(sealedOn),
+      'Opens On':     dateProp(opensOn),
+    };
+
+    if (DRY_RUN) {
+      console.log('[onboarding:DRY_RUN]', JSON.stringify({ matchHow, miPageId, alreadySealed, sealedOn, opensOn, wouldWrite: Object.keys({ ...common, ...sealProps }) }));
+    } else if (miPageId) {
+      await notionPatch(miPageId, { ...common, ...sealProps });
     } else {
       const created = await notionCreate(NOTION_MI_DB, {
         'Member':             titleProp(full_name),
         'Business':           textProp(business_name ?? ''),
-        'Goal (3 months)':    textProp(goal_90_days ?? ''),
-        'Current Bottleneck': textProp(challenge ?? ''),
-        'Last Check-in':      dateProp(today),
-        'Next Follow-up':     dateProp(new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0]),
+        'Next Follow-up':     dateProp(addDays(today, 7)),
+        ...common, ...sealProps,
       });
       miPageId = created?.id ?? null;
     }
   } catch (e: any) {
     console.error('[onboarding] MI DB write failed:', e.message);
+    return new Response(JSON.stringify({ error: 'We could not save your seal. Please try again in a minute.' }), { status: 502, headers: { 'Content-Type': 'application/json' } });
   }
 
   // Append full form data as page blocks so it's readable in Notion
-  if (miPageId) {
+  if (miPageId && !DRY_RUN) {
     const blocks: any[] = [
       heading(`Onboarding Form — ${today}`),
+      ...(alreadySealed ? [] : [
+        heading('Sealed victory'),
+        paragraph(`Goal: ${sealGoal}`),
+        paragraph(`Why: ${sealWhy || 'Not provided'}`),
+        paragraph(`PVC can celebrate it publicly if hit: ${sealYes ? 'Yes' : 'No'}`),
+        paragraph(`Sealed ${sealedOn}. Opens ${opensOn}.`),
+      ]),
       heading('About'),
       paragraph(`Email: ${email}`),
       paragraph(`Preferred name: ${preferred_name || 'Not provided'}`),
@@ -123,13 +175,14 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   // Slack notification
-  if (SLACK_OPS_URL) {
+  if (SLACK_OPS_URL && !DRY_RUN) {
     const msg = [
       `*New Member Onboarding Form — ${full_name}* (${email})`,
       business_name ? `*Business:* ${business_name}` : '',
       `*Team:* ${team_size || 'Not specified'}`,
       `*Challenge:* ${challenge || 'Not provided'}`,
-      `*90-day goal:* ${goal_90_days || 'Not provided'}`,
+      alreadySealed ? `*Seal:* already sealed, this resubmission did not change it` : `*Sealed victory:* ${sealGoal}\n*Why:* ${sealWhy || 'Not provided'}\n*Celebrate publicly if hit:* ${sealYes ? 'Yes' : 'No'}. Opens ${opensOn}.`,
+      matchHow === 'none' || matchHow === 'ambiguous' ? `_No existing Member Intelligence row matched (${matchHow}). A new row was created, check for a duplicate._` : '',
       `*Looking for:* ${pvc_goals || 'Not provided'}`,
       `*Support areas:* ${support_areas || 'Not provided'}`,
       `*Brings:* ${what_you_bring || 'Not provided'}`,
@@ -138,7 +191,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   // PostHog server-side capture
-  if (POSTHOG_API_KEY && email) {
+  if (POSTHOG_API_KEY && email && !DRY_RUN) {
     fetch(`${POSTHOG_HOST}/capture/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -151,7 +204,7 @@ export const POST: APIRoute = async ({ request }) => {
     }).catch(() => {});
   }
 
-  return new Response(JSON.stringify({ ok: true }), {
+  return new Response(JSON.stringify({ ok: true, alreadySealed, sealedOn: alreadySealed ? '' : sealedOn, opensOn: alreadySealed ? existingOpensOn : opensOn, consent: sealYes, ...(DRY_RUN ? { dryRun: true, matchHow } : {}) }), {
     status: 200,
     headers: { 'Content-Type': 'application/json' },
   });

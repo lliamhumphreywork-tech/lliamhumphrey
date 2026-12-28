@@ -72,12 +72,13 @@ export const POST: APIRoute = async ({ request }) => {
     seal_goal, seal_why, seal_consent,
     pvc_goals, wants_from_room, support_areas, introductions,
     what_you_bring,
-    interests_multi, interests_other, anything_else,
+    interests_multi, interests_other, anything_else, outside_goal,
   } = body;
 
   if (!full_name || !email) {
     return new Response(JSON.stringify({ error: 'name and email required' }), { status: 400 });
   }
+  const outsideGoal = String(outside_goal ?? '').trim().slice(0, 300);
   const sealGoal = String(seal_goal ?? '').trim().slice(0, 500);
   const sealWhy  = String(seal_why ?? '').trim().slice(0, 1000);
   const sealYes  = seal_consent === true;
@@ -110,6 +111,7 @@ export const POST: APIRoute = async ({ request }) => {
       'Onboarding Form Complete': checkProp(true),
       'Email':                    emailProp(String(email).trim().toLowerCase()),
     };
+    if (outsideGoal) common['Outside the Business'] = textProp(outsideGoal);
     const sealProps: Record<string, any> = alreadySealed ? {} : {
       'Sealed Goal':  textProp(sealGoal),
       'Seal Why':     textProp(sealWhy),
@@ -166,6 +168,7 @@ export const POST: APIRoute = async ({ request }) => {
       paragraph(`Intro target: ${introductions || 'Not provided'}`),
       heading('Beyond business'),
       paragraph(interests_multi || 'Not provided'),
+      paragraph(`Working toward outside the business: ${outsideGoal || 'Not provided'}`),
       paragraph(`Other interests: ${interests_other || 'Not provided'}`),
       paragraph(`Other notes: ${anything_else || 'Not provided'}`),
     ];
@@ -185,6 +188,7 @@ export const POST: APIRoute = async ({ request }) => {
       matchHow === 'none' || matchHow === 'ambiguous' ? `_No existing Member Intelligence row matched (${matchHow}). A new row was created, check for a duplicate._` : '',
       `*Looking for:* ${pvc_goals || 'Not provided'}`,
       `*Support areas:* ${support_areas || 'Not provided'}`,
+      outsideGoal ? `*Outside the business:* ${outsideGoal}` : '',
       `*Brings:* ${what_you_bring || 'Not provided'}`,
     ].filter(Boolean).join('\n');
     await postWebhook(SLACK_OPS_URL, msg).catch(() => {});

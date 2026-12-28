@@ -841,6 +841,10 @@ html, body {
             </div>
           </div>
           <div class="field">
+            <label for="outsideGoal">What are you working toward outside the business right now? (optional)</label>
+            <textarea id="outsideGoal" maxlength="300" placeholder="A goal, a trip, a purchase, a project. Whatever's on your mind." rows="2"></textarea>
+          </div>
+          <div class="field">
             <label for="interestsOther">Anything else outside of work? (optional)</label>
             <textarea id="interestsOther" placeholder="Other interests or passions not listed above." rows="2"></textarea>
           </div>
@@ -1059,6 +1063,7 @@ html, body {
           introductions:     document.getElementById('introductions').value.trim(),
           what_you_bring:    whatYouBring,
           interests_multi:   selectedInterests.join(', '),
+          outside_goal:      document.getElementById('outsideGoal').value.trim(),
           interests_other:   document.getElementById('interestsOther').value.trim(),
           anything_else:     document.getElementById('anythingElse').value.trim(),
         }),

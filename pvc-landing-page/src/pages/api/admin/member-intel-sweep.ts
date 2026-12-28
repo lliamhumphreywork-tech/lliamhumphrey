@@ -16,6 +16,7 @@ interface MemberRecord {
   name:         string;
   business:     string;
   goal:         string;
+  outside:      string;
   bottleneck:   string;
   actionTaken:  string;
   result:       string;
@@ -44,6 +45,7 @@ async function fetchAllMembers(): Promise<MemberRecord[]> {
         business:     getText(p, 'Business'),
         goal:         getText(p, 'Goal (3 months)') || getText(p, 'Sealed Goal'),
         bottleneck:   getText(p, 'Current Bottleneck'),
+        outside:      getText(p, 'Outside the Business'),
         actionTaken:  getText(p, 'Action Taken'),
         result:       getText(p, 'Result'),
         revenueStage: getSelect(p, 'Revenue Stage'),
@@ -76,6 +78,7 @@ Member: ${member.name}
 Business: ${member.business}
 Goal: ${member.goal}
 Bottleneck: ${member.bottleneck}
+Outside the business: ${member.outside || 'not shared'}
 Last action: ${member.actionTaken}
 Reason: ${reason}
 
@@ -93,7 +96,7 @@ async function findConnectionOpportunities(members: MemberRecord[]): Promise<str
   if (!ANTHROPIC_API_KEY || members.length < 2) return '';
   try {
     const summaries = members.map(m =>
-      `${m.name} | Business: ${m.business.slice(0, 120)} | Goal: ${m.goal.slice(0, 80)} | Bottleneck: ${m.bottleneck.slice(0, 80)}`
+      `${m.name} | Business: ${m.business.slice(0, 120)} | Goal: ${m.goal.slice(0, 80)} | Bottleneck: ${m.bottleneck.slice(0, 80)} | Outside business: ${(m.outside || 'not shared').slice(0, 100)}`
     ).join('\n');
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',

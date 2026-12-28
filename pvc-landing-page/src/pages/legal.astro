@@ -12,110 +12,118 @@ import '../styles/global.css';
   <link rel="icon" href="data:," />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --navy: #0a1628;
-      --cream: #f5f0e8;
-      --cream-ink: #14110c;
-      --white: #ffffff;
-      --muted: rgba(245,240,232,0.5);
+      --black: #0A0906;
+      --plum: #7B2D6E;
+      --plum-deep: #2D0E28;
+      --lavender: #C47AB0;
+      --lav-soft: #C4B8C0;
+      --white: #F4F1EE;
+      --text: rgba(244,241,238,0.78);
+      --muted: rgba(196,184,192,0.62);
+      --line: rgba(196,184,192,0.14);
+      --g: 'Syne', sans-serif;
+      --s: 'DM Sans', sans-serif;
     }
+    html { scroll-behavior: smooth; }
     body {
-      background: var(--navy);
-      color: var(--cream);
-      font-family: 'Space Grotesk', sans-serif;
+      background: var(--black);
+      color: var(--text);
+      font-family: var(--s);
       font-size: 16px;
-      line-height: 1.7;
-      padding: 0 24px;
-    }
-    nav {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 40px 0 0;
-    }
-    nav a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 13px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    nav a:hover { color: var(--cream); }
-    .legal-wrap {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 60px 0 120px;
-    }
-    .legal-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(32px, 5vw, 52px);
       font-weight: 300;
-      color: var(--white);
-      margin-bottom: 16px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
     }
-    .legal-intro {
-      color: var(--muted);
-      font-size: 14px;
-      margin-bottom: 72px;
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--lavender); outline-offset: 3px; border-radius: 4px; }
+
+    /* Top bar */
+    .topbar { background: var(--black); border-bottom: 1px solid var(--line); }
+    .topbar-in { max-width: 860px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--white); font-family: var(--g); font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; }
+    .brand svg { width: 26px; height: 26px; }
+    .back { font-family: var(--g); font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); text-decoration: none; padding: 12px 0; transition: color .2s; }
+    .back:hover { color: var(--white); }
+
+    /* Hero */
+    .hero { background: linear-gradient(160deg, var(--plum-deep) 0%, rgba(45,14,40,0.4) 45%, transparent 100%); border-bottom: 1px solid var(--line); }
+    .hero-in { max-width: 860px; margin: 0 auto; padding: 72px 24px 48px; }
+    .eyebrow { display: flex; align-items: center; gap: 14px; font-family: var(--g); font-size: 10px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; color: var(--lavender); margin-bottom: 22px; }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--lavender); }
+    .legal-title { font-family: var(--g); font-size: clamp(40px, 8vw, 72px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--white); margin-bottom: 18px; }
+    .legal-title em { font-style: italic; font-weight: 500; color: var(--lavender); }
+    .legal-intro { color: var(--muted); font-size: 14px; }
+    .legal-intro a { color: var(--lav-soft); text-underline-offset: 3px; }
+
+    /* Policy switcher */
+    .tabs { position: sticky; top: 0; z-index: 15; background: rgba(10,9,6,0.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .tabs-in { max-width: 860px; margin: 0 auto; padding: 12px 24px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .tabs-in::-webkit-scrollbar { display: none; }
+    .tab { flex: none; font-family: var(--g); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 11px 18px; min-height: 40px; display: inline-flex; align-items: center; transition: color .2s, border-color .2s, background .2s; }
+    .tab:hover { color: var(--white); border-color: rgba(196,184,192,0.35); }
+    .tab.on { color: var(--white); background: var(--plum); border-color: var(--plum); }
+
+    /* Policies */
+    .legal-wrap { max-width: 860px; margin: 0 auto; padding: 56px 24px 120px; }
+    .policy-block { margin-bottom: 88px; scroll-margin-top: 84px; }
+    .policy-block h2 { font-family: var(--g); font-size: clamp(24px, 4vw, 34px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--white); margin-bottom: 36px; padding-bottom: 20px; border-bottom: 1px solid var(--line); position: relative; }
+    .policy-block h2::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 56px; height: 2px; background: var(--plum); }
+    .policy-block h3 { font-family: var(--g); font-size: 16px; font-weight: 700; letter-spacing: 0.01em; color: var(--white); margin: 36px 0 10px; }
+    .policy-block p { font-size: 16px; color: var(--text); margin-bottom: 6px; max-width: 68ch; }
+    .policy-block ul { margin: 6px 0 10px 22px; max-width: 68ch; }
+    .policy-block li { font-size: 16px; color: var(--text); margin-bottom: 6px; }
+    .policy-block li::marker { color: var(--lavender); }
+    .policy-block a { color: var(--lav-soft); text-underline-offset: 3px; }
+
+    footer { border-top: 1px solid var(--line); }
+    .foot-in { max-width: 860px; margin: 0 auto; padding: 36px 24px 48px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+    footer a { color: var(--lav-soft); text-decoration: none; padding: 8px 0; display: inline-block; }
+    footer a:hover { color: var(--white); }
+
+    @media (max-width: 640px) {
+      .hero-in { padding: 48px 20px 36px; }
+      .topbar-in, .tabs-in, .legal-wrap, .foot-in { padding-left: 20px; padding-right: 20px; }
+      .legal-wrap { padding-top: 40px; padding-bottom: 80px; }
+      .policy-block { margin-bottom: 64px; }
+      .back { font-size: 10px; }
+      .brand span { display: none; }
     }
-    .policy-block {
-      margin-bottom: 72px;
-      scroll-margin-top: 40px;
-    }
-    .policy-block h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 32px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(245,240,232,0.12);
-    }
-    .policy-block h3 {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--white);
-      margin: 28px 0 8px;
-    }
-    .policy-block p {
-      color: rgba(245,240,232,0.75);
-      font-size: 15px;
-      margin-bottom: 4px;
-    }
-    .policy-block ul {
-      margin: 4px 0 8px 20px;
-    }
-    .policy-block li {
-      color: rgba(245,240,232,0.75);
-      font-size: 15px;
-      margin-bottom: 4px;
-    }
-    footer {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 40px 0;
-      border-top: 1px solid rgba(245,240,232,0.1);
-      color: var(--muted);
-      font-size: 13px;
-    }
-    footer a { color: var(--muted); text-decoration: none; }
-    footer a:hover { color: var(--cream); }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
 </head>
 <body>
 
-<nav>
-  <a href="/">← Back to Private Victories Club</a>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="Private Victories Club home">
+      <svg viewBox="235 220 610 590" aria-hidden="true"><path fill="#C47AB0" d="M245,230 L345,230 Q480,400 540,640 Q600,400 735,230 L835,230 Q620,470 556,792 L524,792 Q460,470 245,230 Z"/></svg>
+      <span>Private Victories</span>
+    </a>
+    <a class="back" href="/">Back to the site</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <p class="eyebrow">The fine print</p>
+    <h1 class="legal-title">Legal<em>.</em></h1>
+    <p class="legal-intro">Last updated: December 2026 · <a href="mailto:hello@privatevictoriesclub.com">hello@privatevictoriesclub.com</a></p>
+  </div>
+</section>
+
+<nav class="tabs" aria-label="Policies">
+  <div class="tabs-in">
+    <a class="tab on" href="#terms">Terms &amp; Conditions</a>
+    <a class="tab" href="#privacy">Privacy Policy</a>
+    <a class="tab" href="#refunds">Refunds &amp; Cancellation</a>
+  </div>
 </nav>
 
-<div class="legal-wrap">
-  <h1 class="legal-title">Legal</h1>
-  <p class="legal-intro">Last updated: December 2026 · hello@privatevictoriesclub.com</p>
-
+<main class="legal-wrap">
   <div class="policy-block" id="terms">
     <h2>Membership Terms &amp; Conditions</h2>
 
@@ -203,11 +211,30 @@ import '../styles/global.css';
     <h3>5. Disputes</h3>
     <p>We encourage members to reach out directly with any billing concerns before initiating a chargeback or dispute with their bank or card provider, so we can resolve the issue promptly.</p>
   </div>
-</div>
+</main>
 
 <footer>
-  <a href="/">← privatevictoriesclub.com</a>
+  <div class="foot-in">
+    <a href="/">← privatevictoriesclub.com</a>
+    <span>Questions? <a href="mailto:hello@privatevictoriesclub.com">hello@privatevictoriesclub.com</a></span>
+  </div>
 </footer>
+
+<script is:inline>
+  // Highlight the policy you are reading in the switcher
+  (function() {
+    var tabs = document.querySelectorAll('.tab');
+    var map = {};
+    tabs.forEach(function(t) { map[t.getAttribute('href').slice(1)] = t; });
+    function setOn(id) { tabs.forEach(function(t) { t.classList.toggle('on', t === map[id]); }); }
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) { if (e.isIntersecting) setOn(e.target.id); });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    document.querySelectorAll('.policy-block').forEach(function(b) { io.observe(b); });
+    if (location.hash && map[location.hash.slice(1)]) setOn(location.hash.slice(1));
+  })();
+</script>
 
 </body>
 </html>

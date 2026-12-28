@@ -3,7 +3,7 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { waitUntil } from '@vercel/functions';
 import { checkRateLimit, getClientIp } from '../../lib/rate-limit';
-import { notionQuery, notionCreate, notionPatch, titleProp, textProp, emailProp, phoneProp, selectProp, multiProp, getMulti } from '../../lib/notion';
+import { notionQuery, notionCreate, notionPatch, titleProp, textProp, emailProp, phoneProp, selectProp, multiProp, getMulti, getSelect } from '../../lib/notion';
 import { postWebhook } from '../../lib/slack';
 import { cleanSource } from '../../lib/circuit';
 
@@ -48,6 +48,24 @@ export const POST: APIRoute = async ({ request }) => {
   const popups = pickMany(b.popups, POPUPS);
   const { source, tag } = cleanSource(b.src);
 
+  // Step 1 of the form: keep the contact details so unfinished applications can be followed up. No alerts, no counts.
+  if (b.partial === true) {
+    if (!name) return json(400, { error: 'Please add your name.' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { error: 'Please add a valid email address.' });
+    if (!whatsapp) return json(400, { error: 'Please add your WhatsApp number.' });
+    if (!instagram) return json(400, { error: 'Please add your Instagram handle.' });
+    if (DRY_RUN) { console.log('[circuit:DRY_RUN:partial]', JSON.stringify({ name, email, source, tag })); return json(200, { ok: true, dryRun: true, partial: true }); }
+    try {
+      const have = await notionQuery(DB_ID, { property: 'Email', email: { equals: email } });
+      if (have.length) return json(200, { ok: true, partial: true });
+      await notionCreate(DB_ID, {
+        'Name': titleProp(name), 'Email': emailProp(email), 'WhatsApp': phoneProp(whatsapp), 'Instagram': textProp(instagram),
+        'Source': selectProp(source), 'Source tag': textProp(tag), 'Status': selectProp('Partial'),
+      });
+      return json(200, { ok: true, partial: true });
+    } catch (e) { console.error('circuit-application partial error', e); return json(200, { ok: true, partial: true }); }
+  }
+
   if (!name) return json(400, { error: 'Please add your name.' });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { error: 'Please add a valid email address.' });
   if (!whatsapp) return json(400, { error: 'Please add your WhatsApp number.' });
@@ -82,14 +100,18 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     // One row per person: a second application from the same email updates the first instead of inflating the numbers
     const existing = await notionQuery(DB_ID, { property: 'Email', email: { equals: email } });
-    if (existing.length) {
-      const row = existing[0];
+    const row = existing[0];
+    const wasPartial = !!row && getSelect(row.properties, 'Status') === 'Partial';
+    if (row && !wasPartial) {
       const mergedStops = [...new Set([...getMulti(row.properties, 'Stops'), ...stops])];
       const mergedPopups = [...new Set([...getMulti(row.properties, 'Pop-ups'), ...popups])];
       await notionPatch(row.id, { ...props, 'Stops': multiProp(mergedStops), 'Pop-ups': multiProp(mergedPopups), 'Source': undefined, 'Source tag': undefined, 'Status': undefined });
       return json(200, { ok: true, waitlist: true, returning: true });
     }
-    const page = await notionCreate(DB_ID, props);
+    // A finished application upgrades its own partial row (no duplicate), and counts as a new application
+    let page: any = row;
+    if (wasPartial) await notionPatch(row.id, { ...props, 'Source': undefined, 'Source tag': undefined });
+    else page = await notionCreate(DB_ID, props);
     if (SLACK_LEADS_URL) {
       const text =
         `*New Circuit application: ${name}*${member === 'Yes' ? ' (PVC member, priority)' : ''}\n` +

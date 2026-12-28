@@ -9,7 +9,7 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
 const POSTHOG_KEY = import.meta.env.POSTHOG_API_KEY ?? '';
 const POSTHOG_HOST = 'https://eu.posthog.com';
 const PROJECT_ID = '230565';
-const STATUSES = ['Waitlist', 'Invited', 'Confirmed', 'Declined', 'Not a fit'];
+const STATUSES = ['Partial', 'Waitlist', 'Invited', 'Confirmed', 'Declined', 'Not a fit'];
 
 const auth = (req: Request) => ADMIN_KEY !== '' && req.headers.get('x-admin-key') === ADMIN_KEY;
 const res = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });

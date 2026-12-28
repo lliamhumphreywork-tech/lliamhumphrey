@@ -3014,6 +3014,8 @@ function circRow(r) {
 function circCount(list, key, val) { return list.filter(function(r) { return (r[key] || []).indexOf(val) >= 0; }).length; }
 function renderCircuit() {
   var el = document.getElementById('tab-circuit');
+  var partials = circData.filter(function(r) { return r.status === 'Partial'; });
+  var allRows = circData; circData = circData.filter(function(r) { return r.status !== 'Partial'; });
   var total = circData.length;
   var wk = Date.now() - 7 * 864e5;
   var week = circData.filter(function(r) { return r.submitted && Date.parse(r.submitted) >= wk; }).length;
@@ -3022,7 +3024,7 @@ function renderCircuit() {
   var w = circWeb;
   var rate = w && w.visitors ? (total / w.visitors * 100).toFixed(1) + '%' : '·';
   var funnel = w
-    ? '<div class="stat-grid">' + statCard('Visitors to /circuit', w.visitors, w.visitors7 + ' in the last 7 days') + statCard('Started the form', w.started, w.started7 + ' in the last 7 days') + statCard('Applied', total, week + ' in the last 7 days') + statCard('Visit to application', rate, 'All time') + '</div>'
+    ? '<div class="stat-grid">' + statCard('Visitors to /circuit', w.visitors, w.visitors7 + ' in the last 7 days') + statCard('Started the form', w.started, w.started7 + ' in the last 7 days') + statCard('Applied', total, week + ' in the last 7 days') + statCard('Visit to application', rate, 'All time') + statCard('Unfinished', partials.length, 'Left their details, did not finish') + '</div>'
     : '<div class="stat-grid">' + statCard('Applied', total, week + ' in the last 7 days') + '</div><div class="ct-sub" style="margin-bottom:14px">Visitor numbers are not available right now.</div>';
   var bySource = {};
   circData.forEach(function(r) { bySource[r.source] = (bySource[r.source] || 0) + 1; });
@@ -3042,7 +3044,13 @@ function renderCircuit() {
     groupHead('Applications', 'Members come first in the list. ' + members + ' of ' + total + ' said they are members, ' + waiting + ' still on the waitlist.') +
     (total ? '<div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Contact</th><th>Wants to hear about</th><th>Source</th><th>Date</th><th>Status</th></tr></thead><tbody>' +
       groupedRows(circData.slice().sort(function(a, b) { return (b.member === 'Yes') - (a.member === 'Yes'); }), function(r) { return r.status; }, CIRC_STATUSES, circRow, 6, ['Declined', 'Not a fit']) + '</tbody></table></div>'
-      : '<div style="padding:24px;color:#333;">No applications yet. They land here when someone fills in the form on /circuit.</div>');
+      : '<div style="padding:24px;color:#333;">No applications yet. They land here when someone fills in the form on /circuit.</div>') +
+    (partials.length ? groupHead('Unfinished', 'They filled in step 1 and stopped. Worth a nudge on WhatsApp.') + '<div class="table-wrap"><table><thead><tr><th>Name</th><th>Contact</th><th>Source</th><th>Date</th><th>Status</th></tr></thead><tbody>' + partials.map(function(r) {
+      var when = r.submitted ? new Date(r.submitted).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' }) : '';
+      var contact = (r.email ? '<a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' : '') + (r.whatsapp ? '<br>' + esc(r.whatsapp) : '') + (r.instagram ? '<br>@' + esc(r.instagram) : '');
+      return '<tr><td><strong>' + esc(r.name) + '</strong></td><td>' + contact + '</td><td>' + esc(r.source) + '</td><td>' + esc(when) + '</td><td><select class="pt-sel" onchange="circStatus(\'' + r.id + '\', this)"><option selected>Partial</option><option>Not a fit</option></select></td></tr>';
+    }).join('') + '</tbody></table></div>' : '');
+  circData = allRows;
 }
 function circStatus(id, sel) {
   var status = sel.value; sel.disabled = true;

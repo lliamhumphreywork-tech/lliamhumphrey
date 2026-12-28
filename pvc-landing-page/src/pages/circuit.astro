@@ -281,7 +281,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
           <div class="step on" data-step="1">
           <p class="step-eyebrow">Step 1 of 3</p>
           <h3 class="step-title">Who are we talking to?</h3>
-          <p class="step-hint">So we know where to send the details.</p>
+          <p class="step-hint">So we know where to send the details. We save these as you go, so we can follow up if you do not finish.</p>
           <div class="row2">
             <div class="f"><label for="name">Full name *</label><input id="name" autocomplete="name" placeholder="Your full name" /></div>
             <div class="f"><label for="email">Email *</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" /></div>
@@ -439,6 +439,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     function goNext() {
       var m = check(step); if (m) { errEl.textContent = m; return; }
       track('circuit_step_completed', { step: step });
+      if (step === 1) { try { fetch('/api/circuit-application', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ partial: true, name: v('name'), email: v('email'), whatsapp: v('whatsapp'), instagram: v('instagram'), src: src, website_confirm: v('website_confirm') }) }).catch(function() {}); } catch (x) {} }
       showStep(step + 1, true);
     }
     nextBtn.addEventListener('click', goNext);

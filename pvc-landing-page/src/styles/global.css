@@ -1111,3 +1111,16 @@ nav.scrolled .nav-link { color: var(--black); }
   .tp-aside-note { display: none; }
   .tp-grid, .tp-grid-3 { grid-template-columns: 1fr; gap: 28px; }
 }
+
+/* ── Phone polish: reachable tap targets, readable small text, stronger contrast ── */
+@media (max-width: 640px) {
+  /* Invisible hit areas, so links are easy to hit without changing the layout */
+  .nav-link, .nav-apply, .footer-legal a, .footer-handle a { position: relative; }
+  .nav-link::after, .footer-legal a::after, .footer-handle a::after { content: ""; position: absolute; inset: -14px -10px; }
+  .nav-apply::after { content: ""; position: absolute; inset: -8px; }
+  .hero-sub { color: rgba(196,176,154,0.8); }
+  .footer-legal { color: rgba(196,176,154,0.6); }
+  .footer-legal a { color: rgba(196,176,154,0.78); }
+  .nav-link, .nav-apply, .ticker-label, .section-label, .rec-label, .pillar-pill, .win-num, .win-event, .path-eyebrow, .path-cta, .section-num, .criterion-num, .member-badge, .events-proof-label, .founder-label, .close-eyebrow, .footer-name, .footer-ig-btn, .footer-copy, .footer-legal, .pillar-meta-line, .cta-note { font-size: 11px; }
+  .pillar-photo-location, .pillar-photo-num, .events-photo-hero-label { font-size: 10px; }
+}

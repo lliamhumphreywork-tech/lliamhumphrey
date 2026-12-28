@@ -6,6 +6,7 @@ import crypto from 'crypto';
 import { notionQuery, notionPatch, notionCreate, titleProp, textProp, emailProp, numProp, selectProp, dateProp, checkProp } from '../../lib/notion';
 import { sendTemplate, enrollContact } from '../../lib/brevo';
 import { postWebhook } from '../../lib/slack';
+import { saToday } from '../../lib/seal-dates';
 import { PADEL, buildPadelIcs } from '../../lib/padel-config';
 import { isArtOfSalesPayment, forwardToArtOfSales, describePaymentShape } from '../../lib/artofsales-payment';
 
@@ -87,7 +88,7 @@ async function createFinanceEntry(data: {
     Item:         textProp(data.itemName),
     Category:     selectProp(data.paymentType),
     Status:       selectProp('Complete'),
-    Date:         dateProp(new Date().toISOString().split('T')[0]),
+    Date:         dateProp(saToday()),
   });
 }
 
@@ -107,7 +108,7 @@ async function updateCRMPaymentStatus(
     if (paymentType === 'Membership') {
       const existingPaymentDate = results[0].properties['Payment Date']?.date?.start;
       const existingSource      = results[0].properties['Onboarding Source']?.select?.name;
-      if (!existingPaymentDate) patch['Payment Date'] = dateProp(new Date().toISOString().split('T')[0]);
+      if (!existingPaymentDate) patch['Payment Date'] = dateProp(saToday());
       if (!existingSource)      patch['Onboarding Source'] = selectProp('Application');
     }
     await notionPatch(pageId, patch);
@@ -125,7 +126,7 @@ async function updateCRMPaymentStatus(
     'Paid?':            checkProp(true),
   };
   if (paymentType === 'Membership') {
-    newProps['Payment Date']     = dateProp(new Date().toISOString().split('T')[0]);
+    newProps['Payment Date']     = dateProp(saToday());
     newProps['Onboarding Source'] = selectProp('Unknown');
   }
   const page = await notionCreate(NOTION_CRM_DB_ID, newProps);
@@ -191,7 +192,7 @@ async function tag4MonthRenewal(email: string, name: string) {
   await enrollContact(email, {
     FIRSTNAME: name.split(' ')[0],
     RENEWAL_DUE: renewalStr,
-    MEMBER_SINCE: new Date().toISOString().split('T')[0],
+    MEMBER_SINCE: saToday(),
   }, [BREVO_LIST_4MONTH]);
 }
 

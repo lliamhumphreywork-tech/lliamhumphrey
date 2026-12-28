@@ -1033,10 +1033,10 @@ function deleteEntry(pageId, rowEl) {
 }
 
 // ── Formatters ──
+// Exact rand amounts, never rounded to the nearest thousand: R7,500 not R8k. Cents only when there are cents.
 function fmt(n) {
-  if (n >= 1000000) return 'R' + (n / 1000000).toFixed(1) + 'M';
-  if (n >= 1000) return 'R' + (n / 1000).toFixed(0) + 'k';
-  return 'R' + n.toLocaleString();
+  n = Number(n) || 0;
+  return 'R' + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 }
 function pct(v) { return (v * 100).toFixed(1) + '%'; }
 function badge(status) {
@@ -2178,7 +2178,7 @@ function renderRevenue(data) {
       statCard('This Month', fmt(data.thisMonth || 0), 'Current month') +
       statCard('Total Payments', data.count || 0, 'Transactions') +
       statCard('Logged in Notion', fmt(data.notionTotal || 0), 'Finance DB') +
-      statCard('Paystack, not yet in Notion', fmt(data.paystackOnlyTotal || 0), 'Needs logging') +
+      statCard('Paystack, not yet in Notion', fmt(data.paystackOnlyTotal || 0), data.paystackOk === false ? 'Could not reach Paystack' : (data.paystackFetched != null ? 'Checked ' + data.paystackFetched + ' Paystack payments' : 'Needs logging')) +
     '</div>' +
     groupHead('Where it came from', 'By category and by item') +
     '<div class="two-col">' +

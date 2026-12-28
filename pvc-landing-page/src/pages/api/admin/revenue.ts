@@ -1,5 +1,6 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
+import { saToday } from '../../../lib/seal-dates';
 
 const NOTION_TOKEN         = import.meta.env.NOTION_TOKEN;
 const NOTION_FINANCE_DB_ID = import.meta.env.NOTION_FINANCE_DB_ID;
@@ -30,15 +31,16 @@ async function queryNotion() {
   return results;
 }
 
-async function queryPaystack() {
-  if (!PAYSTACK_SECRET) return [];
+async function queryPaystack(): Promise<{ payments: any[]; ok: boolean }> {
+  if (!PAYSTACK_SECRET) return { payments: [], ok: false };
   const payments: any[] = [];
+  let ok = true;
   let page = 1;
   while (true) {
     const res = await fetch(`https://api.paystack.co/transaction?perPage=100&page=${page}&status=success`, {
       headers: { Authorization: `Bearer ${PAYSTACK_SECRET}` },
     });
-    if (!res.ok) break;
+    if (!res.ok) { ok = false; break; }
     const data = await res.json();
     const txns = data.data ?? [];
     for (const t of txns) {
@@ -49,14 +51,14 @@ async function queryPaystack() {
         amount: t.amount / 100,
         item: t.metadata?.item_name ?? t.plan_object?.name ?? t.metadata?.custom_fields?.find((f: any) => f.variable_name === 'item_name')?.value ?? 'PVC Payment',
         category: detectCategory(t.metadata?.item_name ?? t.plan_object?.name ?? ''),
-        date: (t.paid_at ?? t.created_at ?? '').slice(0, 10),
+        date: Number.isNaN(Date.parse(t.paid_at ?? t.created_at)) ? '' : saToday(new Date(t.paid_at ?? t.created_at)),
         source: 'paystack',
       });
     }
     if (page >= (data.meta?.pageCount ?? 1)) break;
     page++;
   }
-  return payments;
+  return { payments, ok };
 }
 
 
@@ -72,7 +74,8 @@ function detectCategory(itemName: string): string {
 export const GET: APIRoute = async ({ request }) => {
   if (!auth(request)) return new Response('Unauthorized', { status: 401 });
 
-  const [notionPages, paystackPayments] = await Promise.all([queryNotion(), queryPaystack()]);
+  const [notionPages, paystack] = await Promise.all([queryNotion(), queryPaystack()]);
+  const paystackPayments = paystack.payments;
 
   const notionByRef: Record<string, boolean> = {};
   const notionPayments = notionPages.map(p => {
@@ -102,7 +105,7 @@ export const GET: APIRoute = async ({ request }) => {
 
   const total     = payments.reduce((s, p) => s + p.amount, 0);
   const thisMonth = payments
-    .filter(p => p.date?.startsWith(new Date().toISOString().slice(0, 7)))
+    .filter(p => p.date?.startsWith(saToday().slice(0, 7)))
     .reduce((s, p) => s + p.amount, 0);
 
   const byCategory: Record<string, number> = {};
@@ -120,6 +123,8 @@ export const GET: APIRoute = async ({ request }) => {
     total, thisMonth, byCategory, byItem, recent, count: payments.length,
     notionTotal: payments.filter(p => p.source === 'notion').reduce((a, p) => a + p.amount, 0),
     paystackOnlyTotal: payments.filter(p => p.source === 'paystack').reduce((a, p) => a + p.amount, 0),
+    paystackFetched: paystackPayments.length,
+    paystackOk: paystack.ok,
   }), {
     headers: { 'Content-Type': 'application/json' },
   });

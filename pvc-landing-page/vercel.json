@@ -46,5 +46,37 @@
       "path": "/api/admin/fathom-sync",
       "schedule": "0 5 * * *"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/monthly-membership",
+      "destination": "/apply",
+      "permanent": false
+    },
+    {
+      "source": "/quarterly-membership",
+      "destination": "/apply",
+      "permanent": false
+    },
+    {
+      "source": "/cape-town-ga",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/cape-town-members",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/cape-town-vip",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/cape-town-vvip",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }

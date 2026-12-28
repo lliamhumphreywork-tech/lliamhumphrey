@@ -19,8 +19,8 @@ export function roleForEmail(email: string, mapJson: string | undefined): Role |
 
 // Tabs each role sees (the server enforces the same rules on the API, the tab list is just the menu)
 export const ROLE_TABS: Record<Role, string[]> = {
-  owner:   ['home', 'pipeline', 'members', 'analytics', 'agent', 'revenue', 'content', 'events', 'partners', 'recruitment'],
-  ops:     ['pipeline', 'members', 'analytics', 'content', 'events', 'recruitment'],
+  owner:   ['home', 'pipeline', 'members', 'analytics', 'agent', 'revenue', 'content', 'events', 'circuit', 'partners', 'recruitment'],
+  ops:     ['pipeline', 'members', 'analytics', 'content', 'events', 'circuit', 'recruitment'],
   odyssey: ['pipeline', 'content', 'analytics'],
   imani:   ['pipeline', 'events', 'analytics'],
 };
@@ -58,6 +58,7 @@ export const ROLE_API: Record<Exclude<Role, 'owner'>, Rule[]> = {
     { methods: GET, prefix: '/api/admin/events-guests' },
     { methods: ['POST'], prefix: '/api/admin/events-update' },
     { methods: ['GET', 'PATCH'], prefix: '/api/admin/recruitment' },
+    { methods: ['GET', 'PATCH'], prefix: '/api/admin/circuit' },
   ],
 };
 

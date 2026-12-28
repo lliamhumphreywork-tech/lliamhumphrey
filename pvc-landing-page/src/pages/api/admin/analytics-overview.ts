@@ -20,7 +20,7 @@ async function hogql(query: string): Promise<any[][]> {
 }
 
 const cache = new Map<string, { at: number; body: string }>();
-const SITE = `properties.$host IN ('privatevictoriesclub.com', 'www.privatevictoriesclub.com') AND properties.$pathname NOT LIKE '/admin%' AND properties.$pathname NOT LIKE '/members%' AND properties.$pathname NOT LIKE '/api%'`;
+const SITE = `properties.$host IN ('privatevictoriesclub.com', 'www.privatevictoriesclub.com') AND properties.$pathname NOT LIKE '/admin%' AND properties.$pathname NOT LIKE '/members%' AND properties.$pathname NOT LIKE '/api%' AND properties.$pathname NOT LIKE '/circuit%'`;
 
 export const GET: APIRoute = async ({ request }) => {
   if (!ADMIN_KEY || request.headers.get('x-admin-key') !== ADMIN_KEY) return new Response('Unauthorized', { status: 401 });

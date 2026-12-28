@@ -1,0 +1,346 @@
+---
+export const prerender = false;
+const PH_KEY = import.meta.env.PUBLIC_POSTHOG_KEY ?? '';
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The 2027 Circuit · Private Victories Club</title>
+<meta name="description" content="The 2027 Circuit by Private Victories Club: three headliners and pop-ups in between. By application, with priority access for members." />
+<script define:vars={{ PH_KEY }} is:inline>window.__PVC_PH_KEY = PH_KEY;</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --black: #0A0906; --plum: #7B2D6E; --plum-deep: #2D0E28; --plum-mid: #5c2257;
+  --lavender: #C47AB0; --lav-soft: #C4B8C0; --white: #F4F1EE;
+  --text: rgba(244,241,238,0.78); --muted: rgba(196,184,192,0.62); --line: rgba(196,184,192,0.14);
+  --g: 'Syne', sans-serif; --s: 'DM Sans', sans-serif;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--black); color: var(--text); font-family: var(--s); font-weight: 300; font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--lavender); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+/* Top bar */
+.top { position: absolute; top: 0; left: 0; right: 0; z-index: 5; }
+.top-in { max-width: 980px; margin: 0 auto; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--white); font-family: var(--g); font-size: 11px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+.brand svg { width: 28px; height: 28px; }
+.top-cta { font-family: var(--g); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; color: var(--white); background: var(--plum); padding: 13px 20px; min-height: 44px; display: inline-flex; align-items: center; transition: background .2s; }
+.top-cta:hover { background: var(--plum-mid); }
+
+/* Hero */
+.hero { position: relative; padding: 150px 0 84px; background: radial-gradient(120% 90% at 85% 0%, rgba(123,45,110,.55) 0%, rgba(45,14,40,.55) 40%, transparent 75%), var(--black); border-bottom: 1px solid var(--line); overflow: hidden; }
+.hero::after { content: ""; position: absolute; right: -60px; bottom: -80px; width: 420px; height: 400px; opacity: .06; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='235 220 610 590'><path fill='white' d='M245,230 L345,230 Q480,400 540,640 Q600,400 735,230 L835,230 Q620,470 556,792 L524,792 Q460,470 245,230 Z'/></svg>") no-repeat center / contain; pointer-events: none; }
+.eyebrow { display: flex; align-items: center; gap: 14px; font-family: var(--g); font-size: 10px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--lavender); margin-bottom: 24px; }
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--lavender); }
+h1 { font-family: var(--g); font-weight: 800; letter-spacing: -.035em; line-height: .98; color: var(--white); font-size: clamp(46px, 9vw, 96px); }
+h1 em { font-style: italic; font-weight: 500; color: var(--lavender); }
+.lead { max-width: 52ch; margin-top: 26px; font-size: clamp(17px, 2.2vw, 20px); color: var(--text); }
+.hero-actions { margin-top: 36px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.btn { font-family: var(--g); font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; text-decoration: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 30px; background: var(--white); color: var(--black); transition: background .2s, transform .12s; }
+.btn:hover { background: #fff; }
+.btn:active { transform: scale(.98); }
+.btn.plum { background: var(--plum); color: var(--white); }
+.btn.plum:hover { background: var(--plum-mid); }
+.hero-note { font-size: 13px; color: var(--muted); }
+
+/* Sections */
+section { padding: 84px 0; }
+.sec-eyebrow { font-family: var(--g); font-size: 10px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--lavender); margin-bottom: 16px; }
+h2 { font-family: var(--g); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--white); font-size: clamp(28px, 5vw, 44px); margin-bottom: 14px; }
+.sec-sub { max-width: 56ch; color: var(--text); margin-bottom: 40px; }
+
+/* Headliners */
+.stops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.stop { min-width: 0; position: relative; border: 1px solid var(--line); padding: 28px 24px 26px; background: linear-gradient(180deg, rgba(123,45,110,.18), rgba(123,45,110,.03)); min-height: 220px; display: flex; flex-direction: column; justify-content: space-between; }
+.stop-num { font-family: var(--g); font-size: 11px; font-weight: 700; letter-spacing: .2em; color: var(--lavender); }
+.stop-month { font-family: var(--g); font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 18px; }
+.stop-name { font-family: var(--g); font-size: clamp(18px, 2.05vw, 24px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--white); margin-top: 6px; }
+.stop.photo { background: linear-gradient(180deg, rgba(10,9,6,.35) 0%, rgba(10,9,6,.88) 100%), var(--img) center / cover no-repeat; border-color: rgba(196,122,176,.35); min-height: 300px; }
+.stop-note { font-size: 13px; color: var(--muted); margin-top: 22px; }
+.stop.photo .stop-note { color: rgba(244,241,238,.75); }
+
+/* Pop-ups */
+.pop { background: var(--plum-deep); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.pop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+.pop-card { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid rgba(196,122,176,.3); background: var(--black); }
+.pop-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pop-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(10,9,6,.85) 100%); }
+.pop-card span { position: absolute; left: 20px; bottom: 18px; z-index: 1; font-family: var(--g); font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--white); }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.chip { font-family: var(--g); font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--white); border: 1px solid rgba(196,122,176,.45); padding: 13px 20px; border-radius: 99px; background: rgba(123,45,110,.18); }
+.chip.soft { border-style: dashed; color: var(--muted); background: transparent; }
+
+/* Access */
+.access { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.card { border: 1px solid var(--line); padding: 30px 26px; }
+.card h3 { font-family: var(--g); font-size: 20px; font-weight: 700; color: var(--white); margin-bottom: 10px; letter-spacing: -.01em; }
+.card p { font-size: 15px; }
+.card.members { background: linear-gradient(160deg, rgba(123,45,110,.4), rgba(123,45,110,.05)); border-color: rgba(196,122,176,.35); }
+.waitlist-line { margin-top: 22px; font-family: var(--g); font-size: 15px; font-weight: 600; color: var(--white); padding-left: 16px; border-left: 2px solid var(--plum); }
+
+/* Form */
+.form-card { border: 1px solid var(--line); background: #0d0a0c; padding: 44px 40px; }
+.f { display: flex; flex-direction: column; gap: 8px; margin-bottom: 26px; }
+.f label, .f .lbl { font-family: var(--g); font-size: 10px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--muted); }
+.f input, .f textarea { background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--white); font-family: var(--s); font-size: 16px; font-weight: 300; padding: 10px 0 12px; outline: none; width: 100%; -webkit-appearance: none; border-radius: 0; transition: border-color .2s; }
+.f input::placeholder, .f textarea::placeholder { color: var(--muted); opacity: .5; }
+.f input:focus, .f textarea:focus { border-bottom-color: rgba(196,184,192,.6); }
+.f textarea { resize: none; min-height: 84px; }
+.hint { font-size: 12px; color: var(--muted); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tile { text-align: left; font-family: var(--g); font-size: 14px; font-weight: 600; color: var(--text); background: transparent; border: 1px solid var(--line); padding: 16px 18px; min-height: 56px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; transition: border-color .2s, background .2s, color .2s; }
+.tile small { font-family: var(--s); font-weight: 300; font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+.tile::after { content: ""; flex: none; width: 18px; height: 18px; border: 1px solid var(--line); border-radius: 50%; transition: all .2s; }
+.tile:hover { border-color: rgba(196,184,192,.35); }
+.tile[aria-pressed="true"] { border-color: var(--lavender); background: rgba(123,45,110,.28); color: var(--white); }
+.tile[aria-pressed="true"]::after { background: var(--lavender); border-color: var(--lavender); box-shadow: inset 0 0 0 4px #2a0f26; }
+.seg { display: flex; gap: 10px; flex-wrap: wrap; }
+.seg .tile { flex: 1 1 0; min-width: 0; justify-content: center; padding: 16px 8px; }
+.seg .tile::after { display: none; }
+.member-note { display: none; margin-top: 12px; font-size: 14px; color: var(--white); background: rgba(123,45,110,.3); border: 1px solid rgba(196,122,176,.35); padding: 14px 16px; }
+.member-note.on { display: block; }
+.err { font-size: 13px; color: #e57a7a; min-height: 18px; margin: 4px 0 14px; }
+.fine { font-size: 12px; color: var(--muted); margin-top: 16px; max-width: 60ch; }
+.hp { position: absolute; left: -9999px; opacity: 0; height: 0; width: 0; }
+.done { display: none; text-align: left; padding: 24px 0; }
+.done.on { display: block; }
+.done .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--plum); display: grid; place-items: center; margin-bottom: 26px; }
+.done .tick svg { width: 26px; height: 26px; }
+.done h3 { font-family: var(--g); font-size: clamp(28px, 5vw, 42px); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--white); margin-bottom: 14px; }
+
+footer { border-top: 1px solid var(--line); padding: 36px 0 56px; font-size: 13px; color: var(--muted); }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
+
+@media (max-width: 820px) {
+  .stops, .access { grid-template-columns: 1fr; }
+  .stop-name { font-size: 30px; }
+  .stop { min-height: 0; }
+  .pop-grid { grid-template-columns: 1fr; }
+  .pop-card { aspect-ratio: 16 / 10; }
+}
+@media (max-width: 640px) {
+  .hero { padding: 120px 0 60px; }
+  section { padding: 60px 0; }
+  .wrap, .top-in { padding-left: 20px; padding-right: 20px; }
+  .brand span { display: none; }
+  .form-card { padding: 28px 20px; }
+  .row2 { grid-template-columns: 1fr; }
+  .tiles { grid-template-columns: 1fr; }
+  .btn { width: 100%; }
+  .hero::after { width: 260px; height: 250px; right: -50px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/" aria-label="Private Victories Club home">
+      <svg viewBox="235 220 610 590" aria-hidden="true"><path fill="#C47AB0" d="M245,230 L345,230 Q480,400 540,640 Q600,400 735,230 L835,230 Q620,470 556,792 L524,792 Q460,470 245,230 Z"/></svg>
+      <span>Private Victories</span>
+    </a>
+    <a class="top-cta" href="#apply">Apply</a>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">2027 Experiences</p>
+    <h1>The 2027<br><em>Circuit.</em></h1>
+    <p class="lead">A year of rooms for founders who are already in motion. Three headliners, with smaller pop-ups in between.</p>
+    <div class="hero-actions">
+      <a class="btn plum" href="#apply">Join the list</a>
+      <span class="hero-note">By application. Priority access for members.</span>
+    </div>
+  </div>
+</div>
+
+<section id="headliners">
+  <div class="wrap">
+    <p class="sec-eyebrow">The headliners</p>
+    <h2>Three rooms. One year.</h2>
+    <p class="sec-sub">The big moments of the Circuit. Dates, venues and prices go to the list first.</p>
+    <div class="stops">
+      <div class="stop photo" style="--img:url(/images/circuit/johannesburg.jpg)"><div><span class="stop-num">01</span><p class="stop-month">March</p><p class="stop-name">Johannesburg</p></div><p class="stop-note">Details to the list first.</p></div>
+      <div class="stop"><div><span class="stop-num">02</span><p class="stop-month">June</p><p class="stop-name">Drakensberg</p></div><p class="stop-note">Details to the list first.</p></div>
+      <div class="stop"><div><span class="stop-num">03</span><p class="stop-month">October / November</p><p class="stop-name">Safari</p></div><p class="stop-note">Details to the list first.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pop" id="popups">
+  <div class="wrap">
+    <p class="sec-eyebrow">In between</p>
+    <h2>The pop-ups.</h2>
+    <p class="sec-sub">Smaller, more often. Easy ways to meet the room between the headliners, with more to come.</p>
+    <div class="pop-grid">
+      <div class="pop-card"><img src="/images/circuit/run-club.jpg" alt="Runner on the Sea Point promenade" loading="lazy" /><span>Run club</span></div>
+      <div class="pop-card"><img src="/images/circuit/paddle.jpg" alt="Padel court" loading="lazy" /><span>Paddle and coffee</span></div>
+      <div class="pop-card"><img src="/images/circuit/cape-town.jpg" alt="Members on the beach facing Table Mountain" loading="lazy" /><span>Cape Town pop-up</span></div>
+    </div>
+    <div class="chips" style="margin-top:18px"><span class="chip soft">More to come</span></div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <p class="sec-eyebrow">How it works</p>
+    <h2>Who gets in.</h2>
+    <p class="sec-sub">Two ways in, and one list.</p>
+    <div class="access">
+      <div class="card members"><h3>PVC members</h3><p>You don't need to apply. You get priority access to every stop. Add your details below so we put you at the front of the list.</p></div>
+      <div class="card"><h3>Everyone else</h3><p>Circuit places are by application only. Tell us a little about you and what you want to hear about.</p></div>
+    </div>
+    <p class="waitlist-line">Everyone who applies joins the waitlist, and hears the March details first.</p>
+  </div>
+</section>
+
+<section id="apply" style="padding-top:0">
+  <div class="wrap">
+    <p class="sec-eyebrow">Apply</p>
+    <h2>Get on the list.</h2>
+    <p class="sec-sub">Takes about two minutes.</p>
+
+    <div class="form-card">
+      <form id="circuitForm" novalidate>
+        <div id="formBody">
+          <div class="row2">
+            <div class="f"><label for="name">Full name *</label><input id="name" autocomplete="name" placeholder="Your full name" /></div>
+            <div class="f"><label for="email">Email *</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" /></div>
+          </div>
+          <div class="row2">
+            <div class="f"><label for="whatsapp">WhatsApp number *</label><input id="whatsapp" type="tel" autocomplete="tel" placeholder="+27 82 000 0000" /></div>
+            <div class="f"><label for="instagram">Instagram (optional)</label><input id="instagram" placeholder="@yourhandle" /></div>
+          </div>
+          <div class="f"><label for="doing">What are you building, or what do you do? *</label><input id="doing" maxlength="200" placeholder="One line is fine" /></div>
+
+          <div class="f">
+            <span class="lbl" id="memberLbl">Are you a PVC member? *</span>
+            <div class="seg" role="group" aria-labelledby="memberLbl" id="memberSeg">
+              <button type="button" class="tile" data-v="Yes" aria-pressed="false">Yes</button>
+              <button type="button" class="tile" data-v="No" aria-pressed="false">No</button>
+              <button type="button" class="tile" data-v="Not sure" aria-pressed="false">Not sure</button>
+            </div>
+            <div class="member-note" id="memberNote">Members don't need to apply and get priority access. Submit your details anyway so we can put you at the front of the list.</div>
+          </div>
+
+          <div class="f">
+            <span class="lbl" id="stopsLbl">Which headliners do you want to hear about? *</span>
+            <div class="tiles" role="group" aria-labelledby="stopsLbl" id="stopsTiles">
+              <button type="button" class="tile" data-v="Johannesburg (March)" aria-pressed="false"><span>Johannesburg<small>March</small></span></button>
+              <button type="button" class="tile" data-v="Drakensberg (June)" aria-pressed="false"><span>Drakensberg<small>June</small></span></button>
+              <button type="button" class="tile" data-v="Safari (Oct/Nov)" aria-pressed="false"><span>Safari<small>October / November</small></span></button>
+              <button type="button" class="tile" data-v="All of them" aria-pressed="false"><span>All of them</span></button>
+            </div>
+          </div>
+
+          <div class="f">
+            <span class="lbl" id="popLbl">Any pop-ups you'd come to? (optional)</span>
+            <div class="tiles" role="group" aria-labelledby="popLbl" id="popTiles">
+              <button type="button" class="tile" data-v="Run club" aria-pressed="false"><span>Run club</span></button>
+              <button type="button" class="tile" data-v="Paddle and coffee" aria-pressed="false"><span>Paddle and coffee</span></button>
+              <button type="button" class="tile" data-v="Cape Town pop-up" aria-pressed="false"><span>Cape Town pop-up</span></button>
+            </div>
+          </div>
+
+          <div class="f"><label for="about">Anything you'd like us to know? (optional)</label><textarea id="about" maxlength="600" placeholder="Why this room, who you'd like to meet, anything else."></textarea></div>
+
+          <input class="hp" id="website_confirm" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <p class="err" id="err" role="alert"></p>
+          <button class="btn plum" type="submit" id="submitBtn">Join the list <span aria-hidden="true">&rarr;</span></button>
+          <p class="fine">Everyone who applies joins the waitlist and hears the March details first, by WhatsApp and email. We only use your details for the Circuit.</p>
+        </div>
+
+        <div class="done" id="done" aria-live="polite">
+          <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#F4F1EE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h3 id="doneTitle">You're on the list.</h3>
+          <p id="doneText">You'll hear the March details first, on WhatsApp and by email. Keep an eye out.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="/">&larr; privatevictoriesclub.com</a>
+    <span>Questions? <a href="mailto:hello@privatevictoriesclub.com">hello@privatevictoriesclub.com</a></span>
+  </div>
+</footer>
+
+<script is:inline>
+  (function() {
+    // Where they came from. The carousel DM link ends in ?src=circuit-carousel
+    var q = new URLSearchParams(location.search);
+    var src = (q.get('src') || q.get('utm_source') || '').toLowerCase();
+    try { if (src) sessionStorage.setItem('circuit_src', src); else src = sessionStorage.getItem('circuit_src') || ''; } catch (e) {}
+
+    var started = false;
+    function track(ev, props) { if (window.posthog && window.posthog.capture) window.posthog.capture(ev, Object.assign({ source: src || 'none' }, props || {})); }
+    function markStarted() { if (!started) { started = true; track('circuit_form_started'); } }
+
+    function toggle(group, single) {
+      group.addEventListener('click', function(e) {
+        var b = e.target.closest('.tile'); if (!b) return;
+        markStarted();
+        if (single) group.querySelectorAll('.tile').forEach(function(t) { t.setAttribute('aria-pressed', t === b ? 'true' : 'false'); });
+        else b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        if (group.id === 'memberSeg') document.getElementById('memberNote').classList.toggle('on', b.dataset.v === 'Yes');
+      });
+    }
+    var memberSeg = document.getElementById('memberSeg'), stops = document.getElementById('stopsTiles'), pops = document.getElementById('popTiles');
+    toggle(memberSeg, true); toggle(stops, false); toggle(pops, false);
+    ['name','email','whatsapp','instagram','doing','about'].forEach(function(id) { document.getElementById(id).addEventListener('input', markStarted, { once: true }); });
+
+    function picked(group) { return Array.prototype.map.call(group.querySelectorAll('.tile[aria-pressed="true"]'), function(t) { return t.dataset.v; }); }
+    function v(id) { return document.getElementById(id).value.trim(); }
+
+    document.getElementById('circuitForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var err = document.getElementById('err'); err.textContent = '';
+      var member = picked(memberSeg)[0] || '', st = picked(stops), po = picked(pops);
+      if (!v('name')) return err.textContent = 'Please add your name.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) return err.textContent = 'Please add a valid email address.';
+      if (!v('whatsapp')) return err.textContent = 'Please add your WhatsApp number.';
+      if (!v('doing')) return err.textContent = 'Tell us what you are building.';
+      if (!member) return err.textContent = 'Let us know if you are a PVC member.';
+      if (!st.length && !po.length) return err.textContent = 'Pick at least one thing you want to hear about.';
+
+      var btn = document.getElementById('submitBtn'); btn.disabled = true; btn.firstChild.textContent = 'Sending... ';
+      fetch('/api/circuit-application', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: v('name'), email: v('email'), whatsapp: v('whatsapp'), instagram: v('instagram'), doing: v('doing'), member: member, stops: st, popups: po, about: v('about'), src: src, website_confirm: v('website_confirm') })
+      }).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); })
+      .then(function(res) {
+        if (!res.ok) throw new Error(res.d.error || 'Something went wrong. Please try again.');
+        track('circuit_application_submitted', { member: member, stops: st, popups: po });
+        document.getElementById('formBody').style.display = 'none';
+        if (member === 'Yes') { document.getElementById('doneTitle').textContent = "You're at the front."; document.getElementById('doneText').textContent = "Members get priority access. You'll hear the March details first, on WhatsApp and by email."; }
+        document.getElementById('done').classList.add('on');
+        document.getElementById('done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }).catch(function(x) { err.textContent = x.message; btn.disabled = false; btn.firstChild.textContent = 'Join the list '; });
+    });
+
+    var ph = window.__PVC_PH_KEY;
+    if (ph) {
+      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+" people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||(window.posthog=[]));
+      window.posthog.init(ph, { api_host: 'https://eu.posthog.com', capture_pageview: true });
+      window.posthog.capture('circuit_page_viewed', { source: src || 'none' });
+    }
+  })();
+</script>
+</body>
+</html>

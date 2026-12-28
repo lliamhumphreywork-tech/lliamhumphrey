@@ -5,6 +5,7 @@ import { postWebhook } from '../../../lib/slack';
 import { matchMI, toMIRow } from '../../../lib/mi-match';
 import { computeRenewals, type RenewalMember, type FinanceEntry } from '../../../lib/renewals';
 import { saToday } from '../../../lib/seal-dates';
+import { computeAtRisk, computePaymentsDue, type PaymentDue } from '../../../lib/member-watch';
 import { lastBriefDay, setBriefDay } from '../../../lib/brief-state';
 import { decidePost, type BriefKind } from '../../../lib/brief-rules';
 
@@ -103,41 +104,48 @@ async function getRenewalWatch(_today: Date, windowDays = RENEWAL_WINDOW_DAYS) {
   return computeRenewals(members, finance, saToday(), windowDays);
 }
 
-// 4. At-risk members: active, no check-in for 60+ days
-async function getAtRisk(today: Date) {
-  const pages = await notionQuery(NOTION_MEMBERS_DB, {
-    property: 'Status', select: { equals: 'Active' },
-  });
-  const atRisk: any[] = [];
-  for (const pg of pages) {
-    const p       = pg.properties;
-    const checkin = p['Last Check-in']?.date?.start ?? '';
-    const since   = p['Member Since']?.date?.start ?? pg.created_time?.slice(0, 10) ?? '';
-    const name    = getTitle(p, 'Member') || getTitle(p, 'Name') || getTitle(p, 'Full Name');
-    if (checkin) {
-      const last      = new Date(checkin); last.setHours(0, 0, 0, 0);
-      const daysSince = daysBetween(last, today);
-      if (daysSince >= CHECKIN_OVERDUE_DAYS) {
-        atRisk.push({ name, tier: getSelect(p, 'Tier') || getSelect(p, 'Ticket'), daysSince, lastCheckin: checkin });
-      }
-    } else if (since) {
-      const sinceDate = new Date(since); sinceDate.setHours(0, 0, 0, 0);
-      const daysIn    = daysBetween(sinceDate, today);
-      if (daysIn >= CHECKIN_OVERDUE_DAYS) {
-        atRisk.push({ name, tier: getSelect(p, 'Tier') || getSelect(p, 'Ticket'), daysSince: daysIn, lastCheckin: 'never' });
-      }
-    }
-  }
-  return atRisk.sort((a, b) => b.daysSince - a.daysSince);
+// 4. At-risk members: paying, trial or overdue members with no check-in for 60+ days (rules in lib/member-watch.ts)
+async function getAtRisk(_today: Date) {
+  const pages = await notionQuery(NOTION_MEMBERS_DB);
+  const rows = pages.map((pg: any) => {
+    const p = pg.properties;
+    return {
+      name: getTitle(p, 'Member') || getTitle(p, 'Name') || getTitle(p, 'Full Name'),
+      tier: getSelect(p, 'Tier'),
+      paymentStatus: getSelect(p, 'Payment Status'),
+      lastCheckIn: p['Last Check-in']?.date?.start ?? '',
+      created: pg.created_time?.slice(0, 10) ?? '',
+      waitingOnReply: !!p['Waiting on reply']?.checkbox,
+      waitingUntil: p['Waiting until']?.date?.start ?? '',
+    };
+  }).filter((r: any) => r.name);
+  return computeAtRisk(rows, saToday(), CHECKIN_OVERDUE_DAYS);
+}
+
+// 4b. Payments due: a "Payment Due" date and amount on a member's CRM row (split payments, catch-ups)
+async function getPaymentsDue(_today: Date): Promise<PaymentDue[]> {
+  const pages = await notionQuery(NOTION_CRM_DB, { property: 'Payment Due', date: { is_not_empty: true } });
+  const rows = pages.map((pg: any) => ({
+    pageId: pg.id,
+    name: getTitle(pg.properties, 'Name'),
+    due: pg.properties['Payment Due']?.date?.start ?? '',
+    amount: pg.properties['Payment Due Amount']?.number ?? null,
+  }));
+  return computePaymentsDue(rows, saToday(), 14);
 }
 
 // 5. Derive the single priority action
-function derivePriority(apps: any[], pending: any[], renewals: any[], atRisk: any[]): string {
+const rand = (n: number | null) => n == null ? '' : 'R' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+function derivePriority(apps: any[], pending: any[], renewals: any[], atRisk: any[], paymentsDue: PaymentDue[] = []): string {
   const tierAApps   = apps.filter(a => a.score !== null && a.score >= 5);
   const urgentRenew = renewals.filter(r => r.daysLeft <= 7);
+  const overdue     = paymentsDue.filter(d => d.daysLeft < 0);
+  const dueSoon     = paymentsDue.filter(d => d.daysLeft >= 0 && d.daysLeft <= 7);
   if (tierAApps.length)   return `Review ${tierAApps.length} Tier A application${tierAApps.length > 1 ? 's' : ''} — ${tierAApps.map(a => a.name).join(', ')}`;
   if (pending.length)     return `Follow up with ${pending[0].name} — accepted ${pending[0].daysWaiting} days ago, no payment yet`;
-  if (urgentRenew.length) return `Reach out to ${urgentRenew[0].name} — membership expires in ${urgentRenew[0].daysLeft} day${urgentRenew[0].daysLeft === 1 ? '' : 's'}`;
+  if (overdue.length)     return `Chase ${overdue[0].name}: ${rand(overdue[0].amount)} was due ${overdue[0].due} (${-overdue[0].daysLeft} day${overdue[0].daysLeft === -1 ? '' : 's'} overdue)`;
+  if (dueSoon.length)     return `Collect ${rand(dueSoon[0].amount)} from ${dueSoon[0].name}, due ${dueSoon[0].due}${dueSoon[0].daysLeft === 0 ? ' (today)' : ` (in ${dueSoon[0].daysLeft} day${dueSoon[0].daysLeft === 1 ? '' : 's'})`}`;
+  if (urgentRenew.length) return `Reach out to ${urgentRenew[0].name}: membership renews in ${urgentRenew[0].daysLeft} day${urgentRenew[0].daysLeft === 1 ? '' : 's'}`;
   if (atRisk.length)      return `Check in with ${atRisk[0].name} — ${atRisk[0].daysSince} days since last check-in`;
   if (renewals.length)    return `Renewal coming: ${renewals[0].name} in ${renewals[0].daysLeft} days — prep renewal prompt`;
   return 'All clear — clean slate today.';
@@ -146,14 +154,15 @@ function derivePriority(apps: any[], pending: any[], renewals: any[], atRisk: an
 async function run(post = true) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
 
-  const [apps, pending, renewals, atRisk] = await Promise.all([
+  const [apps, pending, renewals, atRisk, paymentsDue] = await Promise.all([
     getNewApplications(today).catch(e => { console.error('[brief] apps error:', e.message); return []; }),
     getPendingDecisions(today).catch(e => { console.error('[brief] pending error:', e.message); return []; }),
     getRenewalWatch(today).catch(e => { console.error('[brief] renewals error:', e.message); return []; }),
     getAtRisk(today).catch(e => { console.error('[brief] atRisk error:', e.message); return []; }),
+    getPaymentsDue(today).catch(e => { console.error('[brief] paymentsDue error:', e.message); return [] as PaymentDue[]; }),
   ]);
 
-  const priority = derivePriority(apps, pending, renewals, atRisk);
+  const priority = derivePriority(apps, pending, renewals, atRisk, paymentsDue);
 
   const dateStr = new Date(saToday() + 'T12:00:00Z').toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const lines: string[] = [];
@@ -188,6 +197,12 @@ async function run(post = true) {
     for (const p of pending) lines.push(`• ${p.name} — ${p.daysWaiting}d waiting`);
   }
 
+  if (paymentsDue.length) {
+    lines.push('');
+    lines.push('💳 *Payments due:*');
+    for (const d of paymentsDue) lines.push(`${d.daysLeft < 0 ? '🔴' : d.daysLeft <= 3 ? '🟡' : '🟢'} ${d.name}: ${rand(d.amount)} ${d.daysLeft < 0 ? `overdue ${-d.daysLeft}d` : d.daysLeft === 0 ? 'due today' : `due in ${d.daysLeft}d`}`);
+  }
+
   if (renewals.length) {
     lines.push('');
     lines.push(`🔄 *Renewals (next ${RENEWAL_WINDOW_DAYS} days):*`);
@@ -203,7 +218,7 @@ async function run(post = true) {
     for (const m of atRisk) lines.push(`• ${m.name} — ${m.daysSince}d`);
   }
 
-  if (!apps.length && !pending.length && !renewals.length && !atRisk.length) {
+  if (!apps.length && !pending.length && !renewals.length && !atRisk.length && !paymentsDue.length) {
     lines.push('');
     lines.push('✅ Clean slate — nothing needs attention today.');
   }
@@ -213,7 +228,7 @@ async function run(post = true) {
 
   if (post) await postWebhook(SLACK_BRIEF_URL, lines.join('\n')).catch(() => {});
 
-  return { apps, pending, renewals, atRisk, priority };
+  return { apps, pending, renewals, atRisk, paymentsDue, priority };
 }
 
 // Who may post to Slack:

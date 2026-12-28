@@ -1268,6 +1268,16 @@ function renderHome(rev, leads, mems, brief) {
       '<span style="font-size:12px;font-weight:700;color:' + (r.daysLeft <= 7 ? '#dc2626' : 'var(--text-muted)') + ';">' + r.daysLeft + 'd</span></div>';
   }).join('') : '<div style="color:var(--text-muted);font-size:13px;padding:8px 0;">No renewals due in 30 days</div>';
 
+  var paymentsDueHTML = (brief.paymentsDue && brief.paymentsDue.length) ? brief.paymentsDue.map(function(d) {
+    var when = d.daysLeft < 0 ? 'overdue ' + (-d.daysLeft) + 'd' : d.daysLeft === 0 ? 'due today' : 'due in ' + d.daysLeft + 'd';
+    var dot = d.daysLeft < 0 ? '🔴' : d.daysLeft <= 3 ? '🟡' : '🟢';
+    return '<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-ll);">' +
+      '<span style="font-size:14px;">' + dot + '</span>' +
+      '<div style="flex:1;font-weight:600;font-size:14px;color:var(--text-primary);">' + esc(d.name) + ' <span style="font-weight:400;color:var(--text-muted);">· ' + (d.amount != null ? fmt(d.amount) : 'amount not set') + ', ' + esc(d.due) + '</span></div>' +
+      '<span style="font-size:12px;font-weight:700;color:' + (d.daysLeft < 0 ? '#dc2626' : 'var(--text-muted)') + ';">' + when + '</span>' +
+      '<button class="refresh-btn" style="font-size:11px;padding:4px 10px;" onclick="markPaymentReceived(\'' + d.pageId + '\', this)">Mark received</button></div>';
+  }).join('') : '<div style="color:var(--text-muted);font-size:13px;padding:8px 0;">No payments due in the next 14 days</div>';
+
   var atRiskHTML = (brief.atRisk && brief.atRisk.length) ? brief.atRisk.map(function(m) {
     return '<div style="padding:9px 0;border-bottom:1px solid var(--border-ll);">' +
       '<div style="font-weight:600;font-size:14px;color:var(--text-primary);margin-bottom:3px;">' + esc(m.name) + (m.tier ? ' <span style="font-weight:400;color:var(--text-muted);">— ' + esc(m.tier) + '</span>' : '') + '</div>' +
@@ -1285,6 +1295,7 @@ function renderHome(rev, leads, mems, brief) {
   var grid = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;">' +
     panel('New Applications <span style="font-weight:400;color:var(--text-muted);font-size:10px;margin-left:4px;">(14 days)</span>', appsHTML) +
     panel('Accepted, No Payment', pendingHTML) +
+    panel('Payments Due', paymentsDueHTML) +
     panel('Renewals, Next 30 Days', renewalsHTML) +
     panel('At-Risk Members <span style="font-weight:400;color:var(--text-muted);font-size:10px;margin-left:4px;">(60+ days)</span>', atRiskHTML) +
     panel('Recent Revenue', recentRevHTML) +
@@ -1297,6 +1308,13 @@ function renderHome(rev, leads, mems, brief) {
     '<div class="page-title">Home</div>' +
     '<div class="page-sub">Your business at a glance</div>' +
     kpis + priority + needsBookingPanel + stalledPanel + grid;
+}
+
+function markPaymentReceived(pageId, btn) {
+  btn.disabled = true;
+  api('/api/admin/payments-due', { method: 'POST', body: JSON.stringify({ pageId: pageId }) })
+    .then(function() { toast('Payment reminder cleared'); loaded.home = false; loadHome(); })
+    .catch(function(e) { toast('Failed: ' + e.message, true); btn.disabled = false; });
 }
 
 function postBriefToSlack(btn) {
@@ -2115,6 +2133,19 @@ function markIntroSent(idx, btn) {
   });
 }
 
+function setWaiting(pageId, on, until, el) {
+  var body = { pageId: pageId };
+  if (on !== null) body.waitingOnReply = on;
+  if (until !== null) body.waitingUntil = until;
+  api('/api/admin/members', { method: 'PATCH', body: JSON.stringify(body) })
+    .then(function() {
+      toast(on === false ? 'No longer waiting on a reply' : 'Saved');
+      var m = appData.membersMap && appData.membersMap[pageId];
+      if (m) { if (on !== null) { m.waitingOnReply = on; if (!on) m.waitingUntil = ''; } if (until !== null) m.waitingUntil = until; }
+    })
+    .catch(function(e) { toast('Failed: ' + e.message, true); if (el && el.type === 'checkbox') el.checked = !el.checked; });
+}
+
 function setSealResult(pageId, sel) {
   sel.disabled = true;
   api('/api/admin/members', { method: 'PATCH', body: JSON.stringify({ pageId: pageId, sealResult: sel.value }) })
@@ -2299,6 +2330,7 @@ function openMemberDrawer(m) {
     dField('Phone', m.p ? '<a href="tel:' + esc(m.p) + '">' + esc(m.p) + '</a>' : '') +
     dField('Instagram', m.i ? '@' + esc(m.i) : '') +
     '<div class="d-section">Member Intelligence</div>' +
+    '<div class="d-field"><div class="d-label">Waiting on reply</div><div class="d-value"><label style="display:inline-flex;gap:8px;align-items:center;font-size:13px;"><input type="checkbox" ' + (m.waitingOnReply ? 'checked' : '') + ' onchange="setWaiting(\'' + m.id + '\', this.checked, null, this)"> We have chased and are waiting</label> <input type="date" value="' + esc(m.waitingUntil || '') + '" title="Follow-up date. They return to the at-risk list after this date." style="margin-left:8px;font-size:12px;" onchange="setWaiting(\'' + m.id + '\', null, this.value, this)"></div></div>' +
     dField('Current Bottleneck', esc(m.bottleneck)) +
     dField('Goal (3 months)', esc(m.goal)) +
     (m.sealedGoal ? '<div class="d-section">Sealed victory</div>' +

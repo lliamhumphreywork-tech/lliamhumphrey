@@ -34,6 +34,8 @@ function parseMember(page: any) {
     sealedOn:   p['Sealed On']?.date?.start ?? '',
     opensOn:    p['Opens On']?.date?.start ?? '',
     sealResult: p['Seal Result']?.select?.name ?? '',
+    waitingOnReply: !!p['Waiting on reply']?.checkbox,
+    waitingUntil: p['Waiting until']?.date?.start ?? '',
     connection: getText('Connection Made'),
     action:     getText('Action Taken'),
     checkin:    p['Last Check-in']?.date?.start ?? '',
@@ -53,14 +55,22 @@ export const PATCH: APIRoute = async ({ request }) => {
     return new Response('Invalid JSON', { status: 400 });
   }
 
-  const { pageId, status, sealResult } = body;
+  const { pageId, status, sealResult, waitingOnReply, waitingUntil } = body;
   if (!pageId || !PAGE_ID_RE.test(pageId)) return new Response('Invalid pageId', { status: 400 });
   const props: Record<string, any> = {};
   if (sealResult !== undefined) {
     if (!['Hit', 'Partly', 'Missed', ''].includes(sealResult)) return new Response('Invalid result', { status: 400 });
     props['Seal Result'] = sealResult ? { select: { name: sealResult } } : { select: null };
   }
-  if (status !== undefined || sealResult === undefined) {
+  if (waitingOnReply !== undefined) {
+    props['Waiting on reply'] = { checkbox: waitingOnReply === true };
+    if (waitingOnReply !== true) props['Waiting until'] = { date: null };
+  }
+  if (waitingUntil !== undefined) {
+    if (waitingUntil !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(waitingUntil)) return new Response('Invalid date', { status: 400 });
+    props['Waiting until'] = waitingUntil ? { date: { start: waitingUntil } } : { date: null };
+  }
+  if (status !== undefined || (sealResult === undefined && waitingOnReply === undefined && waitingUntil === undefined)) {
     if (!status || !ALLOWED_STATUSES.includes(status)) return new Response('Invalid status', { status: 400 });
     props['Payment Status'] = { select: { name: status } };
   }

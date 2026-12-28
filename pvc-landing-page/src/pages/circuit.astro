@@ -36,7 +36,7 @@ a { color: inherit; }
 .top-cta:hover { background: var(--plum-mid); }
 
 /* Hero */
-.hero { position: relative; padding: 150px 0 84px; background: radial-gradient(120% 90% at 85% 0%, rgba(123,45,110,.55) 0%, rgba(45,14,40,.55) 40%, transparent 75%), var(--black); border-bottom: 1px solid var(--line); overflow: hidden; }
+.hero { position: relative; padding: 170px 0 110px; background: linear-gradient(90deg, rgba(10,9,6,.92) 0%, rgba(10,9,6,.62) 50%, rgba(45,14,40,.35) 100%), linear-gradient(180deg, rgba(10,9,6,.35) 0%, rgba(10,9,6,.15) 55%, var(--black) 100%), url(/images/circuit/hero.jpg) center 58% / cover no-repeat, var(--black); border-bottom: 1px solid var(--line); overflow: hidden; }
 .hero::after { content: ""; position: absolute; right: -60px; bottom: -80px; width: 420px; height: 400px; opacity: .06; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='235 220 610 590'><path fill='white' d='M245,230 L345,230 Q480,400 540,640 Q600,400 735,230 L835,230 Q620,470 556,792 L524,792 Q460,470 245,230 Z'/></svg>") no-repeat center / contain; pointer-events: none; }
 .eyebrow { display: flex; align-items: center; gap: 14px; font-family: var(--g); font-size: 10px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--lavender); margin-bottom: 24px; }
 .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--lavender); }
@@ -65,15 +65,42 @@ h2 { font-family: var(--g); font-weight: 700; letter-spacing: -.02em; line-heigh
 .stop-name { font-family: var(--g); font-size: clamp(18px, 2.05vw, 24px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--white); margin-top: 6px; }
 .stop.photo { background: linear-gradient(180deg, rgba(10,9,6,.35) 0%, rgba(10,9,6,.88) 100%), var(--img) center / cover no-repeat; border-color: rgba(196,122,176,.35); min-height: 300px; }
 .stop-note { font-size: 13px; color: var(--muted); margin-top: 22px; }
-.stop.photo .stop-note { color: rgba(244,241,238,.75); }
+.stop.photo .stop-note { color: rgba(244,241,238,.85); }
+.stop.photo .stop-month { color: rgba(244,241,238,.9); }
+.stop.photo .stop-num { color: #E3B4D6; }
+
+#revTiles .tile:last-child { grid-column: 1 / -1; }
+
+/* Scroll reveals (same easing and stagger as the main site). Only hide when JS is running. */
+.js .rv { opacity: 0; transform: translateY(18px); transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); }
+.js .rv.in { opacity: 1; transform: none; }
+.js .rv.d1 { transition-delay: .08s; } .js .rv.d2 { transition-delay: .16s; } .js .rv.d3 { transition-delay: .24s; }
+.stop.photo, .pop-card { overflow: hidden; }
+.stop.photo { background-size: 112%; background-position: center calc(50% + var(--py, 0px)); }
+.pop-card img { will-change: transform; }
 
 /* Pop-ups */
 .pop { background: var(--plum-deep); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.pop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
-.pop-card { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border: 1px solid rgba(196,122,176,.3); background: var(--black); }
-.pop-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.pop-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(10,9,6,.85) 100%); }
-.pop-card span { position: absolute; left: 20px; bottom: 18px; z-index: 1; font-family: var(--g); font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--white); }
+.pop { position: relative; overflow: hidden; }
+.pop-marquee { margin: 0 0 44px; overflow: hidden; white-space: nowrap; border-top: 1px solid rgba(196,122,176,.2); border-bottom: 1px solid rgba(196,122,176,.2); padding: 14px 0; }
+.pop-marquee-track { display: inline-flex; gap: 40px; animation: popSlide 38s linear infinite; font-family: var(--g); font-size: clamp(28px, 5vw, 52px); font-weight: 800; letter-spacing: -.02em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px rgba(196,122,176,.55); }
+.pop-marquee-track i { font-style: normal; color: var(--lavender); -webkit-text-stroke: 0; }
+@keyframes popSlide { to { transform: translateX(-50%); } }
+.pop-grid { display: grid; grid-template-columns: 1.15fr 1fr 1.15fr; gap: 18px; margin-top: 36px; align-items: start; }
+.pop-card { position: relative; overflow: hidden; border: 1px solid rgba(196,122,176,.3); background: var(--black); aspect-ratio: 3 / 4; cursor: default; }
+.pop-card:nth-child(2) { margin-top: 56px; aspect-ratio: 4 / 5; }
+.pop-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.55) contrast(1.05); transition: filter .7s ease, transform .9s cubic-bezier(.16,1,.3,1); }
+.pop-card::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(160deg, rgba(123,45,110,.55), rgba(45,14,40,.2) 60%); mix-blend-mode: multiply; transition: opacity .7s ease; }
+.pop-card::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent 35%, rgba(10,9,6,.92) 100%); }
+.pop-card:hover img { filter: saturate(1.1) contrast(1.02); }
+.pop-card:hover::before { opacity: 0; }
+.pop-num { position: absolute; top: 16px; left: 18px; z-index: 2; font-family: var(--g); font-size: 12px; font-weight: 700; letter-spacing: .2em; color: #fff; }
+.pop-body { position: absolute; left: 20px; right: 20px; bottom: 20px; z-index: 2; }
+.pop-body strong { display: block; font-family: var(--g); font-size: clamp(20px, 2.2vw, 26px); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--white); }
+.pop-body em { display: block; font-style: normal; font-size: 14px; color: rgba(244,241,238,.82); margin-top: 8px; transition: transform .5s cubic-bezier(.16,1,.3,1), opacity .5s; }
+.pop-idea { margin-top: 56px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; border: 1px dashed rgba(196,122,176,.5); padding: 26px 30px; }
+.pop-idea p { font-family: var(--g); font-size: clamp(18px, 2.4vw, 26px); font-weight: 700; letter-spacing: -.02em; max-width: 26ch; }
+.pop-idea p span { color: var(--lavender); }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .chip { font-family: var(--g); font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--white); border: 1px solid rgba(196,122,176,.45); padding: 13px 20px; border-radius: 99px; background: rgba(123,45,110,.18); }
 .chip.soft { border-style: dashed; color: var(--muted); background: transparent; }
@@ -125,8 +152,10 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
   .stops, .access { grid-template-columns: 1fr; }
   .stop-name { font-size: 30px; }
   .stop { min-height: 0; }
-  .pop-grid { grid-template-columns: 1fr; }
-  .pop-card { aspect-ratio: 16 / 10; }
+  .pop-grid { grid-template-columns: 1fr; gap: 14px; }
+  .pop-card, .pop-card:nth-child(2) { aspect-ratio: 4 / 3; margin-top: 0; }
+  .pop-card img { filter: none; }
+  .pop-card::before { opacity: .35; }
 }
 @media (max-width: 640px) {
   .hero { padding: 120px 0 60px; }
@@ -139,7 +168,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
   .btn { width: 100%; }
   .hero::after { width: 260px; height: 250px; right: -50px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } .js .rv { opacity: 1; transform: none; } .stop.photo { background-size: cover; } .pop-card img { transform: none; } .pop-marquee-track { animation: none; } }
 </style>
 </head>
 <body>
@@ -174,23 +203,24 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     <p class="sec-sub">The big moments of the Circuit. Dates, venues and prices go to the list first.</p>
     <div class="stops">
       <div class="stop photo" style="--img:url(/images/circuit/johannesburg.jpg)"><div><span class="stop-num">01</span><p class="stop-month">March</p><p class="stop-name">Johannesburg</p></div><p class="stop-note">Details to the list first.</p></div>
-      <div class="stop"><div><span class="stop-num">02</span><p class="stop-month">June</p><p class="stop-name">Drakensberg</p></div><p class="stop-note">Details to the list first.</p></div>
-      <div class="stop"><div><span class="stop-num">03</span><p class="stop-month">October / November</p><p class="stop-name">Safari</p></div><p class="stop-note">Details to the list first.</p></div>
+      <div class="stop photo" style="--img:url(/images/circuit/drakensberg.jpg)"><div><span class="stop-num">02</span><p class="stop-month">June</p><p class="stop-name">Drakensberg</p></div><p class="stop-note">Details to the list first.</p></div>
+      <div class="stop photo" style="--img:url(/images/circuit/safari.jpg)"><div><span class="stop-num">03</span><p class="stop-month">October / November</p><p class="stop-name">Safari</p></div><p class="stop-note">Details to the list first.</p></div>
     </div>
   </div>
 </section>
 
 <section class="pop" id="popups">
+  <div class="pop-marquee" aria-hidden="true"><div class="pop-marquee-track"><span>Run club</span><i>+</i><span>Paddle and coffee</span><i>+</i><span>Cape Town pop-up</span><i>+</i><span>More to come</span><i>+</i><span>Run club</span><i>+</i><span>Paddle and coffee</span><i>+</i><span>Cape Town pop-up</span><i>+</i><span>More to come</span><i>+</i></div></div>
   <div class="wrap">
     <p class="sec-eyebrow">In between</p>
     <h2>The pop-ups.</h2>
     <p class="sec-sub">Smaller, more often. Easy ways to meet the room between the headliners, with more to come.</p>
     <div class="pop-grid">
-      <div class="pop-card"><img src="/images/circuit/run-club.jpg" alt="Runner on the Sea Point promenade" loading="lazy" /><span>Run club</span></div>
-      <div class="pop-card"><img src="/images/circuit/paddle.jpg" alt="Padel court" loading="lazy" /><span>Paddle and coffee</span></div>
-      <div class="pop-card"><img src="/images/circuit/cape-town.jpg" alt="Members on the beach facing Table Mountain" loading="lazy" /><span>Cape Town pop-up</span></div>
+      <div class="pop-card"><img src="/images/circuit/run-club.jpg" alt="Runner on the Sea Point promenade" loading="lazy" /><span class="pop-num">01</span><div class="pop-body"><strong>Run club</strong><em>Sunrise miles, then coffee with the room.</em></div></div>
+      <div class="pop-card"><img src="/images/circuit/paddle.jpg" alt="Padel court" loading="lazy" /><span class="pop-num">02</span><div class="pop-body"><strong>Paddle and coffee</strong><em>Racquets first, flat whites after.</em></div></div>
+      <div class="pop-card"><img src="/images/circuit/cape-town.jpg" alt="Members on the beach facing Table Mountain" loading="lazy" /><span class="pop-num">03</span><div class="pop-body"><strong>Cape Town pop-up</strong><em>Sand, sea and Table Mountain.</em></div></div>
     </div>
-    <div class="chips" style="margin-top:18px"><span class="chip soft">More to come</span></div>
+    <div class="pop-idea"><p>Got something in mind? <span>Suggest a pop-up.</span></p><a class="btn plum" href="#popIdea">Add your idea</a></div>
   </div>
 </section>
 
@@ -200,7 +230,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     <h2>Who gets in.</h2>
     <p class="sec-sub">Two ways in, and one list.</p>
     <div class="access">
-      <div class="card members"><h3>PVC members</h3><p>You don't need to apply. You get priority access to every stop. Add your details below so we put you at the front of the list.</p></div>
+      <div class="card members"><h3>PVC members</h3><p>You don't need to apply. The details land in the community first, and you get priority access to every stop.</p></div>
       <div class="card"><h3>Everyone else</h3><p>Circuit places are by application only. Tell us a little about you and what you want to hear about.</p></div>
     </div>
     <p class="waitlist-line">Everyone who applies joins the waitlist, and hears the March details first.</p>
@@ -222,7 +252,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
           </div>
           <div class="row2">
             <div class="f"><label for="whatsapp">WhatsApp number *</label><input id="whatsapp" type="tel" autocomplete="tel" placeholder="+27 82 000 0000" /></div>
-            <div class="f"><label for="instagram">Instagram (optional)</label><input id="instagram" placeholder="@yourhandle" /></div>
+            <div class="f"><label for="instagram">Instagram *</label><input id="instagram" placeholder="@yourhandle" /></div>
           </div>
           <div class="f"><label for="doing">What are you building, or what do you do? *</label><input id="doing" maxlength="200" placeholder="One line is fine" /></div>
 
@@ -231,9 +261,21 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
             <div class="seg" role="group" aria-labelledby="memberLbl" id="memberSeg">
               <button type="button" class="tile" data-v="Yes" aria-pressed="false">Yes</button>
               <button type="button" class="tile" data-v="No" aria-pressed="false">No</button>
-              <button type="button" class="tile" data-v="Not sure" aria-pressed="false">Not sure</button>
             </div>
-            <div class="member-note" id="memberNote">Members don't need to apply and get priority access. Submit your details anyway so we can put you at the front of the list.</div>
+            <div class="member-note" id="memberNote">Members get the details inside the community, plus priority access. Add your details anyway so we can put you at the front of the list.</div>
+          </div>
+
+          <div class="f">
+            <span class="lbl" id="revLbl">Roughly what does your business make a month? *</span>
+            <div class="tiles" role="group" aria-labelledby="revLbl" id="revTiles">
+              <button type="button" class="tile" data-v="Pre-revenue" aria-pressed="false"><span>Pre-revenue</span></button>
+              <button type="button" class="tile" data-v="Under R20k a month" aria-pressed="false"><span>Under R20k</span></button>
+              <button type="button" class="tile" data-v="R20k to R50k a month" aria-pressed="false"><span>R20k to R50k</span></button>
+              <button type="button" class="tile" data-v="R50k to R250k a month" aria-pressed="false"><span>R50k to R250k</span></button>
+              <button type="button" class="tile" data-v="R250k to R1m a month" aria-pressed="false"><span>R250k to R1m</span></button>
+              <button type="button" class="tile" data-v="R1m+ a month" aria-pressed="false"><span>R1m+</span></button>
+            </div>
+            <p class="hint">Helps us keep each room the right fit. Kept private.</p>
           </div>
 
           <div class="f">
@@ -253,6 +295,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
               <button type="button" class="tile" data-v="Paddle and coffee" aria-pressed="false"><span>Paddle and coffee</span></button>
               <button type="button" class="tile" data-v="Cape Town pop-up" aria-pressed="false"><span>Cape Town pop-up</span></button>
             </div>
+            <div class="f" style="margin-top:18px"><label for="popIdea">Not sure, or have an idea? Suggest a pop-up you'd like to see or attend</label><input id="popIdea" maxlength="300" placeholder="Sunrise hike, founder dinner, golf morning..." /></div>
           </div>
 
           <div class="f"><label for="about">Anything you'd like us to know? (optional)</label><textarea id="about" maxlength="600" placeholder="Why this room, who you'd like to meet, anything else."></textarea></div>
@@ -301,9 +344,10 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
         if (group.id === 'memberSeg') document.getElementById('memberNote').classList.toggle('on', b.dataset.v === 'Yes');
       });
     }
+    var revTiles = document.getElementById('revTiles');
     var memberSeg = document.getElementById('memberSeg'), stops = document.getElementById('stopsTiles'), pops = document.getElementById('popTiles');
-    toggle(memberSeg, true); toggle(stops, false); toggle(pops, false);
-    ['name','email','whatsapp','instagram','doing','about'].forEach(function(id) { document.getElementById(id).addEventListener('input', markStarted, { once: true }); });
+    toggle(memberSeg, true); toggle(revTiles, true); toggle(stops, false); toggle(pops, false);
+    ['name','email','whatsapp','instagram','doing','about','popIdea'].forEach(function(id) { document.getElementById(id).addEventListener('input', markStarted, { once: true }); });
 
     function picked(group) { return Array.prototype.map.call(group.querySelectorAll('.tile[aria-pressed="true"]'), function(t) { return t.dataset.v; }); }
     function v(id) { return document.getElementById(id).value.trim(); }
@@ -311,24 +355,26 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     document.getElementById('circuitForm').addEventListener('submit', function(e) {
       e.preventDefault();
       var err = document.getElementById('err'); err.textContent = '';
-      var member = picked(memberSeg)[0] || '', st = picked(stops), po = picked(pops);
+      var popupIdea = v('popIdea'), member = picked(memberSeg)[0] || '', revenue = picked(revTiles)[0] || '', st = picked(stops), po = picked(pops);
       if (!v('name')) return err.textContent = 'Please add your name.';
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) return err.textContent = 'Please add a valid email address.';
       if (!v('whatsapp')) return err.textContent = 'Please add your WhatsApp number.';
+      if (!v('instagram')) return err.textContent = 'Please add your Instagram handle.';
       if (!v('doing')) return err.textContent = 'Tell us what you are building.';
       if (!member) return err.textContent = 'Let us know if you are a PVC member.';
-      if (!st.length && !po.length) return err.textContent = 'Pick at least one thing you want to hear about.';
+      if (!revenue) return err.textContent = 'Pick the band that fits your business best.';
+      if (!st.length && !po.length && !popupIdea) return err.textContent = 'Pick at least one thing you want to hear about, or suggest a pop-up.';
 
       var btn = document.getElementById('submitBtn'); btn.disabled = true; btn.firstChild.textContent = 'Sending... ';
       fetch('/api/circuit-application', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: v('name'), email: v('email'), whatsapp: v('whatsapp'), instagram: v('instagram'), doing: v('doing'), member: member, stops: st, popups: po, about: v('about'), src: src, website_confirm: v('website_confirm') })
+        body: JSON.stringify({ name: v('name'), email: v('email'), whatsapp: v('whatsapp'), instagram: v('instagram'), doing: v('doing'), member: member, revenue: revenue, stops: st, popups: po, popupIdea: popupIdea, about: v('about'), src: src, website_confirm: v('website_confirm') })
       }).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); })
       .then(function(res) {
         if (!res.ok) throw new Error(res.d.error || 'Something went wrong. Please try again.');
-        track('circuit_application_submitted', { member: member, stops: st, popups: po });
+        track('circuit_application_submitted', { member: member, revenue: revenue, stops: st, popups: po });
         document.getElementById('formBody').style.display = 'none';
-        if (member === 'Yes') { document.getElementById('doneTitle').textContent = "You're at the front."; document.getElementById('doneText').textContent = "Members get priority access. You'll hear the March details first, on WhatsApp and by email."; }
+        if (member === 'Yes') { document.getElementById('doneTitle').textContent = "You're at the front."; document.getElementById('doneText').textContent = "Members get the details inside the community first, plus priority access."; }
         document.getElementById('done').classList.add('on');
         document.getElementById('done').scrollIntoView({ behavior: 'smooth', block: 'center' });
       }).catch(function(x) { err.textContent = x.message; btn.disabled = false; btn.firstChild.textContent = 'Join the list '; });
@@ -341,6 +387,42 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
       window.posthog.capture('circuit_page_viewed', { source: src || 'none' });
     }
   })();
+</script>
+<script is:inline>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;
+  document.documentElement.classList.add('js');
+  var sel = ['.hero .eyebrow','.hero h1','.hero .lead','.hero-actions','.sec-eyebrow','section h2','.sec-sub','.stop','.pop-card','.pop-idea','.card','.access > *','.form-card','.who-note','.callout'];
+  var els = document.querySelectorAll(sel.join(','));
+  var seen = new Set();
+  els.forEach(function(el, i){
+    if (seen.has(el)) return; seen.add(el);
+    el.classList.add('rv');
+    var sibs = el.parentElement ? Array.prototype.filter.call(el.parentElement.children, function(c){ return c.classList.contains('rv') || sel.some(function(q){ return c.matches(q); }); }) : [];
+    var idx = sibs.indexOf(el);
+    if (idx > 0 && idx < 4) el.classList.add('d' + idx);
+  });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  seen.forEach(function(el){ io.observe(el); });
+  // slow parallax on photo cards
+  var ph = document.querySelectorAll('.stop.photo');
+  var ticking = false;
+  function tick(){
+    var vh = window.innerHeight;
+    ph.forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      var mid = (r.top + r.height / 2 - vh / 2) / vh; // -1..1
+      el.style.setProperty('--py', (mid * -18).toFixed(1) + 'px');
+    });
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(tick); } }, { passive: true });
+  tick();
+})();
 </script>
 </body>
 </html>

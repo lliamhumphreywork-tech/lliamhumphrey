@@ -2991,6 +2991,7 @@ var circData = [], circWeb = null;
 var CIRC_STATUSES = ['Waitlist', 'Invited', 'Confirmed', 'Declined', 'Not a fit'];
 var CIRC_STOPS = ['Johannesburg (March)', 'Drakensberg (June)', 'Safari (Oct/Nov)'];
 var CIRC_POPUPS = ['Run club', 'Paddle and coffee', 'Cape Town pop-up'];
+var CIRC_REVENUE = ['Pre-revenue', 'Under R20k a month', 'R20k to R50k a month', 'R50k to R250k a month', 'R250k to R1m a month', 'R1m+ a month'];
 function loadCircuit() {
   var el = document.getElementById('tab-circuit');
   el.innerHTML = '<div class="spinner"></div>';
@@ -3003,9 +3004,9 @@ function circRow(r) {
   var wants = (r.stops || []).concat(r.popups || []).join(', ');
   var contact = (r.email ? '<a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' : '') + (r.whatsapp ? '<br>' + esc(r.whatsapp) : '') + (r.instagram ? '<br>@' + esc(r.instagram) : '');
   return '<tr><td><strong>' + esc(r.name) + '</strong>' + (r.member === 'Yes' ? ' <span class="badge" style="background:#ecfdf5;color:#065f46;">Member, priority</span>' : r.member === 'Not sure' ? ' <span class="badge badge-default">Member?</span>' : '') +
-    '<br><span style="color:#333;font-size:12px;">' + esc(r.doing) + '</span></td>' +
+    '<br><span style="color:#333;font-size:12px;">' + esc(r.doing) + '</span>' + (r.revenue ? '<br><span style="color:#7B2D6E;font-size:12px;font-weight:600;">' + esc(r.revenue) + '</span>' : '') + '</td>' +
     '<td>' + contact + '</td>' +
-    '<td>' + esc(wants) + '</td>' +
+    '<td>' + esc(wants) + (r.popupIdea ? '<br><span style="color:#7B2D6E;font-size:12px;">Idea: ' + esc(r.popupIdea) + '</span>' : '') + '</td>' +
     '<td>' + esc(r.source) + '</td>' +
     '<td>' + esc(when) + '</td>' +
     '<td><select class="pt-sel" onchange="circStatus(\'' + r.id + '\', this)">' + opts + '</select></td></tr>';
@@ -3032,7 +3033,8 @@ function renderCircuit() {
   var interest = '<div class="ct-two">' +
     '<div class="an-card"><div class="an-title">Headliners people want to hear about</div>' + CIRC_STOPS.map(function(s) { return '<div class="ct-item"><span class="t">' + esc(s) + '</span><span class="n">' + circCount(circData, 'stops', s) + '</span></div>'; }).join('') +
       '<div class="ct-item"><span class="t">All of them</span><span class="n">' + circCount(circData, 'stops', 'All of them') + '</span></div></div>' +
-    '<div class="an-card"><div class="an-title">Pop-up interest</div>' + CIRC_POPUPS.map(function(s) { return '<div class="ct-item"><span class="t">' + esc(s) + '</span><span class="n">' + circCount(circData, 'popups', s) + '</span></div>'; }).join('') + '</div></div>';
+    '<div class="an-card"><div class="an-title">Pop-up interest</div>' + CIRC_POPUPS.map(function(s) { return '<div class="ct-item"><span class="t">' + esc(s) + '</span><span class="n">' + circCount(circData, 'popups', s) + '</span></div>'; }).join('') + '</div></div>' +
+    '<div class="an-card" style="margin-bottom:18px"><div class="an-title">Revenue bands</div>' + CIRC_REVENUE.map(function(b) { return '<div class="ct-item"><span class="t">' + esc(b) + '</span><span class="n">' + circData.filter(function(r) { return r.revenue === b; }).length + '</span></div>'; }).join('') + '</div>';
   el.innerHTML = '<div class="page-title">Circuit</div>' +
     '<div class="page-sub">The 2027 events funnel, counted apart from membership. Everyone who applies is on the waitlist to hear the March details first. <button class="refresh-btn" onclick="loaded.circuit=false; loadCircuit()">Refresh</button> <button class="refresh-btn" onclick="circCopy()">Copy March list emails</button></div>' +
     funnel + interest +

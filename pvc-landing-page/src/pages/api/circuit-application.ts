@@ -16,8 +16,9 @@ const DRY_RUN = (import.meta.env.CIRCUIT_DRY_RUN ?? process.env.CIRCUIT_DRY_RUN)
 
 // Must match the select options in the Notion database exactly.
 const STOPS  = ['Johannesburg (March)', 'Drakensberg (June)', 'Safari (Oct/Nov)', 'All of them'];
+const REVENUE = ['Pre-revenue', 'Under R20k a month', 'R20k to R50k a month', 'R50k to R250k a month', 'R250k to R1m a month', 'R1m+ a month'];
 const POPUPS = ['Run club', 'Paddle and coffee', 'Cape Town pop-up'];
-const MEMBER = ['Yes', 'No', 'Not sure'];
+const MEMBER = ['Yes', 'No'];
 
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -41,6 +42,8 @@ export const POST: APIRoute = async ({ request }) => {
   const doing = clean(b.doing, 200);
   const about = String(b.about ?? '').trim().slice(0, 1000);
   const member = MEMBER.includes(String(b.member)) ? String(b.member) : '';
+  const revenue = REVENUE.includes(String(b.revenue)) ? String(b.revenue) : '';
+  const popupIdea = String(b.popupIdea ?? '').trim().slice(0, 300);
   const stops = pickMany(b.stops, STOPS);
   const popups = pickMany(b.popups, POPUPS);
   const { source, tag } = cleanSource(b.src);
@@ -48,9 +51,11 @@ export const POST: APIRoute = async ({ request }) => {
   if (!name) return json(400, { error: 'Please add your name.' });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { error: 'Please add a valid email address.' });
   if (!whatsapp) return json(400, { error: 'Please add your WhatsApp number.' });
+  if (!instagram) return json(400, { error: 'Please add your Instagram handle.' });
   if (!doing) return json(400, { error: 'Tell us what you are building.' });
   if (!member) return json(400, { error: 'Let us know if you are a PVC member.' });
-  if (!stops.length && !popups.length) return json(400, { error: 'Pick at least one thing you want to hear about.' });
+  if (!revenue) return json(400, { error: 'Pick the band that fits your business best.' });
+  if (!stops.length && !popups.length && !popupIdea) return json(400, { error: 'Pick at least one thing you want to hear about, or suggest a pop-up.' });
 
   const props: Record<string, any> = {
     'Name': titleProp(name),
@@ -58,6 +63,7 @@ export const POST: APIRoute = async ({ request }) => {
     'WhatsApp': phoneProp(whatsapp),
     'What they do': textProp(doing),
     'PVC member': selectProp(member),
+    'Revenue band': selectProp(revenue),
     'Stops': multiProp(stops),
     'Pop-ups': multiProp(popups),
     'Source': selectProp(source),
@@ -66,9 +72,10 @@ export const POST: APIRoute = async ({ request }) => {
   };
   if (instagram) props['Instagram'] = textProp(instagram);
   if (about) props['About them'] = textProp(about);
+  if (popupIdea) props['Pop-up ideas'] = textProp(popupIdea);
 
   if (DRY_RUN) {
-    console.log('[circuit:DRY_RUN]', JSON.stringify({ name, email, member, stops, popups, source, tag }));
+    console.log('[circuit:DRY_RUN]', JSON.stringify({ name, email, member, revenue, stops, popups, popupIdea, source, tag }));
     return json(200, { ok: true, dryRun: true, source, waitlist: true });
   }
 
@@ -86,8 +93,10 @@ export const POST: APIRoute = async ({ request }) => {
     if (SLACK_LEADS_URL) {
       const text =
         `*New Circuit application: ${name}*${member === 'Yes' ? ' (PVC member, priority)' : ''}\n` +
+        `Revenue: ${revenue}\n` +
         `${doing}\n` +
         `*Wants to hear about:* ${[...stops, ...popups].join(', ') || 'not specified'}\n` +
+        `${popupIdea ? `*Pop-up idea:* ${popupIdea}\n` : ''}` +
         `*Source:* ${source}${tag && tag !== source ? ` (${tag})` : ''}` +
         `${typeof page?.url === 'string' ? `\n<${page.url}|Notion entry>` : ''}`;
       waitUntil(postWebhook(SLACK_LEADS_URL, text).catch(() => {}));

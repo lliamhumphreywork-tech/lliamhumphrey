@@ -51,8 +51,8 @@ export const GET: APIRoute = async ({ request }) => {
       const p = pg.properties;
       return {
         id: pg.id, name: getTitle(p, 'Name'), email: getEmail(p, 'Email'), whatsapp: getPhone(p, 'WhatsApp'),
-        instagram: getText(p, 'Instagram'), doing: getText(p, 'What they do'), about: getText(p, 'About them'),
-        member: getSelect(p, 'PVC member'), stops: getMulti(p, 'Stops'), popups: getMulti(p, 'Pop-ups'),
+        instagram: getText(p, 'Instagram'), doing: getText(p, 'What they do'), about: getText(p, 'About them'), popupIdea: getText(p, 'Pop-up ideas'),
+        member: getSelect(p, 'PVC member'), revenue: getSelect(p, 'Revenue band'), stops: getMulti(p, 'Stops'), popups: getMulti(p, 'Pop-ups'),
         source: getSelect(p, 'Source') || 'Website', sourceTag: getText(p, 'Source tag'),
         status: getSelect(p, 'Status') || 'Waitlist', notes: getText(p, 'Notes'), submitted: pg.created_time,
       };

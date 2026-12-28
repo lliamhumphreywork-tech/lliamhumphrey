@@ -1307,7 +1307,9 @@ function postBriefToSlack(btn) {
     headers: { [AUTH_NAME]: AUTH_VALUE },
   }).then(function(r) {
     if (!r.ok) throw new Error('API error ' + r.status);
-    document.getElementById('brief-slack-status').textContent = 'Posted to Slack';
+    return r.json();
+  }).then(function(d) {
+    document.getElementById('brief-slack-status').textContent = d && d.posted === false ? 'Already posted to Slack today' : 'Posted to Slack';
     btn.disabled = false;
   }).catch(function(e) {
     document.getElementById('brief-slack-status').textContent = 'Failed: ' + e.message;

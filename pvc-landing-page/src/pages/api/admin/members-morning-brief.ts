@@ -1,11 +1,12 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
-import { put, head } from '@vercel/blob';
 import { notionQuery, getTitle, getText, getSelect } from '../../../lib/notion';
 import { postWebhook } from '../../../lib/slack';
 import { matchMI, toMIRow } from '../../../lib/mi-match';
 import { computeRenewals, type RenewalMember, type FinanceEntry } from '../../../lib/renewals';
 import { saToday } from '../../../lib/seal-dates';
+import { lastBriefDay, setBriefDay } from '../../../lib/brief-state';
+import { decidePost, type BriefKind } from '../../../lib/brief-rules';
 
 const NOTION_CRM_DB     = '872bd20eee31468f91bed1cd472e157a';
 const NOTION_MEMBERS_DB = import.meta.env.NOTION_MEMBERS_DB_ID ?? 'd7f078c6-fd75-4feb-aba1-6d5d41d5c956';
@@ -154,7 +155,7 @@ async function run(post = true) {
 
   const priority = derivePriority(apps, pending, renewals, atRisk);
 
-  const dateStr = today.toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dateStr = new Date(saToday() + 'T12:00:00Z').toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const lines: string[] = [];
   lines.push(`📊 *PVC Morning Brief — ${dateStr}*`);
 
@@ -215,35 +216,35 @@ async function run(post = true) {
   return { apps, pending, renewals, atRisk, priority };
 }
 
-// POST = "send the brief" (button or Susan): always posts to Slack.
-// GET = read the brief. The admin Home tab loads it on every open, so a GET posts at most ONCE a day (South Africa time),
-// and the scheduled cron GET always posts. Whichever posts first today marks the day, so refreshing never repeats it.
-const DAY_KEY = 'state/morning-brief-last-post.txt';
-const saDay = () => new Date(Date.now() + 2 * 3600_000).toISOString().slice(0, 10);
-async function postedToday(): Promise<boolean> {
-  try { const info = await head(DAY_KEY).catch(() => null); if (!info) return false; return (await (await fetch(info.url + '?t=' + Date.now())).text()).trim() === saDay(); } catch { return false; }
-}
-async function markPosted() {
-  try { await put(DAY_KEY, saDay(), { access: 'public', addRandomSuffix: false, allowOverwrite: true, contentType: 'text/plain' }); } catch { /* non-fatal */ }
-}
-const isCronReq = (request: Request) => request.headers.get('x-vercel-cron') === '1' || (!!import.meta.env.CRON_SECRET && request.headers.get('authorization') === `Bearer ${import.meta.env.CRON_SECRET}`);
+// Who may post to Slack:
+//  - the scheduled daily job (GET with the cron secret): once a day
+//  - the "Post to Slack" button or the Susan tab (POST): once a day, unless { force: true } is sent
+//  - an admin opening the Home tab (GET): never. It only reads the brief.
+// "Once a day" is South African time, remembered in a Notion page (lib/brief-state.ts).
+const isCronReq = (request: Request) => !!import.meta.env.CRON_SECRET && request.headers.get('authorization') === `Bearer ${import.meta.env.CRON_SECRET}`;
 
-async function handle(request: Request, post: boolean) {
+async function handle(request: Request, kind: BriefKind, force = false) {
   const isAdmin = ADMIN_KEY && request.headers.get('x-admin-key') === ADMIN_KEY;
-  if (!isCronReq(request) && !isAdmin) {
+  if (kind !== 'cron' && !isAdmin) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
   }
   try {
-    if (post) await markPosted();
-    const result = await run(post);
-    return new Response(JSON.stringify({ ok: true, ...result }), { headers: { 'Content-Type': 'application/json' } });
+    const today = saToday();
+    const decision = decidePost(kind, kind === 'view' ? today : await lastBriefDay(), today, force);
+    if (decision.post) await setBriefDay(today); // mark first, so a second request can't slip in behind this one
+    const result = await run(decision.post);
+    return new Response(JSON.stringify({ ok: true, posted: decision.post, ...(decision.post ? {} : { skipped: decision.reason }), ...result }), { headers: { 'Content-Type': 'application/json' } });
   } catch (e: any) {
     console.error('[members-morning-brief] Error:', e.message);
     return new Response(JSON.stringify({ ok: false, error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });
   }
 }
 
-export const POST: APIRoute = async ({ request }) => handle(request, true);
+export const POST: APIRoute = async ({ request }) => {
+  let force = false;
+  try { force = (await request.clone().json())?.force === true; } catch { /* no body */ }
+  return handle(request, 'manual', force);
+};
 export const GET: APIRoute = async ({ request }) => {
   // Admin check: ?renewalDays=120 lists renewals in a wider window. Read-only, never posts, and shows errors instead of hiding them.
   const rd = Number(new URL(request.url).searchParams.get('renewalDays'));
@@ -256,6 +257,5 @@ export const GET: APIRoute = async ({ request }) => {
       return new Response(JSON.stringify({ ok: false, error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });
     }
   }
-  const post = isCronReq(request) || !(await postedToday());
-  return handle(request, post);
+  return handle(request, isCronReq(request) ? 'cron' : 'view');
 };

@@ -3,6 +3,9 @@ import type { APIRoute } from 'astro';
 import { put, head } from '@vercel/blob';
 import { notionQuery, getTitle, getText, getSelect } from '../../../lib/notion';
 import { postWebhook } from '../../../lib/slack';
+import { matchMI, toMIRow } from '../../../lib/mi-match';
+import { computeRenewals, type RenewalMember, type FinanceEntry } from '../../../lib/renewals';
+import { saToday } from '../../../lib/seal-dates';
 
 const NOTION_CRM_DB     = '872bd20eee31468f91bed1cd472e157a';
 const NOTION_MEMBERS_DB = import.meta.env.NOTION_MEMBERS_DB_ID ?? 'd7f078c6-fd75-4feb-aba1-6d5d41d5c956';
@@ -62,29 +65,41 @@ async function getPendingDecisions(today: Date) {
   });
 }
 
-// 3. Renewal watch: Members DB, since + 120 days within next 30 days
-async function getRenewalWatch(today: Date) {
-  const pages = await notionQuery(NOTION_MEMBERS_DB, {
-    property: 'Status', select: { equals: 'Active' },
+// 3. Renewal watch. CRM "Renewal" date first; otherwise last membership payment plus the plan length
+// (monthly 1 month, quarterly 3 months). Rules live in lib/renewals.ts.
+async function getRenewalWatch(_today: Date, windowDays = RENEWAL_WINDOW_DAYS) {
+  const FINANCE_DB = import.meta.env.NOTION_FINANCE_DB_ID ?? '';
+  const [crm, mi, fin] = await Promise.all([
+    // Active members by CRM status. Some real members (e.g. a new monthly payer) have no Member type yet.
+    notionQuery(NOTION_CRM_DB, { or: [
+      { property: 'Status', select: { equals: 'Membership Activated' } },
+      { property: 'Status', select: { equals: 'Member' } },
+      { property: 'Status', select: { equals: 'Founding Member' } },
+    ] }),
+    notionQuery(NOTION_MEMBERS_DB),
+    FINANCE_DB ? notionQuery(FINANCE_DB, { property: 'Status', select: { equals: 'Complete' } }) : Promise.resolve([]),
+  ]);
+  const miRows = mi.map(toMIRow);
+  const SKIP_TYPES = ['Former', 'Team or Partner', 'Outstanding']; // overdue or non-paying members have no renewal to chase
+  const members: RenewalMember[] = crm.filter((pg: any) => !SKIP_TYPES.includes(pg.properties?.['Member type']?.select?.name ?? '')).map((pg: any) => {
+    const p = pg.properties;
+    const name = getTitle(p, 'Name');
+    const email = p['Email']?.email ?? '';
+    const { row } = matchMI(miRows, [pg.id], name, email);
+    const miPage = row ? mi.find((x: any) => x.id === row.id) : null;
+    return {
+      name, email,
+      tier: miPage ? getSelect(miPage.properties, 'Tier') : '',
+      crmRenewal: p['Renewal']?.date?.start?.slice(0, 10) ?? '',
+      crmPaymentDate: p['Payment Date']?.date?.start?.slice(0, 10) ?? '',
+      rate: miPage ? getText(miPage.properties, 'Rate') : '',
+    };
   });
-  const watch: any[] = [];
-  for (const pg of pages) {
-    const p     = pg.properties;
-    const since = p['Member Since']?.date?.start ?? p['Date']?.date?.start ?? '';
-    if (!since) continue;
-    const sinceDate  = new Date(since); sinceDate.setHours(0, 0, 0, 0);
-    const renewal    = new Date(sinceDate.getTime() + MEMBERSHIP_DAYS * 86400000);
-    const daysLeft   = daysBetween(today, renewal);
-    if (daysLeft >= 0 && daysLeft <= RENEWAL_WINDOW_DAYS) {
-      watch.push({
-        name:     getTitle(p, 'Member') || getTitle(p, 'Name') || getTitle(p, 'Full Name'),
-        tier:     getSelect(p, 'Tier') || getSelect(p, 'Ticket'),
-        renewal:  renewal.toISOString().split('T')[0],
-        daysLeft,
-      });
-    }
-  }
-  return watch.sort((a, b) => a.daysLeft - b.daysLeft);
+  const finance: FinanceEntry[] = fin.map((pg: any) => {
+    const p = pg.properties;
+    return { email: p['Email']?.email ?? '', date: p['Date']?.date?.start?.slice(0, 10) ?? '', item: getText(p, 'Item'), category: p['Category']?.select?.name ?? '' };
+  }).filter((f: FinanceEntry) => !/(test)/i.test(f.item) );
+  return computeRenewals(members, finance, saToday(), windowDays);
 }
 
 // 4. At-risk members: active, no check-in for 60+ days
@@ -230,6 +245,17 @@ async function handle(request: Request, post: boolean) {
 
 export const POST: APIRoute = async ({ request }) => handle(request, true);
 export const GET: APIRoute = async ({ request }) => {
+  // Admin check: ?renewalDays=120 lists renewals in a wider window. Read-only, never posts, and shows errors instead of hiding them.
+  const rd = Number(new URL(request.url).searchParams.get('renewalDays'));
+  if (rd > 0 && rd <= 365) {
+    if (!(ADMIN_KEY && request.headers.get('x-admin-key') === ADMIN_KEY)) return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+    try {
+      const renewals = await getRenewalWatch(new Date(), Math.floor(rd));
+      return new Response(JSON.stringify({ ok: true, today: saToday(), windowDays: Math.floor(rd), renewals }), { headers: { 'Content-Type': 'application/json' } });
+    } catch (e: any) {
+      return new Response(JSON.stringify({ ok: false, error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+    }
+  }
   const post = isCronReq(request) || !(await postedToday());
   return handle(request, post);
 };

@@ -16,7 +16,7 @@ const DRY_RUN = (import.meta.env.CIRCUIT_DRY_RUN ?? process.env.CIRCUIT_DRY_RUN)
 
 // Must match the select options in the Notion database exactly.
 const STOPS  = ['Johannesburg (March)', 'Drakensberg (June)', 'Safari (Oct/Nov)', 'All of them'];
-const REVENUE = ['Pre-revenue', 'Under R20k a month', 'R20k to R50k a month', 'R50k to R250k a month', 'R250k to R1m a month', 'R1m+ a month'];
+const REVENUE = ['R0 – R20k/month', 'R20k – R50k/month', 'R50k – R100k/month', 'R100k – R250k/month', 'R250k – R500k/month', 'R500k+/month'];
 const POPUPS = ['Run club', 'Paddle and coffee', 'Cape Town pop-up'];
 const MEMBER = ['Yes', 'No'];
 

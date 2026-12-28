@@ -31,9 +31,9 @@ async function traffic() {
     const [all, week, started, startedWeek, bySrc] = await Promise.all([
       hogql(`SELECT count(DISTINCT distinct_id) FROM events WHERE event='$pageview' AND ${HOST} AND properties.$pathname = '/circuit'`),
       hogql(`SELECT count(DISTINCT distinct_id) FROM events WHERE event='$pageview' AND ${HOST} AND properties.$pathname = '/circuit' AND timestamp > now() - INTERVAL 7 DAY`),
-      hogql(`SELECT count(DISTINCT distinct_id) FROM events WHERE event='circuit_form_started'`),
-      hogql(`SELECT count(DISTINCT distinct_id) FROM events WHERE event='circuit_form_started' AND timestamp > now() - INTERVAL 7 DAY`),
-      hogql(`SELECT coalesce(nullIf(toString(properties.source), ''), 'none') AS s, count(DISTINCT distinct_id) FROM events WHERE event='circuit_page_viewed' GROUP BY s ORDER BY 2 DESC LIMIT 8`),
+      hogql(`SELECT count(DISTINCT distinct_id) FROM events WHERE event='circuit_form_started' AND ${HOST}`),
+      hogql(`SELECT count(DISTINCT distinct_id) FROM events WHERE event='circuit_form_started' AND ${HOST} AND timestamp > now() - INTERVAL 7 DAY`),
+      hogql(`SELECT coalesce(nullIf(toString(properties.source), ''), 'none') AS s, count(DISTINCT distinct_id) FROM events WHERE event='circuit_page_viewed' AND ${HOST} GROUP BY s ORDER BY 2 DESC LIMIT 8`),
     ]);
     return {
       visitors: Number(all[0]?.[0] ?? 0), visitors7: Number(week[0]?.[0] ?? 0),

@@ -69,6 +69,18 @@ h2 { font-family: var(--g); font-weight: 700; letter-spacing: -.02em; line-heigh
 .stop.photo .stop-month { color: rgba(244,241,238,.9); }
 .stop.photo .stop-num { color: #E3B4D6; }
 
+/* Headliners: full-width poster banners */
+.stops { grid-template-columns: 1fr; gap: 20px; }
+.stop.photo { min-height: clamp(380px, 52vw, 540px); padding: clamp(24px, 4vw, 48px); background-size: 108%; transition: background-size 1.2s cubic-bezier(.16,1,.3,1); justify-content: space-between; align-items: stretch; }
+.stop.photo:hover { background-size: 116%; }
+.stop.photo > div { display: contents; }
+.stop.photo .stop-num { position: absolute; top: clamp(24px, 4vw, 48px); left: clamp(24px, 4vw, 48px); font-size: 13px; letter-spacing: .3em; }
+.stop.photo .stop-month { position: absolute; top: clamp(18px, 3vw, 40px); right: clamp(24px, 4vw, 48px); margin: 0; font-size: clamp(40px, 9vw, 120px); font-weight: 800; letter-spacing: -.03em; line-height: .9; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1.5px rgba(244,241,238,.7); text-align: right; }
+.stop.photo .stop-month.long { font-size: clamp(30px, 6vw, 80px); line-height: 1; }
+.stop.photo .stop-name { position: static; margin-top: auto; font-size: clamp(30px, 4.8vw, 66px); font-weight: 800; letter-spacing: -.05em; line-height: .9; text-shadow: 0 4px 40px rgba(0,0,0,.45); }
+.stop.photo .stop-note { margin-top: 18px; display: flex; align-items: center; gap: 14px; font-size: 14px; }
+.stop.photo .stop-note::before { content: ""; width: 36px; height: 1px; background: var(--lavender); }
+
 /* Scroll reveals (same easing and stagger as the main site). Only hide when JS is running. */
 .js .rv { opacity: 0; transform: translateY(18px); transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); }
 .js .rv.in { opacity: 1; transform: none; }
@@ -148,8 +160,12 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
 
 @media (max-width: 820px) {
   .stops, .access { grid-template-columns: 1fr; }
-  .stop-name { font-size: 30px; }
-  .stop { min-height: 0; }
+  .stop.photo { min-height: 420px; background-size: cover; }
+  .stop.photo .stop-name { font-size: 26px; }
+  .stop.photo .stop-month { font-size: 34px; }
+  .stop.photo .stop-month.long { font-size: 28px; }
+  .stop.photo .stop-num { top: 30px; }
+  .stop.photo:hover { background-size: cover; }
   .pop-grid { grid-template-columns: 1fr; gap: 14px; }
   .pop-card, .pop-card:nth-child(2) { aspect-ratio: 4 / 3; margin-top: 0; }
   .pop-card img { filter: none; }
@@ -186,7 +202,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
   <div class="wrap">
     <p class="eyebrow">2027 Experiences</p>
     <h1>The 2027<br><em>Circuit.</em></h1>
-    <p class="lead">A year of rooms for founders who are already in motion. Three headliners, with smaller pop-ups in between.</p>
+    <p class="lead">A year of rooms for Africa's most ambitious founders. Three headliners, with smaller pop-ups in between.</p>
     <div class="hero-actions">
       <a class="btn plum" href="#apply">Join the list</a>
       <span class="hero-note">By application. Priority access for members.</span>
@@ -202,7 +218,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     <div class="stops">
       <div class="stop photo" style="--img:url(/images/circuit/johannesburg.jpg)"><div><span class="stop-num">01</span><p class="stop-month">March</p><p class="stop-name">Johannesburg</p></div><p class="stop-note">Details to the list first.</p></div>
       <div class="stop photo" style="--img:url(/images/circuit/drakensberg.jpg)"><div><span class="stop-num">02</span><p class="stop-month">June</p><p class="stop-name">Drakensberg</p></div><p class="stop-note">Details to the list first.</p></div>
-      <div class="stop photo" style="--img:url(/images/circuit/safari.jpg)"><div><span class="stop-num">03</span><p class="stop-month">October / November</p><p class="stop-name">Safari</p></div><p class="stop-note">Details to the list first.</p></div>
+      <div class="stop photo" style="--img:url(/images/circuit/safari.jpg)"><div><span class="stop-num">03</span><p class="stop-month long">Oct / Nov</p><p class="stop-name">Safari</p></div><p class="stop-note">Details to the list first.</p></div>
     </div>
   </div>
 </section>
@@ -264,14 +280,14 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
           </div>
 
           <div class="f">
-            <span class="lbl" id="revLbl">Roughly what does your business make a month? *</span>
+            <span class="lbl" id="revLbl">Where are you at right now? *</span>
             <div class="tiles" role="group" aria-labelledby="revLbl" id="revTiles">
-              <button type="button" class="tile" data-v="Pre-revenue" aria-pressed="false"><span>Pre-revenue</span></button>
-              <button type="button" class="tile" data-v="Under R20k a month" aria-pressed="false"><span>Under R20k</span></button>
-              <button type="button" class="tile" data-v="R20k to R50k a month" aria-pressed="false"><span>R20k to R50k</span></button>
-              <button type="button" class="tile" data-v="R50k to R250k a month" aria-pressed="false"><span>R50k to R250k</span></button>
-              <button type="button" class="tile" data-v="R250k to R1m a month" aria-pressed="false"><span>R250k to R1m</span></button>
-              <button type="button" class="tile" data-v="R1m+ a month" aria-pressed="false"><span>R1m+</span></button>
+              <button type="button" class="tile" data-v="R0 – R20k/month" aria-pressed="false"><span>R0 – R20k<small>/month</small></span></button>
+              <button type="button" class="tile" data-v="R20k – R50k/month" aria-pressed="false"><span>R20k – R50k<small>/month</small></span></button>
+              <button type="button" class="tile" data-v="R50k – R100k/month" aria-pressed="false"><span>R50k – R100k<small>/month</small></span></button>
+              <button type="button" class="tile" data-v="R100k – R250k/month" aria-pressed="false"><span>R100k – R250k<small>/month</small></span></button>
+              <button type="button" class="tile" data-v="R250k – R500k/month" aria-pressed="false"><span>R250k – R500k<small>/month</small></span></button>
+              <button type="button" class="tile" data-v="R500k+/month" aria-pressed="false"><span>R500k+<small>/month</small></span></button>
             </div>
             <p class="hint">Helps us keep each room the right fit. Kept private.</p>
           </div>
@@ -333,6 +349,12 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     function track(ev, props) { if (window.posthog && window.posthog.capture) window.posthog.capture(ev, Object.assign({ source: src || 'none' }, props || {})); }
     function markStarted() { if (!started) { started = true; track('circuit_form_started'); } }
 
+    document.addEventListener('click', function(e) {
+      var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+      var h = a.getAttribute('href');
+      if (h === '#apply' || h === '#popIdea') track('circuit_cta_clicked', { target: h.slice(1), location: a.closest('.top') ? 'header' : a.closest('.hero') ? 'hero' : a.closest('.pop') ? 'popups' : 'page' });
+    });
+
     function toggle(group, single) {
       group.addEventListener('click', function(e) {
         var b = e.target.closest('.tile'); if (!b) return;
@@ -370,7 +392,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
       }).then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); })
       .then(function(res) {
         if (!res.ok) throw new Error(res.d.error || 'Something went wrong. Please try again.');
-        track('circuit_application_submitted', { member: member, revenue: revenue, stops: st, popups: po });
+        track('circuit_application_submitted', { member: member, revenue: revenue, stops: st, popups: po, has_popup_idea: !!popupIdea, headliner_count: st.length, popup_count: po.length });
         document.getElementById('formBody').style.display = 'none';
         if (member === 'Yes') { document.getElementById('doneTitle').textContent = "You're at the front."; document.getElementById('doneText').textContent = "Members get the details inside the community first, plus priority access."; }
         document.getElementById('done').classList.add('on');

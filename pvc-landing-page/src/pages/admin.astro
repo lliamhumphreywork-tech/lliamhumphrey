@@ -265,6 +265,66 @@ const ADMIN_KEY = import.meta.env.ADMIN_KEY ?? '';
     }
     .subtab-btn:hover { border-color: var(--navy); color: var(--navy); }
     .subtab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+/* Member live map */
+.lm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; align-items: start; }
+.lm-card { background: #fff; border: 1px solid var(--border-l, #eedde8); border-radius: 16px; padding: 22px 22px 14px; min-width: 0; }
+.lm-card.attn { border-color: #f3c9c9; }
+.lm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lm-name { font-size: 17px; font-weight: 700; color: #1a1118; letter-spacing: -.01em; }
+.lm-plan { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding: 4px 9px; border-radius: 99px; background: #f5ebf2; color: #7B2D6E; white-space: nowrap; }
+.lm-stage { font-size: 12px; color: #555; margin-top: 4px; }
+.lm-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; min-height: 4px; }
+.lm-flag { font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 99px; background: #fff1f1; color: #b42318; border: 1px solid #f5d0d0; }
+.lm-flag.soft { background: #fff8e8; color: #8a5a00; border-color: #f2e0b3; }
+.lm-facts { margin-top: 14px; display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid #f3e9ef; border-bottom: 1px solid #f3e9ef; }
+.lm-fact span { display: block; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #8a7a86; margin-bottom: 2px; }
+.lm-fact b { font-weight: 500; font-size: 13px; color: #1a1118; line-height: 1.4; }
+.lm-fact b.muted { color: #9a8c96; font-weight: 400; }
+.lm-fact i { font-style: normal; color: #6b5d68; font-size: 12px; display: block; margin-top: 1px; }
+.lm-fact b + i.inline, .lm-fact i.inline { display: inline; }
+
+/* The timeline */
+.lm-line { margin: 18px 0 6px; }
+.lm-row { display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; position: relative; }
+.lm-rail { position: relative; display: flex; justify-content: center; }
+.lm-rail::after { content: ""; position: absolute; top: 24px; bottom: -2px; left: 50%; width: 0; border-left: 2px dashed #d9ccd5; transform: translateX(-1px); }
+.lm-row.g .lm-rail::after { border-left: 3px solid #22a55a; border-radius: 2px; transform: translateX(-1.5px); }
+.lm-row:last-child .lm-rail::after { display: none; }
+.lm-dot { width: 22px; height: 22px; border-radius: 50%; margin-top: 2px; background: #fff; border: 2px solid #cdbfc9; position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; }
+.lm-row.done .lm-dot { background: #22a55a; border-color: #22a55a; }
+.lm-row.done .lm-dot::before { content: "\2713"; }
+.lm-row.overdue .lm-dot { border-color: #e5484d; background: #fff1f1; color: #e5484d; }
+.lm-row.overdue .lm-dot::before { content: "!"; }
+.lm-row.next .lm-dot { box-shadow: 0 0 0 5px rgba(34,165,90,.18); }
+.lm-row.next.upcoming .lm-dot { border-color: #22a55a; background: #fff; }
+.lm-row.paid .lm-dot { background: #2d0f29; border-color: #2d0f29; }
+.lm-row.paid .lm-dot::before { content: "R"; font-size: 11px; }
+.lm-row.victory .lm-dot::before { content: "\2605"; font-size: 12px; }
+.lm-row.victory.upcoming .lm-dot { color: #7B2D6E; border-color: #7B2D6E; }
+.lm-row.victory.done .lm-dot { color: #fff; }
+.lm-row.renewal .lm-dot { border-radius: 5px; transform: rotate(45deg) scale(.78); border-color: #7B2D6E; background: #7B2D6E; }
+.lm-row.renewal .lm-dot::before { content: ""; }
+.lm-body { padding: 0 0 20px; min-width: 0; }
+.lm-date { font-size: 12px; font-weight: 700; color: #1a1118; }
+.lm-label { font-size: 13px; color: #3a2f37; line-height: 1.35; margin-top: 1px; }
+.lm-sub { font-size: 11px; color: #8a7a86; margin-top: 2px; }
+.lm-row.overdue .lm-sub { color: #c0392b; font-weight: 600; }
+.lm-row.done .lm-label { color: #6b5d68; }
+.lm-row.next .lm-body { background: #f1fbf5; border-radius: 10px; padding: 8px 10px 10px; margin: -6px 0 12px -6px; }
+.lm-tag { display: inline-block; font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; background: #22a55a; color: #fff; padding: 2px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
+.lm-row.today .lm-dot { width: 12px; height: 12px; margin-top: 7px; background: #7B2D6E; border-color: #7B2D6E; }
+.lm-row.today .lm-dot::before { content: ""; }
+.lm-row.today .lm-body { padding-bottom: 14px; }
+.lm-row.today .lm-date { color: #7B2D6E; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.lm-row.today .lm-label, .lm-row.today .lm-sub { display: none; }
+.lm-notes { border-top: 1px solid #f3e9ef; padding: 10px 0 6px; font-size: 12px; color: #555; }
+.lm-notes summary { cursor: pointer; font-weight: 600; color: #7B2D6E; font-size: 12px; }
+.lm-notes p { margin-top: 8px; line-height: 1.5; }
+.lm-drift { margin-top: 8px; font-size: 11px; color: #8a5a00; background: #fff8e8; border-radius: 8px; padding: 6px 9px; }
+.lm-legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #555; margin: -8px 0 20px; }
+.lm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lm-legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+@media (max-width: 640px) { .lm-grid { grid-template-columns: 1fr; } .lm-card { padding: 18px 16px 10px; } }
     .subtab-panel { display: none; }
     .subtab-panel.active { display: block; }
 
@@ -2153,14 +2213,96 @@ function renderEvents(d) {
 }
 
 // ── Members ──
+// Member live map renderer. Needs esc() and statCard() from the admin page.
+function lmFmt(iso, withYear) {
+  if (!iso) return '';
+  return new Date(iso.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: withYear ? 'numeric' : undefined, timeZone: 'UTC' });
+}
+function lmRel(n) {
+  if (n === 0) return 'today';
+  if (n === 1) return 'tomorrow';
+  if (n === -1) return '1 day overdue';
+  return n > 0 ? 'in ' + n + ' days' : Math.abs(n) + ' days overdue';
+}
+function lmAgo(iso, today) {
+  if (!iso) return '';
+  var n = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(iso.slice(0, 10) + 'T00:00:00Z')) / 864e5);
+  return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago';
+}
+function lmRow(n, i, greenThrough) {
+  var cls = ['lm-row', n.kind, n.state, i < greenThrough ? 'g' : '', n.isNext ? 'next' : ''].join(' ');
+  if (n.kind === 'today') return '<div class="' + cls + '"><div class="lm-rail"><span class="lm-dot"></span></div><div class="lm-body"><div class="lm-date">Today &middot; ' + esc(lmFmt(n.date)) + '</div></div></div>';
+  var sub = n.kind === 'paid' ? 'Day 0' : n.state === 'done' ? 'Done' : lmRel(n.daysAway);
+  var date = lmFmt(n.date, n.kind === 'renewal' || n.kind === 'paid');
+  return '<div class="' + cls + '"><div class="lm-rail"><span class="lm-dot"></span></div><div class="lm-body">' +
+    '<div class="lm-date">' + esc(date) + (n.isNext ? '<span class="lm-tag">Next</span>' : '') + '</div>' +
+    '<div class="lm-label">' + esc(n.label) + '</div><div class="lm-sub">' + esc(sub) + '</div></div></div>';
+}
+function lmCard(m, today) {
+  var mp = m.map;
+  var d90 = mp.nodes.filter(function(n) { return n.kind === 'victory'; })[0];
+  var flags = mp.flags.map(function(f) { return '<span class="lm-flag' + (/^Quiet|^No activity/.test(f) ? ' soft' : '') + '">' + esc(f) + '</span>'; }).join('');
+  var seal = m.sealedGoal
+    ? '<b>' + esc(m.sealedGoal) + '</b><i>' + (m.sealedOn ? 'Sealed ' + esc(lmFmt(m.sealedOn)) + ' &middot; ' : '') + 'opens ' + esc(lmFmt(d90 && d90.date)) + (m.sealResult ? ' &middot; ' + esc(m.sealResult) : '') + '</i>'
+    : '<b class="muted">Not sealed yet</b><i>Day 90 falls on ' + esc(lmFmt(d90 && d90.date)) + '</i>';
+  var last = m.lastActivity ? '<b>' + esc(lmAgo(m.lastActivity, today)) + '</b> <i class="inline">' + esc(lmFmt(m.lastActivity)) + '</i>' : '<b class="muted">Nothing logged</b>';
+  return '<div class="lm-card' + (mp.flags.length ? ' attn' : '') + '">' +
+    '<div class="lm-head"><div class="lm-name">' + esc(m.name) + '</div><span class="lm-plan">' + esc(m.plan) + '</span></div>' +
+    '<div class="lm-stage">Day ' + mp.day + ' &middot; ' + esc(mp.stage) + '</div>' +
+    '<div class="lm-flags">' + flags + '</div>' +
+    '<div class="lm-facts">' +
+      '<div class="lm-fact"><span>Sealed 90-day victory</span>' + seal + '</div>' +
+      '<div class="lm-fact"><span>12-month goal</span>' + (m.goal12 ? '<b>' + esc(m.goal12) + '</b>' : '<b class="muted">Not on record</b>') + '</div>' +
+      '<div class="lm-fact"><span>Last activity</span>' + last + '</div>' +
+    '</div>' +
+    '<div class="lm-line">' + mp.nodes.map(function(n, i) { return lmRow(n, i, mp.greenThrough); }).join('') + '</div>' +
+    (m.drift ? '<div class="lm-drift">Notion shows a different next check-in or flag for ' + esc(m.name) + '. Check the Member Intelligence row.</div>' : '') +
+    (m.notes ? '<details class="lm-notes"><summary>Notes and gaps</summary><p>' + esc(m.notes) + '</p></details>' : '') +
+  '</div>';
+}
+function lmHtml(data) {
+  var today = data.today, ms = data.members.slice();
+  ms.sort(function(a, b) {
+    var d = b.map.flags.length - a.map.flags.length; if (d) return d;
+    return (a.map.nextKey || '9').localeCompare(b.map.nextKey || '9');
+  });
+  var overdue = ms.filter(function(m) { return m.map.flags.indexOf('Check-in overdue') >= 0; }).length;
+  var attn = ms.filter(function(m) { return m.map.flags.length; }).length;
+  var soon = ms.filter(function(m) { return m.renewal && Math.round((Date.parse(m.renewal.slice(0, 10) + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 864e5) <= 30 && m.renewal.slice(0, 10) >= today; }).length;
+  return '<div class="stat-grid">' + statCard('On the map', ms.length, 'Paying members with a plan') + statCard('Need attention', attn, 'At least one flag') + statCard('Check-ins overdue', overdue, 'Do these first') + statCard('Renewing in 30 days', soon, 'Recap and renewal talk') + '</div>' +
+    '<div class="lm-legend"><span><i style="background:#22a55a"></i>Done, and the green line shows how far they have got</span><span><i style="background:#fff;border:2px solid #e5484d"></i>Overdue</span><span><i style="background:#fff;border:2px solid #cdbfc9"></i>Coming up</span><span><i style="background:#7B2D6E;border-radius:3px;transform:rotate(45deg) scale(.8)"></i>Renewal</span></div>' +
+    '<div class="lm-grid">' + ms.map(function(m) { return lmCard(m, today); }).join('') + '</div>';
+}
+
+var memSub = 'map';   // Members tab opens on the live map
+function lmTabs() {
+  var b = function(v, l) { return '<button class="subtab-btn' + (memSub === v ? ' active' : '') + '" onclick="lmSwitch(\'' + v + '\')">' + l + '</button>'; };
+  return '<div class="subtab-row" style="margin-bottom:16px">' + b('map', 'Live map') + b('directory', 'Directory') + '</div>';
+}
+function lmSwitch(sub) {
+  memSub = sub;
+  if (sub === 'map') renderMembersTab([], 'map', '');
+  else if (appData.members) renderMembersTab(appData.members, 'directory', '');
+  else loadMembers();
+}
+function loadLiveMap() {
+  var wrap = document.getElementById('lm-wrap'); if (!wrap) return;
+  wrap.innerHTML = '<div class="spinner"></div>';
+  api('/api/admin/members-livemap').then(function(d) {
+    var w = document.getElementById('lm-wrap'); if (!w) return;
+    w.innerHTML = d.members.length ? lmHtml(d) : '<div class="empty-state"><p>No paying members on the map yet. Set a Plan on a member in Member Intelligence to add them.</p></div>';
+  }).catch(function(e) {
+    var w = document.getElementById('lm-wrap'); if (w) w.innerHTML = '<div class="empty-state"><p>' + esc(e.message) + '</p></div>';
+  });
+}
 function loadMembers() {
   var el = document.getElementById('tab-members');
-  el.innerHTML = '<div class="spinner"></div>';
+  if (memSub === 'map') renderMembersTab([], 'map', ''); else el.innerHTML = '<div class="spinner"></div>';
   api('/api/admin/members').then(function(members) {
     appData.members = members;
     appData.membersMap = {};
     members.forEach(function(m) { appData.membersMap[m.id] = m; });
-    renderMembersTab(members, 'directory', '');
+    if (memSub !== 'map') renderMembersTab(members, 'directory', '');
   }).catch(function(e) {
     el.innerHTML = '<div class="empty-state"><p>' + esc(e.message) + '</p></div>';
   });
@@ -2168,6 +2310,11 @@ function loadMembers() {
 
 function renderMembersTab(members, subtab, q) {
   var el = document.getElementById('tab-members');
+  if (subtab === 'map') {
+    el.innerHTML = '<div class="page-title">Members</div><div class="page-sub">What happens when, for every paying member. Read from Member Intelligence. <button class="refresh-btn" onclick="loadLiveMap()">Refresh</button></div>' + lmTabs() + '<div id="lm-wrap"></div>';
+    loadLiveMap();
+    return;
+  }
   // Directory subtab
   var filtered = q ? members.filter(function(m) {
     return (m.n + ' ' + m.b + ' ' + m.e).toLowerCase().includes(q.toLowerCase());
@@ -2191,7 +2338,7 @@ function renderMembersTab(members, subtab, q) {
 
   el.innerHTML =
     '<div class="page-title">Members</div>' +
-    '<div class="page-sub">Everyone in the club and how they are paying</div>' +
+    '<div class="page-sub">Everyone in the club and how they are paying</div>' + lmTabs() +
     (function() {
       var by = function(st) { return members.filter(function(m) { return m.status === st; }).length; };
       var stalled = members.filter(function(m) { return !m.checkin; }).length;

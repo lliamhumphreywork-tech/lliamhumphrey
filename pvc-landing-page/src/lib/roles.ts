@@ -45,6 +45,7 @@ export const ROLE_API: Record<Exclude<Role, 'owner'>, Rule[]> = {
   ops: [
     { methods: RW, prefix: '/api/admin/applicants' },
     { methods: RW, prefix: '/api/admin/members' },
+    { methods: GET, prefix: '/api/admin/members-livemap' },
     { methods: ['PATCH', 'POST'], prefix: '/api/admin/update' },
     { methods: ['POST'], prefix: '/api/admin/mark-booked' },
     { methods: ['POST'], prefix: '/api/admin/mark-intro-sent' },

@@ -8,7 +8,7 @@ const PH_KEY = import.meta.env.PUBLIC_POSTHOG_KEY ?? '';
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>The 2027 Circuit · Private Victories Club</title>
-<meta name="description" content="The 2027 Circuit by Private Victories Club: three headliners and pop-ups in between. By application, with priority access for members." />
+<meta name="description" content="The 2027 Circuit by Private Victories Club. First up: PVC's Joburg weekend, Friday 19 to Sunday 21 March 2027. By application, with priority access for members." />
 <script define:vars={{ PH_KEY }} is:inline>window.__PVC_PH_KEY = PH_KEY;</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -97,6 +97,18 @@ h2 { font-family: var(--g); font-weight: 700; letter-spacing: -.02em; line-heigh
 .back-link[hidden] { display: none; }
 @media (max-width: 640px) { .nav .btn.plum { flex: 1; } #revTiles { grid-template-columns: 1fr 1fr; } #revTiles .tile { padding: 14px 12px; } }
 
+/* March feature banner */
+.announce { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; padding: 9px 16px 9px 10px; border: 1px solid rgba(196,122,176,.5); border-radius: 99px; background: rgba(123,45,110,.28); color: var(--white); text-decoration: none; font-size: 14px; max-width: 100%; }
+.announce span { font-family: var(--g); font-size: 9px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; background: var(--plum); color: #fff; padding: 5px 10px; border-radius: 99px; white-space: nowrap; }
+.announce:hover { border-color: var(--lavender); }
+.stop.photo.feature { min-height: clamp(480px, 62vw, 660px); border-color: rgba(196,122,176,.6); }
+.stop.photo.feature .stop-new { position: absolute; top: calc(clamp(24px, 4vw, 48px) + 32px); left: clamp(24px, 4vw, 48px); font-family: var(--g); font-size: 10px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; background: var(--plum); color: #fff; padding: 6px 12px; border-radius: 99px; }
+.stop.photo.feature .stop-month.long { font-size: clamp(26px, 4.2vw, 54px); line-height: 1; max-width: 70%; }
+.stop.photo.feature .stop-name { font-size: clamp(34px, 6.4vw, 84px); line-height: .94; letter-spacing: -.05em; max-width: 12ch; }
+.stop-dates { font-family: var(--g); font-size: clamp(15px, 1.9vw, 21px); font-weight: 700; letter-spacing: -.01em; color: var(--white); margin-top: 22px; }
+.stop.photo.feature .stop-note { margin-top: 10px; }
+.stop.photo.feature .btn { align-self: flex-start; margin-top: 22px; }
+
 /* Scroll reveals (same easing and stagger as the main site). Only hide when JS is running. */
 .js .rv { opacity: 0; transform: translateY(18px); transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); }
 .js .rv.in { opacity: 1; transform: none; }
@@ -178,6 +190,12 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
   .stops, .access { grid-template-columns: 1fr; }
   .stop.photo { min-height: 420px; background-size: cover; }
   .stop.photo .stop-name { font-size: 26px; }
+  .stop.photo.feature { min-height: 520px; }
+  .stop.photo.feature .stop-month.long { font-size: 24px; max-width: 62%; }
+  .stop.photo.feature .stop-new { top: 62px; }
+  .stop.photo.feature .stop-name { font-size: 36px; }
+  .stop.photo.feature .btn { align-self: stretch; }
+  .announce { font-size: 13px; }
   .stop.photo .stop-month { font-size: 34px; }
   .stop.photo .stop-month.long { font-size: 28px; }
   .stop.photo .stop-num { top: 30px; }
@@ -219,6 +237,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     <p class="eyebrow">2027 Experiences</p>
     <h1>The 2027<br><em>Circuit.</em></h1>
     <p class="lead">A year of rooms for Africa's most ambitious founders. Three headliners, with smaller pop-ups in between.</p>
+    <a class="announce" href="#headliners"><span>Now announced</span>PVC's Joburg weekend, Fri 19 to Sun 21 March 2027</a>
     <div class="hero-actions">
       <a class="btn plum" href="#apply">Join the list</a>
       <span class="hero-note">By application. Priority access for members.</span>
@@ -230,9 +249,9 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
   <div class="wrap">
     <p class="sec-eyebrow">The headliners</p>
     <h2>Three rooms. One year.</h2>
-    <p class="sec-sub">The big moments of the Circuit. Dates, venues and prices go to the list first.</p>
+    <p class="sec-sub">The big moments of the Circuit. March is first. The rest of the details go to the list first.</p>
     <div class="stops">
-      <div class="stop photo" style="--img:url(/images/circuit/johannesburg.jpg)"><div><span class="stop-num">01</span><p class="stop-month">March</p><p class="stop-name">Johannesburg</p></div><p class="stop-note">Details to the list first.</p></div>
+      <div class="stop photo feature" style="--img:url(/images/circuit/johannesburg.jpg)"><div><span class="stop-num">01</span><span class="stop-new">Now announced</span><p class="stop-month long">19 &ndash; 21 March</p><p class="stop-name">PVC's Joburg weekend</p></div><div class="stop-feat"><p class="stop-dates">Friday 19 to Sunday 21 March 2027. Three days.</p><p class="stop-note">By application for non-members. Members get priority access.</p><a class="btn plum" href="#apply">Apply for March</a></div></div>
       <div class="stop photo" style="--img:url(/images/circuit/drakensberg.jpg)"><div><span class="stop-num">02</span><p class="stop-month">June</p><p class="stop-name">Drakensberg</p></div><p class="stop-note">Details to the list first.</p></div>
       <div class="stop photo" style="--img:url(/images/circuit/safari.jpg)"><div><span class="stop-num">03</span><p class="stop-month long">Oct / Nov</p><p class="stop-name">Safari</p></div><p class="stop-note">Details to the list first.</p></div>
     </div>
@@ -263,7 +282,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
       <div class="card members"><h3>PVC members</h3><p>You don't need to apply. The details land in the community first, and you get priority access to every stop.</p></div>
       <div class="card"><h3>Everyone else</h3><p>Circuit places are by application only. Tell us a little about you and what you want to hear about.</p></div>
     </div>
-    <p class="waitlist-line">Everyone who applies joins the waitlist, and hears the March details first.</p>
+    <p class="waitlist-line">Everyone who applies joins the waitlist, and hears the full March details first.</p>
   </div>
 </section>
 
@@ -324,11 +343,11 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
           <div class="step" data-step="3">
           <p class="step-eyebrow">Step 3 of 3</p>
           <h3 class="step-title">What do you want in on?</h3>
-          <p class="step-hint">Pick the rooms and pop-ups you would come to. Everyone who applies hears the March details first.</p>
+          <p class="step-hint">Pick the rooms and pop-ups you would come to. Everyone who applies hears the full March details first.</p>
           <div class="f">
             <span class="lbl" id="stopsLbl">Which headliners do you want to hear about? *</span>
             <div class="tiles" role="group" aria-labelledby="stopsLbl" id="stopsTiles">
-              <button type="button" class="tile" data-v="Johannesburg (March)" aria-pressed="false"><span>Johannesburg<small>March</small></span></button>
+              <button type="button" class="tile" data-v="Johannesburg (March)" aria-pressed="false"><span>Joburg weekend<small>19 to 21 March</small></span></button>
               <button type="button" class="tile" data-v="Drakensberg (June)" aria-pressed="false"><span>Drakensberg<small>June</small></span></button>
               <button type="button" class="tile" data-v="Safari (Oct/Nov)" aria-pressed="false"><span>Safari<small>October / November</small></span></button>
               <button type="button" class="tile" data-v="All of them" aria-pressed="false"><span>All of them</span></button>
@@ -347,7 +366,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
 
           <div class="f"><label for="about">Anything you'd like us to know? (optional)</label><textarea id="about" maxlength="600" placeholder="Why this room, who you'd like to meet, anything else."></textarea></div>
 
-          <p class="fine">Everyone who applies joins the waitlist and hears the March details first, by WhatsApp and email. We only use your details for the Circuit.</p>
+          <p class="fine">Everyone who applies joins the waitlist and hears the full March details first, by WhatsApp and email. We only use your details for the Circuit.</p>
           </div>
 
           <input class="hp" id="website_confirm" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -362,7 +381,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
         <div class="done" id="done" aria-live="polite">
           <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="#F4F1EE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
           <h3 id="doneTitle">You're on the list.</h3>
-          <p id="doneText">You'll hear the March details first, on WhatsApp and by email. Keep an eye out.</p>
+          <p id="doneText">You'll hear the full March details first, on WhatsApp and by email. Keep an eye out.</p>
         </div>
       </form>
     </div>

@@ -138,7 +138,7 @@ async function createNotionEntry(data: {
   business: string; revenue: string; prompt: string; commitment: string;
   tag: string; notion_revenue: string; source: string;
   tangible_result: string; contribute_gain: string; working_on: string;
-  business_needs: string; winning_looks_like: string; heard?: string | null;
+  business_needs: string; winning_looks_like: string; heard?: string | null; brought_by?: string;
 }): Promise<{ pageId: string; notesText: string }> {
   const notionCommitment = COMMITMENT_MAP[data.commitment] ?? data.commitment;
   const isPreRevenue = data.revenue === 'R0 – R20k/month';
@@ -166,6 +166,7 @@ async function createNotionEntry(data: {
     Type:              multiProp(['Membership Applicant']),
     Notes:             textProp(notesText),
     ...(data.heard ? { 'Heard about us': selectProp(data.heard) } : {}),
+    ...(data.brought_by ? { 'Post or person': textProp(data.brought_by) } : {}),
     ...(data.source ? { 'Source detail': textProp(data.source.slice(0, 300)) } : {}),
   });
 
@@ -193,7 +194,7 @@ export const POST: APIRoute = async ({ request }) => {
   const {
     name, email, phone, instagram, business, revenue, prompt, commitment,
     tangible_result, contribute_gain, working_on, business_needs, winning_looks_like,
-    utm_source, utm_medium, utm_campaign, referrer, heard_form,
+    utm_source, utm_medium, utm_campaign, referrer, heard_form, brought_by,
   } = body;
 
   if (!name?.trim() || !email?.trim() || !revenue || !prompt?.trim()) {
@@ -229,6 +230,7 @@ export const POST: APIRoute = async ({ request }) => {
     tangible_result: tangible_result ?? '', contribute_gain: contribute_gain ?? '',
     working_on: working_on ?? '', business_needs: business_needs ?? '',
     winning_looks_like: winning_looks_like ?? '',
+    brought_by: typeof brought_by === 'string' ? brought_by.trim().slice(0, 200) : '',
     heard: pickHeard(typeof heard_form === 'string' ? heard_form : '', heardFromTracking(utm_source ?? '', utm_medium ?? '', referrer ?? '')),
   };
 
@@ -252,7 +254,7 @@ export const POST: APIRoute = async ({ request }) => {
       }, listIds),
       sendTemplate(TEMPLATE_CONFIRMATION, { email: appData.email, name: firstName }),
       ...(isPreRevenue ? [sendTemplate(TEMPLATE_NURTURE, { email: appData.email, name: firstName })] : []),
-      postWebhook(SLACK_LEADS_URL, `<!channel> ${dot} *New Application · ${tag}*\n*${appData.name}* — ${appData.email}\n*Revenue:* ${revenue}\n*Business:* ${appData.business}${source ? `\n*Source:* ${source}` : ''}`),
+      postWebhook(SLACK_LEADS_URL, `<!channel> ${dot} *New Application · ${tag}*\n*${appData.name}* — ${appData.email}\n*Revenue:* ${revenue}\n*Business:* ${appData.business}${source ? `\n*Source:* ${source}` : ''}${appData.brought_by ? `\n*Brought in by:* ${appData.brought_by}` : ''}`),
     ]).then(() => {
       console.log(`[apply/membership] Processed ${name} — ${revenue} | ${tag}`);
     }).catch((err: any) => {

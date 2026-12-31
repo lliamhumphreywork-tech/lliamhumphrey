@@ -792,6 +792,10 @@ html, body {
                 <option>Other</option>
               </select>
             </div>
+            <div class="field">
+              <label for="broughtBy">Which post or person brought you here?</label>
+              <input type="text" id="broughtBy" maxlength="200" placeholder="A post, a reel, or a name" />
+            </div>
           </div>
           <div class="step-nav">
             <button type="button" class="next-btn" onclick="nextStep()">Continue <span>→</span></button>
@@ -1132,6 +1136,7 @@ html, body {
           winning_looks_like: document.getElementById('winning').value.trim(),
           commitment:       selectedCommitment,
           heard_form:       document.getElementById('heard').value,
+          brought_by:       document.getElementById('broughtBy').value.trim(),
           ...utm(),
         }),
       });

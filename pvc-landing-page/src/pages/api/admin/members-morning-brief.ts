@@ -122,6 +122,19 @@ async function getAtRisk(_today: Date) {
   return computeAtRisk(rows, saToday(), CHECKIN_OVERDUE_DAYS);
 }
 
+// 4c. Follow-ups due: a "Next Follow-up" date on a member's Member Intelligence row that is overdue or within 3 days.
+// Folded in from the old daily check-in sweep, so the brief is the one daily message. The AI-drafted WhatsApp messages stay on the Susan tab (Run).
+async function getFollowUpsDue(): Promise<{ name: string; due: string; daysLeft: number }[]> {
+  const today = saToday();
+  const limit = new Date(today + 'T12:00:00Z'); limit.setUTCDate(limit.getUTCDate() + 3);
+  const pages = await notionQuery(NOTION_MEMBERS_DB, { property: 'Next Follow-up', date: { on_or_before: limit.toISOString().slice(0, 10) } });
+  return pages.map((pg: any) => {
+    const due = pg.properties['Next Follow-up']?.date?.start?.slice(0, 10) ?? '';
+    const daysLeft = due ? Math.round((new Date(due + 'T12:00:00Z').getTime() - new Date(today + 'T12:00:00Z').getTime()) / 86400000) : 0;
+    return { name: getTitle(pg.properties, 'Member') || getTitle(pg.properties, 'Name'), due, daysLeft };
+  }).filter((r: any) => r.name && r.due).sort((a: any, b: any) => a.daysLeft - b.daysLeft);
+}
+
 // 4b. Payments due: a "Payment Due" date and amount on a member's CRM row (split payments, catch-ups)
 async function getPaymentsDue(_today: Date): Promise<PaymentDue[]> {
   const pages = await notionQuery(NOTION_CRM_DB, { property: 'Payment Due', date: { is_not_empty: true } });
@@ -154,12 +167,13 @@ function derivePriority(apps: any[], pending: any[], renewals: any[], atRisk: an
 async function run(post = true) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
 
-  const [apps, pending, renewals, atRisk, paymentsDue] = await Promise.all([
+  const [apps, pending, renewals, atRisk, paymentsDue, followUps] = await Promise.all([
     getNewApplications(today).catch(e => { console.error('[brief] apps error:', e.message); return []; }),
     getPendingDecisions(today).catch(e => { console.error('[brief] pending error:', e.message); return []; }),
     getRenewalWatch(today).catch(e => { console.error('[brief] renewals error:', e.message); return []; }),
     getAtRisk(today).catch(e => { console.error('[brief] atRisk error:', e.message); return []; }),
     getPaymentsDue(today).catch(e => { console.error('[brief] paymentsDue error:', e.message); return [] as PaymentDue[]; }),
+    getFollowUpsDue().catch(e => { console.error('[brief] followUps error:', e.message); return [] as { name: string; due: string; daysLeft: number }[]; }),
   ]);
 
   const priority = derivePriority(apps, pending, renewals, atRisk, paymentsDue);
@@ -218,7 +232,13 @@ async function run(post = true) {
     for (const m of atRisk) lines.push(`• ${m.name} — ${m.daysSince}d`);
   }
 
-  if (!apps.length && !pending.length && !renewals.length && !atRisk.length && !paymentsDue.length) {
+  if (followUps.length) {
+    lines.push('');
+    lines.push('📞 *Follow-ups due:*');
+    for (const f of followUps) lines.push(`${f.daysLeft < 0 ? '🔴' : f.daysLeft === 0 ? '🟡' : '🟢'} ${f.name}: ${f.daysLeft < 0 ? `overdue ${-f.daysLeft}d` : f.daysLeft === 0 ? 'today' : `in ${f.daysLeft}d`}`);
+  }
+
+  if (!apps.length && !pending.length && !renewals.length && !atRisk.length && !paymentsDue.length && !followUps.length) {
     lines.push('');
     lines.push('✅ Clean slate — nothing needs attention today.');
   }
@@ -228,7 +248,7 @@ async function run(post = true) {
 
   if (post) await postWebhook(SLACK_BRIEF_URL, lines.join('\n')).catch(() => {});
 
-  return { apps, pending, renewals, atRisk, paymentsDue, priority };
+  return { apps, pending, renewals, atRisk, paymentsDue, followUps, priority };
 }
 
 // Who may post to Slack:

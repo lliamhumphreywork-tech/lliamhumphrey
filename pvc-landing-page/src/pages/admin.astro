@@ -2967,18 +2967,16 @@ var SUSAN_TASKS = [
     desc: 'Posts, reach, lift, calls and closes into Content HQ. Each run also re-scores up to 12 older posts.', how: 'Press 2 times after big changes so older posts catch up.' },
   { group: 'Data syncs', id: 'fathom-sync', name: 'Call recordings', schedule: 'Daily, 7am', method: 'GET', auto: true,
     desc: 'Imports new Fathom calls into Call Insights (up to 25 per run), skipping calls already there.', how: 'Press after a batch of new calls.' },
-  { group: 'Daily follow-ups', id: 'members-morning-brief', name: 'Morning brief', schedule: 'Daily, 7am', method: 'POST', auto: false,
-    desc: 'New applications, pending payments, renewals and at-risk members, posted to Slack.', how: '' },
-  { group: 'Daily follow-ups', id: 'leads-daily-summary', name: 'Leads summary', schedule: 'Daily, 8am', method: 'POST', auto: false,
-    desc: 'New leads from the last 24 hours and top prospects, posted to Slack.', how: '' },
-  { group: 'Daily follow-ups', id: 'booking-followup', name: 'Booking follow-up', schedule: 'Daily, 9am', method: 'GET', auto: false,
+  { group: 'Daily follow-ups', id: 'members-morning-brief', name: 'Morning brief', schedule: 'Daily, 7am', method: 'POST', auto: true,
+    desc: 'New applications, pending payments, renewals, at-risk members and follow-ups due, posted to Slack once a day.', how: '' },
+  { group: 'Daily follow-ups', id: 'booking-followup', name: 'Booking follow-up', schedule: 'By hand only', method: 'GET', auto: false,
     desc: 'Nudges accepted applicants who have not booked their call.', how: '' },
-  { group: 'Daily follow-ups', id: 'onboarding-followup', name: 'Onboarding follow-up', schedule: 'Daily, 10am', method: 'GET', auto: false,
+  { group: 'Daily follow-ups', id: 'onboarding-followup', name: 'Onboarding follow-up', schedule: 'By hand only', method: 'GET', auto: false,
     desc: 'Nudges new members who have not finished onboarding.', how: '' },
-  { group: 'Daily follow-ups', id: 'portal-invite-check', name: 'Portal invites', schedule: 'Daily, 10am', method: 'POST', auto: false,
-    desc: 'Flags accepted members who have not been sent their portal invite.', how: '' },
-  { group: 'Member care', id: 'member-intel-sweep', name: 'Member check-ins', schedule: 'Daily, 11am', method: 'POST', preview: true, auto: false,
-    desc: 'Finds overdue check-ins and follow-ups and drafts WhatsApp messages. Run shows the result here without posting.', how: '' },
+  { group: 'Daily follow-ups', id: 'portal-invite-check', name: 'Portal invites', schedule: 'By hand only', method: 'POST', auto: false,
+    desc: 'Creates the portal account for anyone marked Member who paid in the last 14 days and has none. It does not send them a welcome email.', how: '' },
+  { group: 'Member care', id: 'member-intel-sweep', name: 'Member check-ins', schedule: 'By hand only', method: 'POST', preview: true, auto: false,
+    desc: 'Drafts WhatsApp check-in messages for members who are due one. Run shows the drafts here without posting. The daily list of who is due is in the morning brief.', how: '' },
 ];
 
 function loadAgent() {
@@ -2989,8 +2987,8 @@ function loadAgent() {
   el.innerHTML =
     '<div class="page-title">Susan</div>' +
     '<div class="page-sub">Every scheduled job in one place. Press Run to do it by hand.</div>' +
-    '<div class="an-card" style="margin-bottom:6px"><b>When to press Run:</b> the three data syncs run by themselves each day, so only press them when you want fresh numbers right now. ' +
-    'The other ' + manual + ' are marked <span class="ct-pill warn">Run by hand</span> because their scheduled run is not confirmed working yet.</div>' +
+    '<div class="an-card" style="margin-bottom:6px"><b>When to press Run:</b> the three data syncs and the morning brief run by themselves each day, so only press them when you want fresh numbers right now. ' +
+    'The other ' + manual + ' are marked <span class="ct-pill warn">Run by hand</span>: they have no schedule, so they only happen when you press Run.</div>' +
     groups.map(function(g) {
       return groupHead(g, '') + '<div class="agent-task-grid">' + SUSAN_TASKS.filter(function(t) { return t.group === g; }).map(function(t) {
         var last = ''; try { last = localStorage.getItem('susan-last-' + t.id) || ''; } catch (e) {}

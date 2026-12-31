@@ -15,10 +15,10 @@ const PVC_ONBOARDING_FORM_URL = 'https://privatevictoriesclub.com/onboardingform
 // Defaults to true until explicitly set to 'false' in Vercel env vars.
 const DRY_RUN = (import.meta.env.DRY_RUN ?? 'true') !== 'false';
 
+// The scheduled run (CRON_SECRET) or an admin pressing Run in the Susan tab (admin key). Before, a set CRON_SECRET locked the admin key out.
 function auth(req: Request): boolean {
-  if (req.headers.get('x-vercel-cron')) return true;
   const secret = import.meta.env.CRON_SECRET ?? '';
-  if (secret) return req.headers.get('authorization') === `Bearer ${secret}`;
+  if (secret && req.headers.get('authorization') === `Bearer ${secret}`) return true;
   return ADMIN_KEY !== '' && req.headers.get('x-admin-key') === ADMIN_KEY;
 }
 

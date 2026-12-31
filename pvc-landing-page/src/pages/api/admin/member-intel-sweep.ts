@@ -2,6 +2,7 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { notionQuery, getTitle, getText, getSelect, getDate } from '../../../lib/notion';
 import { postWebhook } from '../../../lib/slack';
+import { isCronRequest } from '../../../lib/cron-auth';
 
 const ADMIN_KEY              = import.meta.env.ADMIN_KEY ?? '';
 const SLACK_MEMBER_INTEL_URL = import.meta.env.SLACK_MEMBER_INTEL_URL ?? '';
@@ -224,7 +225,7 @@ async function runSweep(postToSlack: boolean) {
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  const isCron    = request.headers.get('x-vercel-cron') === '1';
+  const isCron    = isCronRequest(request);
   const isAdmin   = ADMIN_KEY && request.headers.get('x-admin-key') === ADMIN_KEY;
   if (!isCron && !isAdmin) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json' } });

@@ -1,6 +1,7 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
 import { notionQuery, notionPatch, numProp, dateProp, getTitle, getEmail, getPhone, getDate, getNum, getSelect } from '../../../lib/notion';
+import { isCronRequest } from '../../../lib/cron-auth';
 
 const CRON_SECRET  = import.meta.env.CRON_SECRET ?? '';
 const ADMIN_KEY    = import.meta.env.ADMIN_KEY   ?? '';
@@ -61,7 +62,7 @@ async function sendEmail(email: string, name: string, followupNum: number): Prom
 }
 
 export const GET: APIRoute = async ({ request }) => {
-  const isCron  = request.headers.get('x-vercel-cron') === '1';
+  const isCron  = isCronRequest(request);
   const isAdmin = ADMIN_KEY && request.headers.get('x-admin-key') === ADMIN_KEY;
   if (!isCron && !isAdmin) return new Response('Unauthorized', { status: 401 });
 

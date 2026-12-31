@@ -3,6 +3,7 @@ import type { APIRoute } from 'astro';
 import { getEvents, formatEventTime, isConfigured as calendarConfigured } from '../../../lib/google-calendar';
 import { notionQuery, notionCreate, notionPatch, getTitle, getText, getSelect, getDate, titleProp, textProp, selectProp } from '../../../lib/notion';
 import { postMessage } from '../../../lib/slack-bot';
+import { isCronRequest } from '../../../lib/cron-auth';
 
 const ADMIN_KEY          = import.meta.env.ADMIN_KEY ?? '';
 const LLIAM_SLACK_ID     = import.meta.env.BARBARA_SLACK_USER_ID ?? '';   // Lliam's Slack user ID (UXXXXXXX)
@@ -178,7 +179,7 @@ async function runBrief(origin: string): Promise<string> {
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  const isCron  = request.headers.get('x-vercel-cron') === '1';
+  const isCron  = isCronRequest(request);
   const isAdmin = ADMIN_KEY && request.headers.get('x-admin-key') === ADMIN_KEY;
   if (!isCron && !isAdmin) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { 'Content-Type': 'application/json' } });

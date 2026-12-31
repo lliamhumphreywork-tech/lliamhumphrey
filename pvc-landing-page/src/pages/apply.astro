@@ -779,21 +779,7 @@ html, body {
               <input type="text" id="instagram" placeholder="@yourhandle" />
             </div>
             <div class="field">
-              <label for="heard">How did you hear about us?</label>
-              <select id="heard">
-                <option value="">Choose one</option>
-                <option>Instagram</option>
-                <option>TikTok</option>
-                <option>YouTube</option>
-                <option>Google</option>
-                <option>Facebook</option>
-                <option value="Friend or member">A friend or a member</option>
-                <option value="Event">An event</option>
-                <option>Other</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="broughtBy">Which post or person brought you here?</label>
+              <label for="broughtBy">How did you hear about us? Name the post or person if you can.</label>
               <input type="text" id="broughtBy" maxlength="200" placeholder="A post, a reel, or a name" />
             </div>
           </div>
@@ -1135,7 +1121,6 @@ html, body {
           business_needs:   selectedNeeds.join(', '),
           winning_looks_like: document.getElementById('winning').value.trim(),
           commitment:       selectedCommitment,
-          heard_form:       document.getElementById('heard').value,
           brought_by:       document.getElementById('broughtBy').value.trim(),
           ...utm(),
         }),

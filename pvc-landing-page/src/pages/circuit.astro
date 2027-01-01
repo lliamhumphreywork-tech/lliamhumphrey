@@ -224,6 +224,8 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
 .ev-photos.two { grid-template-columns: 1fr 1fr; }
 .ev-photos.two .pm { aspect-ratio: 3 / 4; }
 .ev-photos.two .pm.wide { grid-column: 1 / 3; aspect-ratio: 16 / 9; }
+.ev-photos.two .pm-strip { grid-column: 1 / 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ev-photos.two .pm-strip .pm { aspect-ratio: 1; }
 .ev-photos.three { grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr 1fr; }
 .ev-photos.three .pm:first-child { grid-row: 1 / 3; }
 .ev-photos.three .pm { min-height: 200px; }
@@ -289,6 +291,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
 .i-suggest { text-decoration: none; background: transparent; color: var(--plum); border: 2px dashed rgba(123,45,110,.55); }
 .i-suggest .idea-n { display: none; }
 .i-suggest:hover { background: rgba(123,45,110,.06); }
+.idea.wide2 { grid-column: span 2; }
 .light .pop-idea { border-color: rgba(123,45,110,.5); }
 .light .pop-idea p span { color: var(--plum); }
 
@@ -319,6 +322,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
 }
 @media (max-width: 560px) {
   .idea-grid { grid-template-columns: 1fr; }
+  .idea.wide2 { grid-column: auto; }
   .idea { min-height: 170px; }
   .ev-photos.three { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
   .ev-photos.three .pm:first-child { grid-column: 1 / 3; grid-row: auto; aspect-ratio: 4 / 5; }
@@ -432,21 +436,26 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     <div class="ev flip">
       <div class="ev-text">
         <p class="ev-date">Cape Town Mastermind &middot; October 2026</p>
-        <h3>A loft, a screen, and straight answers.</h3>
+        <h3>A studio, a screen and value.</h3>
         <p>Speakers covered speed of execution, stacking skills, and removing yourself as the bottleneck. One founder acted on it straight away, cutting the low-ticket side of their community to focus on higher-value clients.</p>
       </div>
       <div class="ev-photos two">
         <figure class="pm"><img src="/images/circuit/proof-ct-room.jpg" alt="Speaker presenting at the Cape Town Mastermind" loading="lazy" /></figure>
         <figure class="pm"><img src="/images/circuit/proof-ct-beach.jpg" alt="Founders on the beach facing Table Mountain" loading="lazy" /></figure>
         <figure class="pm wide"><img src="/images/circuit/proof-dinner-group.jpg" alt="Founders at the Cape Town Mastermind dinner" loading="lazy" /><figcaption>Cape Town Mastermind dinner</figcaption></figure>
+        <div class="pm-strip">
+          <figure class="pm"><img src="/images/circuit/proof-dinner-speaking.jpg" alt="A founder speaking at the Cape Town Mastermind dinner" loading="lazy" /></figure>
+          <figure class="pm"><img src="/images/circuit/proof-dinner-connect.jpg" alt="Two founders connecting at the Cape Town Mastermind dinner" loading="lazy" /></figure>
+          <figure class="pm"><img src="/images/circuit/proof-dinner-laugh.jpg" alt="Founders laughing at the Cape Town Mastermind dinner" loading="lazy" /></figure>
+        </div>
       </div>
     </div>
 
     <div class="ev">
       <div class="ev-text">
-        <p class="ev-date">Monaghan Farm Estate &middot; December 2026</p>
+        <p class="ev-date">Monaghan Farm Estate &middot; December 2026 &middot; Members only</p>
         <h3>A full day in the bush.</h3>
-        <p>Founders arrived as strangers and left with a room full of people who understood exactly what they were building.</p>
+        <p>A full-day mastermind, open to PVC members only. Members arrived as strangers and left with a room full of people who understood exactly what they were building.</p>
       </div>
       <div class="ev-photos three">
         <figure class="pm"><img src="/images/circuit/proof-monaghan-session.jpg" alt="Founders in a mastermind session at Monaghan Farm Estate" loading="lazy" /></figure>
@@ -494,18 +503,24 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     <p class="sec-eyebrow">In between</p>
     <h2>The pop-ups.</h2>
     <p class="sec-sub">Smaller, more often. Easy ways to meet the room between the headliners. Here's what's on the table, and you can add to it.</p>
+
+    <div class="pp-photos">
+      <figure class="pp"><img src="/images/circuit/run-club.jpg" alt="Runner on the Sea Point promenade" loading="lazy" /><figcaption><b>Run club</b>Sunrise miles, then coffee with the room.</figcaption></figure>
+      <figure class="pp"><img src="/images/circuit/paddle.jpg" alt="Padel court" loading="lazy" /><figcaption><b>Padel and coffee</b>Racquets first, flat whites after.</figcaption></figure>
+      <figure class="pp"><img src="/images/circuit/cape-town.jpg" alt="Members on the beach facing Table Mountain" loading="lazy" /><figcaption><b>Cape Town pop-up</b>Sand, sea and Table Mountain.</figcaption></figure>
+    </div>
   </div>
 
-  <div class="pop-marquee" aria-hidden="true"><div class="pop-marquee-track"><span>Shooting range</span><i>+</i><span>Boat day</span><i>+</i><span>Hikes</span><i>+</i><span>Padel days</span><i>+</i><span>Golf day</span><i>+</i><span>Suggest yours</span><i>+</i><span>Shooting range</span><i>+</i><span>Boat day</span><i>+</i><span>Hikes</span><i>+</i><span>Padel days</span><i>+</i><span>Golf day</span><i>+</i><span>Suggest yours</span><i>+</i></div></div>
+  <div class="pop-marquee" aria-hidden="true"><div class="pop-marquee-track"><span>Run club</span><i>+</i><span>Padel and coffee</span><i>+</i><span>Cape Town pop-up</span><i>+</i><span>Shooting range</span><i>+</i><span>Boat day</span><i>+</i><span>Hikes</span><i>+</i><span>Golf day</span><i>+</i><span>Suggest yours</span><i>+</i><span>Run club</span><i>+</i><span>Padel and coffee</span><i>+</i><span>Cape Town pop-up</span><i>+</i><span>Shooting range</span><i>+</i><span>Boat day</span><i>+</i><span>Hikes</span><i>+</i><span>Golf day</span><i>+</i><span>Suggest yours</span><i>+</i></div></div>
 
   <div class="wrap">
+    <p class="pp-label">On the table</p>
     <div class="idea-grid">
       <div class="idea i-deep"><span class="idea-n">01</span><strong>Shooting range</strong><em>Steady hands, clear head. Lunch after.</em><span class="idea-tag">Sharp</span></div>
       <div class="idea i-plum"><span class="idea-n">02</span><strong>Boat day</strong><em>A day on the water with the room.</em><span class="idea-tag">Day out</span></div>
       <div class="idea i-soft"><span class="idea-n">03</span><strong>Hikes</strong><em>Up before the city, coffee at the top.</em><span class="idea-tag">Morning</span></div>
-      <div class="idea i-plum"><span class="idea-n">04</span><strong>Padel days</strong><em>Racquets first, flat whites after.</em><span class="idea-tag">Active</span></div>
-      <div class="idea i-deep"><span class="idea-n">05</span><strong>Golf day</strong><em>Nine holes and an honest conversation.</em><span class="idea-tag">Morning</span></div>
-      <a class="idea i-suggest" href="#popIdea"><span class="idea-n">+</span><strong>Suggest a pop-up</strong><em>Got something in mind? Tell us and it might make the list.</em><span class="idea-tag">Add your idea</span></a>
+      <div class="idea i-deep"><span class="idea-n">04</span><strong>Golf day</strong><em>Nine holes and an honest conversation.</em><span class="idea-tag">Morning</span></div>
+      <a class="idea i-suggest wide2" href="#popIdea"><strong>Suggest a pop-up</strong><em>Got something in mind? Tell us and it might make the list.</em><span class="idea-tag">Add your idea</span></a>
     </div>
   </div>
 </section>

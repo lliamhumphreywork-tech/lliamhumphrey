@@ -303,7 +303,9 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
 .sg-err:empty { display: none; }
 .sg-form .btn { justify-self: start; }
 .sg-fine { font-size: 12px; color: rgba(27,18,32,.55); max-width: 52ch; margin: 0; }
-.sg-done { margin-top: 14px; font-family: var(--g); font-size: 18px; font-weight: 700; color: var(--plum); }
+.sg-done { margin-top: 14px; }
+.sg-done > p:first-child { font-family: var(--g); font-size: 18px; font-weight: 700; color: var(--plum); margin: 0; }
+.sg-done .sg-next { font-size: 15px; color: var(--text); margin: 8px 0 16px; max-width: 46ch; }
 .light .pop-idea { border-color: rgba(123,45,110,.5); }
 .light .pop-idea p span { color: var(--plum); }
 
@@ -549,7 +551,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
           <button class="btn plum" type="submit" id="sgSend">Send my idea</button>
           <p class="sg-fine">We'll use your details for the Circuit and to tell you about PVC, and you can opt out any time.</p>
         </form>
-        <p class="sg-done" id="sgDone" hidden>Thanks, we've got your idea.</p>
+        <div class="sg-done" id="sgDone" hidden><p>Thanks, we've got your idea.</p><p class="sg-next">Want a seat at the Circuit? Apply in two minutes. We've filled in your name and email.</p><a class="btn plum" href="#apply" id="sgApply">Apply for the Circuit</a></div>
       </div>
     </div>
   </div>
@@ -730,6 +732,11 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     (function() {
       var openBtn = document.getElementById('sgOpen'), sgForm = document.getElementById('sgForm'), sgErr = document.getElementById('sgErr'), sgDone = document.getElementById('sgDone');
       if (!openBtn || !sgForm) return;
+      var sgSent = null;
+      document.getElementById('sgApply').addEventListener('click', function() {
+        if (sgSent) { [['name', sgSent.name], ['email', sgSent.email], ['popIdea', sgSent.idea]].forEach(function(p) { var el = document.getElementById(p[0]); if (el && !el.value) el.value = p[1]; }); }
+        track('circuit_cta_clicked', { target: 'apply', location: 'popup_thanks' });
+      });
       openBtn.addEventListener('click', function() { sgForm.hidden = false; openBtn.hidden = true; track('circuit_cta_clicked', { target: 'popIdea', location: 'popups' }); document.getElementById('sgIdea').focus(); });
       sgForm.addEventListener('submit', function(e) {
         e.preventDefault(); sgErr.textContent = '';
@@ -743,7 +750,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
           .then(function(res) {
             if (!res.ok) throw new Error(res.d.error || 'Something went wrong. Please try again.');
             track('circuit_popup_suggested', { idea_length: idea.length });
-            sgForm.hidden = true; sgDone.hidden = false;
+            sgForm.hidden = true; sgDone.hidden = false; sgSent = { idea: idea, name: name, email: email };
           })
           .catch(function(x) { sgErr.textContent = x.message; send.disabled = false; send.textContent = 'Send my idea'; });
       });

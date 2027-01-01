@@ -6,12 +6,15 @@ import { checkRateLimit, getClientIp } from '../../lib/rate-limit';
 import { notionQuery, notionCreate, notionPatch, titleProp, textProp, emailProp, selectProp, getText } from '../../lib/notion';
 import { postWebhook } from '../../lib/slack';
 import { cleanSource } from '../../lib/circuit';
+import { enrollContact } from '../../lib/brevo';
 
 // A pop-up idea from the "Suggest a pop-up" card on /circuit, without filling in the full application.
 // It lands in the Circuit Applications database as an unfinished row (Status "Partial") with the idea in "Pop-up ideas",
 // so the team can see it in the admin Circuit tab and follow up.
 const DB_ID = import.meta.env.NOTION_CIRCUIT_DB_ID || '444b402f-dc12-81ff-8c56-d999db543f9f';
 const SLACK_LEADS_URL = import.meta.env.SLACK_LEADS_URL ?? '';
+// Brevo list "Circuit ideas": people who suggested a pop-up. Override with BREVO_LIST_CIRCUIT_IDEAS if it ever moves.
+const BREVO_LIST_IDEAS = Number(import.meta.env.BREVO_LIST_CIRCUIT_IDEAS || 28);
 const DRY_RUN = (import.meta.env.CIRCUIT_DRY_RUN ?? process.env.CIRCUIT_DRY_RUN) === '1';
 
 const json = (status: number, body: Record<string, unknown>) =>
@@ -56,6 +59,10 @@ export const POST: APIRoute = async ({ request }) => {
     if (SLACK_LEADS_URL) {
       waitUntil(postWebhook(SLACK_LEADS_URL, `*Circuit pop-up suggestion from ${name}*\n${idea}\n*Source:* ${source}`).catch(() => {}));
     }
+    // Also save them in Brevo so the Circuit emails reach them. Never blocks the suggestion.
+    const parts = name.split(' ');
+    waitUntil(enrollContact(email, { FIRSTNAME: parts[0] ?? '', LASTNAME: parts.slice(1).join(' '), CIRCUIT_POPUP_IDEA: idea, CIRCUIT_SOURCE: source }, [BREVO_LIST_IDEAS])
+      .catch((e: any) => console.error('circuit-suggestion brevo error', e?.message)));
     return json(200, { ok: true });
   } catch (e) {
     console.error('circuit-suggestion error', e);

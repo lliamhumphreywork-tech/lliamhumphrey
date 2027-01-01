@@ -6,11 +6,15 @@ import { checkRateLimit, getClientIp } from '../../lib/rate-limit';
 import { notionQuery, notionCreate, notionPatch, titleProp, textProp, emailProp, phoneProp, selectProp, multiProp, getMulti, getSelect } from '../../lib/notion';
 import { postWebhook } from '../../lib/slack';
 import { cleanSource } from '../../lib/circuit';
+import { enrollContact } from '../../lib/brevo';
 
 // Circuit Applications database (Notion PVC Dashboard). Separate from membership applications on purpose,
 // so the events funnel is counted apart. Override with NOTION_CIRCUIT_DB_ID if it ever moves.
 const DB_ID = import.meta.env.NOTION_CIRCUIT_DB_ID || '444b402f-dc12-81ff-8c56-d999db543f9f';
 const SLACK_LEADS_URL = import.meta.env.SLACK_LEADS_URL ?? '';
+// Brevo lists: everyone who finishes the form goes on "Circuit applicants"; revenue of R20k a month or more also goes on "Circuit R20k+".
+const BREVO_LIST_CIRCUIT = Number(import.meta.env.BREVO_LIST_CIRCUIT || 26);
+const BREVO_LIST_CIRCUIT_R20K = Number(import.meta.env.BREVO_LIST_CIRCUIT_R20K || 27);
 // Preview switch: validates and shows what would be saved, writes nothing, sends nothing. Never set in production.
 const DRY_RUN = (import.meta.env.CIRCUIT_DRY_RUN ?? process.env.CIRCUIT_DRY_RUN) === '1';
 
@@ -19,6 +23,21 @@ const STOPS  = ['Johannesburg (March)', 'Drakensberg (June)', 'Safari (Oct/Nov)'
 const REVENUE = ['R0 – R20k/month', 'R20k – R50k/month', 'R50k – R100k/month', 'R100k – R250k/month', 'R250k – R500k/month', 'R500k+/month'];
 const POPUPS = ['Run club', 'Padel and coffee', 'Cape Town pop-up'];
 const MEMBER = ['Yes', 'No'];
+
+// Saves the applicant in Brevo with their answers as contact attributes. Never blocks or fails the application: Notion is the record.
+async function saveToBrevo(a: { name: string; email: string; whatsapp: string; instagram: string; doing: string; member: string; revenue: string; stops: string[]; popups: string[]; popupIdea: string; about: string; source: string }) {
+  try {
+    const parts = a.name.split(' ');
+    const lists = [BREVO_LIST_CIRCUIT, ...(a.revenue && a.revenue !== REVENUE[0] ? [BREVO_LIST_CIRCUIT_R20K] : [])];
+    await enrollContact(a.email, {
+      FIRSTNAME: parts[0] ?? '', LASTNAME: parts.slice(1).join(' '),
+      CIRCUIT_WHATSAPP: a.whatsapp, CIRCUIT_INSTAGRAM: a.instagram, CIRCUIT_DOING: a.doing,
+      CIRCUIT_PVC_MEMBER: a.member, CIRCUIT_REVENUE: a.revenue,
+      CIRCUIT_HEADLINERS: a.stops.join(', '), CIRCUIT_POPUPS: a.popups.join(', '),
+      CIRCUIT_POPUP_IDEA: a.popupIdea, CIRCUIT_ABOUT: a.about.slice(0, 1000), CIRCUIT_SOURCE: a.source,
+    }, lists);
+  } catch (e) { console.error('circuit-application brevo error', e); }
+}
 
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -106,12 +125,14 @@ export const POST: APIRoute = async ({ request }) => {
       const mergedStops = [...new Set([...getMulti(row.properties, 'Stops'), ...stops])];
       const mergedPopups = [...new Set([...getMulti(row.properties, 'Pop-ups'), ...popups])];
       await notionPatch(row.id, { ...props, 'Stops': multiProp(mergedStops), 'Pop-ups': multiProp(mergedPopups), 'Source': undefined, 'Source tag': undefined, 'Status': undefined });
+      waitUntil(saveToBrevo({ name, email, whatsapp, instagram, doing, member, revenue, stops: mergedStops, popups: mergedPopups, popupIdea, about, source }));
       return json(200, { ok: true, waitlist: true, returning: true });
     }
     // A finished application upgrades its own partial row (no duplicate), and counts as a new application
     let page: any = row;
     if (wasPartial) await notionPatch(row.id, { ...props, 'Source': undefined, 'Source tag': undefined });
     else page = await notionCreate(DB_ID, props);
+    waitUntil(saveToBrevo({ name, email, whatsapp, instagram, doing, member, revenue, stops, popups, popupIdea, about, source }));
     if (SLACK_LEADS_URL) {
       const text =
         `*New Circuit application: ${name}*${member === 'Yes' ? ' (PVC member, priority)' : ''}\n` +

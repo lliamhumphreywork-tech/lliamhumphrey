@@ -8,7 +8,7 @@ const PH_KEY = import.meta.env.PUBLIC_POSTHOG_KEY ?? '';
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>The 2027 Circuit · Private Victories Club</title>
-<meta name="description" content="The 2027 Circuit by Private Victories Club. First up: PVC's Joburg weekend, Friday 19 to Sunday 21 March 2027. By application, with priority access for members." />
+<meta name="description" content="The 2027 Circuit by Private Victories Club. A year of small rooms for Africa's most ambitious founders. By application, with priority access for members." />
 <script define:vars={{ PH_KEY }} is:inline>window.__PVC_PH_KEY = PH_KEY;</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -76,7 +76,7 @@ h2 { font-family: var(--g); font-weight: 700; letter-spacing: -.02em; line-heigh
 .stop.photo > div { display: contents; }
 .stop.photo .stop-num { position: absolute; top: clamp(24px, 4vw, 48px); left: clamp(24px, 4vw, 48px); font-size: 13px; letter-spacing: .3em; }
 .stop.photo .stop-month { position: absolute; top: clamp(18px, 3vw, 40px); right: clamp(24px, 4vw, 48px); margin: 0; font-size: clamp(40px, 9vw, 120px); font-weight: 800; letter-spacing: -.03em; line-height: .9; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1.5px rgba(244,241,238,.7); text-align: right; }
-.stop.photo .stop-month.long { font-size: clamp(30px, 6vw, 80px); line-height: 1; }
+.stop.photo .stop-month.long { font-size: clamp(30px, 6vw, 80px); line-height: 1; max-width: 66%; }
 .stop.photo .stop-name { position: static; margin-top: auto; font-size: clamp(30px, 4.8vw, 66px); font-weight: 800; letter-spacing: -.05em; line-height: .9; text-shadow: 0 4px 40px rgba(0,0,0,.45); }
 .stop.photo .stop-note { margin-top: 18px; display: flex; align-items: center; gap: 14px; font-size: 14px; }
 .stop.photo .stop-note::before { content: ""; width: 36px; height: 1px; background: var(--lavender); }
@@ -96,6 +96,13 @@ h2 { font-family: var(--g); font-weight: 700; letter-spacing: -.02em; line-heigh
 .back-link:hover { color: var(--white); }
 .back-link[hidden] { display: none; }
 @media (max-width: 640px) { .nav .btn.plum { flex: 1; } #revTiles { grid-template-columns: 1fr 1fr; } #revTiles .tile { padding: 14px 12px; } }
+
+/* Where this started */
+.origin { padding-top: 30px; }
+.origin-text { max-width: 640px; font-size: clamp(17px, 2.2vw, 20px); line-height: 1.6; color: var(--white); margin: 0 0 40px; }
+.origin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.origin-close { margin: 44px 0 0; font-family: var(--g); font-weight: 800; letter-spacing: -.02em; font-size: clamp(30px, 6vw, 64px); line-height: 1.02; color: var(--white); }
+@media (max-width: 860px) { .origin-grid { grid-template-columns: 1fr; } }
 
 /* March feature banner */
 .announce { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; padding: 9px 16px 9px 10px; border: 1px solid rgba(196,122,176,.5); border-radius: 99px; background: rgba(123,45,110,.28); color: var(--white); text-decoration: none; font-size: 14px; max-width: 100%; }
@@ -236,14 +243,28 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
   <div class="wrap">
     <p class="eyebrow">2027 Experiences</p>
     <h1>The 2027<br><em>Circuit.</em></h1>
-    <p class="lead">A year of rooms for Africa's most ambitious founders. Three headliners, with smaller pop-ups in between.</p>
-    <a class="announce" href="#headliners"><span>Now announced</span>PVC's Joburg weekend, Fri 19 to Sun 21 March 2027</a>
+    <p class="lead">A year of small rooms for Africa's most ambitious founders. Three headliners, with smaller pop-ups in between.</p>
+    <a class="announce" href="#headliners"><span>First up</span>Joburg, March 2027. Details go to the list first.</a>
     <div class="hero-actions">
-      <a class="btn plum" href="#apply">Join the list</a>
+      <a class="btn plum" href="#apply">Apply for the Circuit</a>
       <span class="hero-note">By application. Priority access for members.</span>
     </div>
   </div>
 </div>
+
+<section class="origin" id="origin">
+  <div class="wrap">
+    <p class="sec-eyebrow">Where this started</p>
+    <h2>It started with one table.</h2>
+    <p class="origin-text">172 applications. 15 seats. One table in Rosebank. That was the Founding Dinner. Then a mastermind in Cape Town, and another in December. The Circuit is what we learned in those rooms, turned into a year.</p>
+    <div class="origin-grid">
+      <div class="card"><h3>Kept small</h3><p>The room is picked, not sold. You'll know who you're sitting with.</p></div>
+      <div class="card"><h3>Places worth the trip</h3><p>Venues we'd choose for ourselves, not conference rooms.</p></div>
+      <div class="card"><h3>The details</h3><p>Guest cards, menu cards, the small things done properly.</p></div>
+    </div>
+    <p class="origin-close">Hosted, not staged.</p>
+  </div>
+</section>
 
 <section id="headliners">
   <div class="wrap">
@@ -251,9 +272,9 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     <h2>Three rooms. One year.</h2>
     <p class="sec-sub">The big moments of the Circuit. March is first. The rest of the details go to the list first.</p>
     <div class="stops">
-      <div class="stop photo feature" style="--img:url(/images/circuit/johannesburg.jpg)"><div><span class="stop-num">01</span><span class="stop-new">Now announced</span><p class="stop-month long">19 &ndash; 21 March</p><p class="stop-name">PVC's Joburg weekend</p></div><div class="stop-feat"><p class="stop-dates">Friday 19 to Sunday 21 March 2027. Three days.</p><p class="stop-note">By application for non-members. Members get priority access.</p><a class="btn plum" href="#apply">Apply for March</a></div></div>
-      <div class="stop photo" style="--img:url(/images/circuit/drakensberg.jpg)"><div><span class="stop-num">02</span><p class="stop-month">June</p><p class="stop-name">Drakensberg</p></div><p class="stop-note">Details to the list first.</p></div>
-      <div class="stop photo" style="--img:url(/images/circuit/safari.jpg)"><div><span class="stop-num">03</span><p class="stop-month long">Oct / Nov</p><p class="stop-name">Safari</p></div><p class="stop-note">Details to the list first.</p></div>
+      <div class="stop photo feature" style="--img:url(/images/circuit/johannesburg.jpg)"><div><span class="stop-num">01</span><p class="stop-month long">March</p><p class="stop-name">PVC's Joburg weekend</p></div><div class="stop-feat"><p class="stop-dates">Three days in Joburg. The full format goes to the list first.</p><p class="stop-note">By application for non-members. Members get priority access.</p><a class="btn plum" href="#apply">Apply for the Circuit</a></div></div>
+      <div class="stop photo" style="--img:url(/images/circuit/drakensberg.jpg)"><div><span class="stop-num">02</span><p class="stop-month long">Mid-year</p><p class="stop-name">Drakensberg</p></div><p class="stop-note">Details to the list first.</p></div>
+      <div class="stop photo" style="--img:url(/images/circuit/safari.jpg)"><div><span class="stop-num">03</span><p class="stop-month long">Later in the year</p><p class="stop-name">Safari</p></div><p class="stop-note">Details to the list first.</p></div>
     </div>
   </div>
 </section>
@@ -280,7 +301,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     <p class="sec-sub">Two ways in, and one list.</p>
     <div class="access">
       <div class="card members"><h3>PVC members</h3><p>You don't need to apply. The details land in the community first, and you get priority access to every stop.</p></div>
-      <div class="card"><h3>Everyone else</h3><p>Circuit places are by application only. Tell us a little about you and what you want to hear about.</p></div>
+      <div class="card"><h3>Everyone else</h3><p>Circuit places are by application. Tell us who you are and what you're building. Every application is read by a person.</p></div>
     </div>
     <p class="waitlist-line">Everyone who applies joins the waitlist, and hears the full March details first.</p>
   </div>
@@ -289,7 +310,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
 <section id="apply" style="padding-top:0">
   <div class="wrap">
     <p class="sec-eyebrow">Apply</p>
-    <h2>Get on the list.</h2>
+    <h2>Apply for the Circuit.</h2>
     <p class="sec-sub">Takes about two minutes.</p>
 
     <div class="form-card">
@@ -347,9 +368,9 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
           <div class="f">
             <span class="lbl" id="stopsLbl">Which headliners do you want to hear about? *</span>
             <div class="tiles" role="group" aria-labelledby="stopsLbl" id="stopsTiles">
-              <button type="button" class="tile" data-v="Johannesburg (March)" aria-pressed="false"><span>Joburg weekend<small>19 to 21 March</small></span></button>
-              <button type="button" class="tile" data-v="Drakensberg (June)" aria-pressed="false"><span>Drakensberg<small>June</small></span></button>
-              <button type="button" class="tile" data-v="Safari (Oct/Nov)" aria-pressed="false"><span>Safari<small>October / November</small></span></button>
+              <button type="button" class="tile" data-v="Johannesburg (March)" aria-pressed="false"><span>Joburg weekend</span></button>
+              <button type="button" class="tile" data-v="Drakensberg (June)" aria-pressed="false"><span>Drakensberg</span></button>
+              <button type="button" class="tile" data-v="Safari (Oct/Nov)" aria-pressed="false"><span>Safari</span></button>
               <button type="button" class="tile" data-v="All of them" aria-pressed="false"><span>All of them</span></button>
             </div>
           </div>
@@ -366,7 +387,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
 
           <div class="f"><label for="about">Anything you'd like us to know? (optional)</label><textarea id="about" maxlength="600" placeholder="Why this room, who you'd like to meet, anything else."></textarea></div>
 
-          <p class="fine">Everyone who applies joins the waitlist and hears the full March details first, by WhatsApp and email. We only use your details for the Circuit.</p>
+          <p class="fine">Everyone who applies joins the waitlist and hears the full March details first, by WhatsApp and email. We'll use your details for the Circuit and to tell you about PVC, and you can opt out any time.</p>
           </div>
 
           <input class="hp" id="website_confirm" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -374,7 +395,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
           <div class="nav">
             <button class="btn plum" type="button" id="nextBtn">Continue <span aria-hidden="true">&rarr;</span></button>
             <button class="back-link" type="button" id="backBtn" hidden>Back</button>
-            <button class="btn plum" type="submit" id="submitBtn" hidden>Join the list <span aria-hidden="true">&rarr;</span></button>
+            <button class="btn plum" type="submit" id="submitBtn" hidden>Apply for the Circuit <span aria-hidden="true">&rarr;</span></button>
           </div>
         </div>
 
@@ -483,7 +504,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
         if (member === 'Yes') { document.getElementById('doneTitle').textContent = "You're at the front."; document.getElementById('doneText').textContent = "Members get the details inside the community first, plus priority access."; }
         document.getElementById('done').classList.add('on');
         document.getElementById('done').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }).catch(function(x) { err.textContent = x.message; btn.disabled = false; btn.firstChild.textContent = 'Join the list '; });
+      }).catch(function(x) { err.textContent = x.message; btn.disabled = false; btn.firstChild.textContent = 'Apply for the Circuit '; });
     });
 
     var ph = window.__PVC_PH_KEY;

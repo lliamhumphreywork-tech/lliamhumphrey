@@ -292,6 +292,18 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
 .i-suggest .idea-n { display: none; }
 .i-suggest:hover { background: rgba(123,45,110,.06); }
 .idea.wide2 { grid-column: span 2; }
+.i-suggest .sg-open { background: none; font-family: var(--g); cursor: pointer; color: var(--plum); }
+.i-suggest .sg-open:hover { background: rgba(123,45,110,.08); }
+.sg-form { margin-top: 18px; display: grid; gap: 10px; }
+.sg-form[hidden], .sg-done[hidden], .sg-open[hidden] { display: none !important; }
+.sg-form textarea, .sg-form input { width: 100%; background: #fff; border: 1px solid rgba(123,45,110,.3); padding: 12px 14px; font-family: var(--s); font-size: 16px; font-weight: 300; color: #1B1220; outline: none; border-radius: 0; -webkit-appearance: none; resize: none; }
+.sg-form textarea:focus, .sg-form input:focus { border-color: var(--plum); }
+.sg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sg-err { font-size: 13px; color: #b3402f; min-height: 0; margin: 0; }
+.sg-err:empty { display: none; }
+.sg-form .btn { justify-self: start; }
+.sg-fine { font-size: 12px; color: rgba(27,18,32,.55); max-width: 52ch; margin: 0; }
+.sg-done { margin-top: 14px; font-family: var(--g); font-size: 18px; font-weight: 700; color: var(--plum); }
 .light .pop-idea { border-color: rgba(123,45,110,.5); }
 .light .pop-idea p span { color: var(--plum); }
 
@@ -323,6 +335,8 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
 @media (max-width: 560px) {
   .idea-grid { grid-template-columns: 1fr; }
   .idea.wide2 { grid-column: auto; }
+  .sg-row { grid-template-columns: 1fr; }
+  .sg-form .btn { justify-self: stretch; }
   .idea { min-height: 170px; }
   .ev-photos.three { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
   .ev-photos.three .pm:first-child { grid-column: 1 / 3; grid-row: auto; aspect-ratio: 4 / 5; }
@@ -505,13 +519,13 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     <p class="sec-sub">Smaller, more often. Easy ways to meet the room between the headliners. Here's what's on the table, and you can add to it.</p>
 
     <div class="pp-photos">
-      <figure class="pp"><img src="/images/circuit/run-club.jpg" alt="Runner on the Sea Point promenade" loading="lazy" /><figcaption><b>Run club</b>Sunrise miles, then coffee with the room.</figcaption></figure>
-      <figure class="pp"><img src="/images/circuit/paddle.jpg" alt="Padel court" loading="lazy" /><figcaption><b>Padel and coffee</b>Racquets first, flat whites after.</figcaption></figure>
+      <figure class="pp"><img src="/images/circuit/run-club.jpg" alt="Runner on the Sea Point promenade" loading="lazy" /><figcaption><b>Run club</b>A morning run, then coffee and networking.</figcaption></figure>
+      <figure class="pp"><img src="/images/circuit/paddle.jpg" alt="Padel court" loading="lazy" /><figcaption><b>Padel days</b>A few games, good people and time to talk.</figcaption></figure>
       <figure class="pp"><img src="/images/circuit/cape-town.jpg" alt="Members on the beach facing Table Mountain" loading="lazy" /><figcaption><b>Cape Town pop-up</b>Sand, sea and Table Mountain.</figcaption></figure>
     </div>
   </div>
 
-  <div class="pop-marquee" aria-hidden="true"><div class="pop-marquee-track"><span>Run club</span><i>+</i><span>Padel and coffee</span><i>+</i><span>Cape Town pop-up</span><i>+</i><span>Shooting range</span><i>+</i><span>Boat day</span><i>+</i><span>Hikes</span><i>+</i><span>Golf day</span><i>+</i><span>Suggest yours</span><i>+</i><span>Run club</span><i>+</i><span>Padel and coffee</span><i>+</i><span>Cape Town pop-up</span><i>+</i><span>Shooting range</span><i>+</i><span>Boat day</span><i>+</i><span>Hikes</span><i>+</i><span>Golf day</span><i>+</i><span>Suggest yours</span><i>+</i></div></div>
+  <div class="pop-marquee" aria-hidden="true"><div class="pop-marquee-track"><span>Run club</span><i>+</i><span>Padel days</span><i>+</i><span>Cape Town pop-up</span><i>+</i><span>Shooting range</span><i>+</i><span>Boat day</span><i>+</i><span>Hikes</span><i>+</i><span>Golf day</span><i>+</i><span>Suggest yours</span><i>+</i><span>Run club</span><i>+</i><span>Padel days</span><i>+</i><span>Cape Town pop-up</span><i>+</i><span>Shooting range</span><i>+</i><span>Boat day</span><i>+</i><span>Hikes</span><i>+</i><span>Golf day</span><i>+</i><span>Suggest yours</span><i>+</i></div></div>
 
   <div class="wrap">
     <p class="pp-label">On the table</p>
@@ -520,7 +534,23 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
       <div class="idea i-plum"><span class="idea-n">02</span><strong>Boat day</strong><em>A day on the water with the room.</em><span class="idea-tag">Day out</span></div>
       <div class="idea i-soft"><span class="idea-n">03</span><strong>Hikes</strong><em>Up before the city, coffee at the top.</em><span class="idea-tag">Morning</span></div>
       <div class="idea i-deep"><span class="idea-n">04</span><strong>Golf day</strong><em>Nine holes and an honest conversation.</em><span class="idea-tag">Morning</span></div>
-      <a class="idea i-suggest wide2" href="#popIdea"><strong>Suggest a pop-up</strong><em>Got something in mind? Tell us and it might make the list.</em><span class="idea-tag">Add your idea</span></a>
+      <div class="idea i-suggest wide2" id="suggestCard">
+        <strong>Suggest a pop-up</strong>
+        <em>Got something in mind? Tell us and it might make the list.</em>
+        <button type="button" class="idea-tag sg-open" id="sgOpen">Add your idea</button>
+        <form class="sg-form" id="sgForm" hidden novalidate>
+          <textarea id="sgIdea" maxlength="300" rows="3" placeholder="Sunrise hike, founder dinner, golf morning..." aria-label="Your pop-up idea"></textarea>
+          <div class="sg-row">
+            <input id="sgName" type="text" placeholder="Your name" autocomplete="name" aria-label="Your name" />
+            <input id="sgEmail" type="email" placeholder="Email" autocomplete="email" aria-label="Email" />
+          </div>
+          <input class="hp" id="sgHp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <p class="sg-err" id="sgErr" role="alert"></p>
+          <button class="btn plum" type="submit" id="sgSend">Send my idea</button>
+          <p class="sg-fine">We'll use your details for the Circuit and to tell you about PVC, and you can opt out any time.</p>
+        </form>
+        <p class="sg-done" id="sgDone" hidden>Thanks, we've got your idea.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -624,7 +654,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
             <span class="lbl" id="popLbl">Any pop-ups you'd come to? (optional)</span>
             <div class="tiles" role="group" aria-labelledby="popLbl" id="popTiles">
               <button type="button" class="tile" data-v="Run club" aria-pressed="false"><span>Run club</span></button>
-              <button type="button" class="tile" data-v="Padel and coffee" aria-pressed="false"><span>Padel and coffee</span></button>
+              <button type="button" class="tile" data-v="Padel and coffee" aria-pressed="false"><span>Padel days</span></button>
               <button type="button" class="tile" data-v="Cape Town pop-up" aria-pressed="false"><span>Cape Town pop-up</span></button>
             </div>
             <div class="f" style="margin-top:18px"><label for="popIdea">Not sure, or have an idea? Suggest a pop-up you'd like to see or attend</label><input id="popIdea" maxlength="300" placeholder="Sunrise hike, founder dinner, golf morning..." /></div>
@@ -695,6 +725,29 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
 
     function picked(group) { return Array.prototype.map.call(group.querySelectorAll('.tile[aria-pressed="true"]'), function(t) { return t.dataset.v; }); }
     function v(id) { return document.getElementById(id).value.trim(); }
+
+    // "Suggest a pop-up" card: opens a small form and sends the idea on its own, without the full application
+    (function() {
+      var openBtn = document.getElementById('sgOpen'), sgForm = document.getElementById('sgForm'), sgErr = document.getElementById('sgErr'), sgDone = document.getElementById('sgDone');
+      if (!openBtn || !sgForm) return;
+      openBtn.addEventListener('click', function() { sgForm.hidden = false; openBtn.hidden = true; track('circuit_cta_clicked', { target: 'popIdea', location: 'popups' }); document.getElementById('sgIdea').focus(); });
+      sgForm.addEventListener('submit', function(e) {
+        e.preventDefault(); sgErr.textContent = '';
+        var idea = v('sgIdea'), name = v('sgName'), email = v('sgEmail');
+        if (!idea) { sgErr.textContent = 'Tell us your idea first.'; return; }
+        if (!name) { sgErr.textContent = 'Please add your name.'; return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { sgErr.textContent = 'Please add a valid email address.'; return; }
+        var send = document.getElementById('sgSend'); send.disabled = true; send.textContent = 'Sending...';
+        fetch('/api/circuit-suggestion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idea: idea, name: name, email: email, src: src, website_confirm: v('sgHp') }) })
+          .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, d: d }; }); })
+          .then(function(res) {
+            if (!res.ok) throw new Error(res.d.error || 'Something went wrong. Please try again.');
+            track('circuit_popup_suggested', { idea_length: idea.length });
+            sgForm.hidden = true; sgDone.hidden = false;
+          })
+          .catch(function(x) { sgErr.textContent = x.message; send.disabled = false; send.textContent = 'Send my idea'; });
+      });
+    })();
 
     // Three steps, like the membership application
     var STEPS = 3, step = 1, form = document.getElementById('circuitForm'), errEl = document.getElementById('err');

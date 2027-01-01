@@ -103,6 +103,16 @@ h2 { font-family: var(--g); font-weight: 700; letter-spacing: -.02em; line-heigh
 .origin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .origin-close { margin: 44px 0 0; font-family: var(--g); font-weight: 800; letter-spacing: -.02em; font-size: clamp(30px, 6vw, 64px); line-height: 1.02; color: var(--white); }
 @media (max-width: 860px) { .origin-grid { grid-template-columns: 1fr; } }
+.ew-block { margin-top: 56px; }
+.ew-label { font-family: var(--g); font-size: 10px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--lavender); margin-bottom: 18px; }
+.ew-grid, .rq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.ew.card { background: linear-gradient(160deg, rgba(123,45,110,.28), rgba(123,45,110,.05)); border-color: rgba(196,122,176,.3); }
+.ew.card h3 { font-size: 15px; letter-spacing: .02em; color: var(--lavender); }
+.ew.card p { font-size: 16px; color: var(--white); line-height: 1.5; }
+.rq { border-left: 3px solid var(--plum); padding: 6px 0 6px 22px; }
+.rq p { font-family: var(--g); font-size: clamp(16px, 1.9vw, 20px); font-weight: 600; letter-spacing: -.01em; line-height: 1.35; color: var(--white); }
+.rq cite { display: block; margin-top: 14px; font-style: normal; font-size: 13px; color: var(--muted); }
+@media (max-width: 860px) { .ew-grid, .rq-grid { grid-template-columns: 1fr; } .rq-grid { gap: 28px; } }
 
 /* March feature banner */
 .announce { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; padding: 9px 16px 9px 10px; border: 1px solid rgba(196,122,176,.5); border-radius: 99px; background: rgba(123,45,110,.28); color: var(--white); text-decoration: none; font-size: 14px; max-width: 100%; }
@@ -261,6 +271,22 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
       <div class="card"><h3>Kept small</h3><p>The room is picked, not sold. You'll know who you're sitting with.</p></div>
       <div class="card"><h3>Places worth the trip</h3><p>Venues we'd choose for ourselves, not conference rooms.</p></div>
       <div class="card"><h3>The details</h3><p>Guest cards, menu cards, the small things done properly.</p></div>
+    </div>
+    <div class="ew-block">
+      <p class="ew-label">Event wins</p>
+      <div class="ew-grid">
+        <div class="card ew"><h3>Cape Town Mastermind</h3><p>Two founders met over dinner and had started a company together by December.</p></div>
+        <div class="card ew"><h3>After Cape Town</h3><p>A member cut his lowest offer, raised his prices and had his best month ever.</p></div>
+        <div class="card ew"><h3>Founding Dinner</h3><p>A guest at our first dinner now runs our events.</p></div>
+      </div>
+    </div>
+    <div class="ew-block">
+      <p class="ew-label">From the room</p>
+      <div class="rq-grid">
+        <blockquote class="rq"><p>&ldquo;We weren't too many, and we also weren't too little. We were just enough to be able to connect with each other.&rdquo;</p><cite>Member, Founding Dinner</cite></blockquote>
+        <blockquote class="rq"><p>&ldquo;The Cape Town mastermind event is honestly the perfect thing I could ask for.&rdquo;</p><cite>Member, Cape Town Mastermind</cite></blockquote>
+        <blockquote class="rq"><p>&ldquo;There's so much upliftment within this community. And I think like that's exactly why I'm there.&rdquo;</p><cite>Member</cite></blockquote>
+      </div>
     </div>
     <p class="origin-close">Hosted, not staged.</p>
   </div>
@@ -520,7 +546,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce || !('IntersectionObserver' in window)) return;
   document.documentElement.classList.add('js');
-  var sel = ['.hero .eyebrow','.hero h1','.hero .lead','.hero-actions','.sec-eyebrow','section h2','.sec-sub','.stop','.pop-card','.pop-idea','.card','.access > *','.form-card','.who-note','.callout'];
+  var sel = ['.hero .eyebrow','.hero h1','.hero .lead','.hero-actions','.sec-eyebrow','section h2','.sec-sub','.stop','.pop-card','.pop-idea','.card','.rq','.access > *','.form-card','.who-note','.callout'];
   var els = document.querySelectorAll(sel.join(','));
   var seen = new Set();
   els.forEach(function(el, i){

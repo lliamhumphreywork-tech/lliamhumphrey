@@ -8,6 +8,10 @@ const PH_KEY = import.meta.env.PUBLIC_POSTHOG_KEY ?? '';
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>The 2027 Circuit · Private Victories Club</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.png" type="image/png" sizes="512x512" />
+<link rel="shortcut icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 <meta name="description" content="The 2027 Circuit by Private Victories Club. A year of small rooms for Africa's most ambitious founders. By application, with priority access for members." />
 <script define:vars={{ PH_KEY }} is:inline>window.__PVC_PH_KEY = PH_KEY;</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -103,16 +107,6 @@ h2 { font-family: var(--g); font-weight: 700; letter-spacing: -.02em; line-heigh
 .origin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .origin-close { margin: 44px 0 0; font-family: var(--g); font-weight: 800; letter-spacing: -.02em; font-size: clamp(30px, 6vw, 64px); line-height: 1.02; color: var(--white); }
 @media (max-width: 860px) { .origin-grid { grid-template-columns: 1fr; } }
-.ew-block { margin-top: 56px; }
-.ew-label { font-family: var(--g); font-size: 10px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--lavender); margin-bottom: 18px; }
-.ew-grid, .rq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.ew.card { background: linear-gradient(160deg, rgba(123,45,110,.28), rgba(123,45,110,.05)); border-color: rgba(196,122,176,.3); }
-.ew.card h3 { font-size: 15px; letter-spacing: .02em; color: var(--lavender); }
-.ew.card p { font-size: 16px; color: var(--white); line-height: 1.5; }
-.rq { border-left: 3px solid var(--plum); padding: 6px 0 6px 22px; }
-.rq p { font-family: var(--g); font-size: clamp(16px, 1.9vw, 20px); font-weight: 600; letter-spacing: -.01em; line-height: 1.35; color: var(--white); }
-.rq cite { display: block; margin-top: 14px; font-style: normal; font-size: 13px; color: var(--muted); }
-@media (max-width: 860px) { .ew-grid, .rq-grid { grid-template-columns: 1fr; } .rq-grid { gap: 28px; } }
 
 /* March feature banner */
 .announce { display: inline-flex; align-items: center; gap: 12px; margin-top: 28px; padding: 9px 16px 9px 10px; border: 1px solid rgba(196,122,176,.5); border-radius: 99px; background: rgba(123,45,110,.28); color: var(--white); text-decoration: none; font-size: 14px; max-width: 100%; }
@@ -203,6 +197,134 @@ footer { border-top: 1px solid var(--line); padding: 36px 0 56px; font-size: 13p
 footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
 
+/* Hero pill: sits low, clear of the headline and button */
+.announce.low { margin-top: clamp(64px, 11vw, 120px); }
+
+/* Proof: photos and event rows */
+.origin { padding-top: 40px; }
+.pm { position: relative; overflow: hidden; margin: 0; background: #16101a; }
+.pm img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pm-big img { object-position: 30% center; }
+.pm figcaption { position: absolute; left: 16px; bottom: 14px; font-family: var(--g); font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+.pm-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 250px 250px; gap: 12px; margin: 0 0 44px; }
+.pm-big { grid-row: 1 / 3; }
+.pm-stat { display: flex; flex-direction: column; justify-content: flex-end; padding: 22px; background: linear-gradient(160deg, var(--plum), var(--plum-deep)); grid-column: 2 / 4; }
+.pm-stat strong { font-family: var(--g); font-size: clamp(64px, 11vw, 120px); font-weight: 800; letter-spacing: -.05em; line-height: .85; color: #fff; }
+.pm-stat span { margin-top: 10px; font-size: 15px; color: rgba(255,255,255,.85); max-width: 22ch; }
+.proof { border-top: 1px solid var(--line); }
+.ev { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(24px, 4vw, 56px); align-items: center; margin-top: 64px; }
+.ev.flip { grid-template-columns: 1.25fr 1fr; }
+.ev.flip .ev-text { order: 2; }
+.ev-date { font-family: var(--g); font-size: 10px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--lavender); margin-bottom: 14px; }
+.ev h3 { font-family: var(--g); font-size: clamp(24px, 3.6vw, 38px); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; color: var(--white); margin-bottom: 14px; }
+.ev-text p:not(.ev-date) { max-width: 46ch; }
+.ev-photos { display: grid; gap: 12px; }
+.ev-photos.one { grid-template-columns: 1fr; }
+.ev-photos.one .pm { aspect-ratio: 16 / 9; }
+.ev-photos.two { grid-template-columns: 1fr 1fr; }
+.ev-photos.two .pm { aspect-ratio: 3 / 4; }
+.ev-photos.two .pm.wide { grid-column: 1 / 3; aspect-ratio: 16 / 9; }
+.ev-photos.three { grid-template-columns: 1.3fr 1fr; grid-template-rows: 1fr 1fr; }
+.ev-photos.three .pm:first-child { grid-row: 1 / 3; }
+.ev-photos.three .pm { min-height: 200px; }
+
+.ew-block { margin-top: 56px; }
+.ew-label { font-family: var(--g); font-size: 10px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--lavender); margin-bottom: 18px; }
+.ew-grid, .rq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.ew.card { background: linear-gradient(160deg, rgba(123,45,110,.28), rgba(123,45,110,.05)); border-color: rgba(196,122,176,.3); }
+.ew.card h3 { font-size: 15px; letter-spacing: .02em; color: var(--lavender); }
+.ew.card p { font-size: 16px; color: var(--white); line-height: 1.5; }
+.rq { border-left: 3px solid var(--plum); padding: 6px 0 6px 22px; }
+.rq p { font-family: var(--g); font-size: clamp(16px, 1.9vw, 20px); font-weight: 600; letter-spacing: -.01em; line-height: 1.35; color: var(--white); }
+.rq cite { display: block; margin-top: 14px; font-style: normal; font-size: 13px; color: var(--muted); }
+@media (max-width: 860px) { .ew-grid, .rq-grid { grid-template-columns: 1fr; } .rq-grid { gap: 28px; } }
+
+/* Wins and quotes */
+.wins { border-top: 1px solid var(--line); background: linear-gradient(180deg, rgba(45,14,40,.5), rgba(10,9,6,0) 70%); }
+.wins-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.win { border: 1px solid rgba(196,122,176,.3); background: rgba(123,45,110,.14); padding: 28px 26px; display: flex; flex-direction: column; gap: 10px; }
+.win-result { font-family: var(--g); font-size: clamp(20px, 2.6vw, 27px); font-weight: 800; letter-spacing: -.025em; line-height: 1.08; color: var(--white); }
+.win p { font-size: 15px; }
+.win-meta { margin-top: auto; padding-top: 12px; font-size: 13px; color: var(--muted); }
+.win-meta b { display: block; font-family: var(--g); font-weight: 700; color: var(--lavender); letter-spacing: .04em; font-size: 14px; }
+.quotes { display: grid; grid-template-columns: 1fr 1.4fr; gap: 36px; margin-top: 48px; }
+.q { border-left: 3px solid var(--plum); padding: 8px 0 8px 26px; }
+.q p { font-family: var(--g); font-size: clamp(18px, 2.2vw, 24px); font-weight: 600; letter-spacing: -.015em; line-height: 1.3; color: var(--white); }
+.q cite { display: block; margin-top: 16px; font-style: normal; font-size: 13px; color: var(--muted); }
+.q cite b { display: block; font-family: var(--g); color: var(--lavender); font-size: 14px; letter-spacing: .04em; }
+
+/* From here the page is white */
+.light { background: #FBF9FA; --white: #1B1220; --text: rgba(27,18,32,.78); --muted: rgba(27,18,32,.58); --line: rgba(27,18,32,.13); --lavender: #7B2D6E; color: var(--text); }
+.light .stop.photo { --white: #F4F1EE; --text: rgba(244,241,238,.78); --muted: rgba(244,241,238,.7); --lavender: #C47AB0; }
+.light .btn.plum { color: #fff; }
+.light .card.members { background: linear-gradient(160deg, rgba(123,45,110,.14), rgba(123,45,110,.03)); border-color: rgba(123,45,110,.35); }
+.light .card { background: #fff; }
+.light .waitlist-line { border-left-color: var(--plum); }
+
+/* Pop-ups, redesigned */
+.popx { padding-bottom: 96px; overflow: hidden; }
+.pp-photos { display: grid; grid-template-columns: 1.1fr 1fr 1.1fr; gap: 16px; align-items: start; }
+.pp { margin: 0; position: relative; overflow: hidden; background: #1B1220; aspect-ratio: 3 / 4; }
+.pp:nth-child(2) { margin-top: 48px; aspect-ratio: 4 / 5; }
+.pp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(.16,1,.3,1); }
+.pp:hover img { transform: scale(1.05); }
+.pp::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(10,9,6,.88) 100%); }
+.pp figcaption { position: absolute; left: 20px; right: 20px; bottom: 20px; z-index: 2; color: rgba(244,241,238,.85); font-size: 14px; }
+.pp figcaption b { display: block; font-family: var(--g); font-size: clamp(20px, 2.3vw, 27px); font-weight: 800; letter-spacing: -.025em; line-height: 1.05; color: #fff; margin-bottom: 6px; }
+.light .pop-marquee { margin: 56px 0 48px; border-color: rgba(123,45,110,.25); }
+.light .pop-marquee-track { -webkit-text-stroke: 1px rgba(123,45,110,.6); }
+.light .pop-marquee-track i { color: var(--plum); }
+.pp-label { font-family: var(--g); font-size: 10px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; color: var(--plum); margin-bottom: 18px; }
+.idea-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.idea { position: relative; min-height: 220px; padding: 22px 22px 20px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; transition: transform .45s cubic-bezier(.16,1,.3,1); }
+.idea:hover { transform: translateY(-6px); }
+.idea-n { position: absolute; top: 14px; right: 18px; font-family: var(--g); font-size: 64px; font-weight: 800; letter-spacing: -.05em; line-height: 1; opacity: .16; }
+.idea strong { font-family: var(--g); font-size: clamp(22px, 2.5vw, 30px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; }
+.idea em { font-style: normal; font-size: 14px; margin-top: 8px; opacity: .86; }
+.idea-tag { align-self: flex-start; margin-top: 16px; font-family: var(--g); font-size: 9px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; border: 1px solid currentColor; border-radius: 99px; padding: 5px 11px; opacity: .8; }
+.i-deep { background: var(--plum-deep); color: #F4F1EE; }
+.i-plum { background: var(--plum); color: #fff; }
+.i-soft { background: #F0E4EC; color: #2D0E28; }
+.i-photo { background: linear-gradient(180deg, rgba(10,9,6,.15) 20%, rgba(10,9,6,.85) 100%), var(--img) center / cover no-repeat; color: #fff; }
+.i-suggest { text-decoration: none; background: transparent; color: var(--plum); border: 2px dashed rgba(123,45,110,.55); }
+.i-suggest .idea-n { display: none; }
+.i-suggest:hover { background: rgba(123,45,110,.06); }
+.light .pop-idea { border-color: rgba(123,45,110,.5); }
+.light .pop-idea p span { color: var(--plum); }
+
+/* FAQ */
+.faq-list { max-width: 720px; border-top: 1px solid var(--line); margin-top: 28px; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; padding: 22px 0; font-family: var(--g); font-size: clamp(17px, 2vw, 20px); font-weight: 700; letter-spacing: -.01em; color: var(--white); display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 26px; font-weight: 400; color: var(--plum); transition: transform .3s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 0 24px; max-width: 60ch; }
+
+/* Apply: calm */
+.calm { background: var(--plum-deep); padding-top: 84px; }
+.calm h2, .calm .sec-sub { max-width: 30ch; }
+.calm .form-card { background: rgba(10,9,6,.55); border-color: rgba(196,184,192,.16); }
+
+@media (max-width: 860px) {
+  .pm-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 300px 180px auto; }
+  .pm-big { grid-column: 1 / 3; grid-row: 1; }
+  .pm-stat { grid-column: 1 / 3; min-height: 150px; }
+  .ev, .ev.flip { grid-template-columns: 1fr; margin-top: 48px; }
+  .ev.flip .ev-text { order: 0; }
+  .wins-grid, .quotes { grid-template-columns: 1fr; }
+  .pp-photos { grid-template-columns: 1fr; }
+  .pp, .pp:nth-child(2) { aspect-ratio: 4 / 3; margin-top: 0; }
+  .idea-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .idea-grid { grid-template-columns: 1fr; }
+  .idea { min-height: 170px; }
+  .ev-photos.three { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .ev-photos.three .pm:first-child { grid-column: 1 / 3; grid-row: auto; aspect-ratio: 4 / 5; }
+  .ev-photos.three .pm { min-height: 0; aspect-ratio: 1; }
+}
+
 @media (max-width: 820px) {
   .stops, .access { grid-template-columns: 1fr; }
   .stop.photo { min-height: 420px; background-size: cover; }
@@ -254,11 +376,11 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     <p class="eyebrow">2027 Experiences</p>
     <h1>The 2027<br><em>Circuit.</em></h1>
     <p class="lead">A year of small rooms for Africa's most ambitious founders. Three headliners, with smaller pop-ups in between.</p>
-    <a class="announce" href="#headliners"><span>First up</span>Joburg, March 2027. Details go to the list first.</a>
     <div class="hero-actions">
       <a class="btn plum" href="#apply">Apply for the Circuit</a>
       <span class="hero-note">By application. Priority access for members.</span>
     </div>
+    <a class="announce low" href="#headliners"><span>First up</span>Joburg, March 2027. Details go to the list first.</a>
   </div>
 </div>
 
@@ -267,10 +389,11 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
     <p class="sec-eyebrow">Where this started</p>
     <h2>It started with one table.</h2>
     <p class="origin-text">176 applications. 15 seats. One table in Rosebank. That was the Founding Dinner. Then a mastermind in Cape Town, and another in December. The Circuit is what we learned in those rooms, turned into a year.</p>
-    <div class="origin-grid">
-      <div class="card"><h3>Kept small</h3><p>The room is picked, not sold. You'll know who you're sitting with.</p></div>
-      <div class="card"><h3>Places worth the trip</h3><p>Venues we'd choose for ourselves, not conference rooms.</p></div>
-      <div class="card"><h3>The details</h3><p>Guest cards, menu cards, the small things done properly.</p></div>
+    <div class="pm-grid">
+      <figure class="pm pm-big"><img src="/images/circuit/proof-founding-grillhouse.jpg" alt="The long table at the PVC Founding Dinner, The Grillhouse, Rosebank" loading="lazy" /><figcaption>Founding Dinner, The Grillhouse, Rosebank</figcaption></figure>
+      <figure class="pm"><img src="/images/circuit/proof-founding-setting.jpg" alt="The table set at The Grillhouse for the Founding Dinner" loading="lazy" /></figure>
+      <figure class="pm"><img src="/images/circuit/proof-founding-room.jpg" alt="The dining room at The Grillhouse, Rosebank" loading="lazy" /></figure>
+      <div class="pm pm-stat"><strong>176</strong><span>founders applied for 15 seats</span></div>
     </div>
     <div class="ew-block">
       <p class="ew-label">Event wins</p>
@@ -291,31 +414,99 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
   </div>
 </section>
 
+<section class="proof" id="proof">
+  <div class="wrap">
+    <p class="sec-eyebrow">Inside the rooms</p>
+    <h2>Three rooms so far. This is what happened in them.</h2>
+    <p class="sec-sub">No panels, no stages. Just founders actually talking.</p>
+
+    <div class="ev">
+      <div class="ev-text">
+        <p class="ev-date">Founding Dinner &middot; August 2026</p>
+        <h3>One long table.</h3>
+        <p>Two members started working together afterwards. Many left as friends and kept talking in the weeks that followed.</p>
+      </div>
+      <div class="ev-photos one"><figure class="pm"><img src="/images/circuit/proof-founding-table.jpg" alt="Founders talking across the table at the Founding Dinner" loading="lazy" /></figure></div>
+    </div>
+
+    <div class="ev flip">
+      <div class="ev-text">
+        <p class="ev-date">Cape Town Mastermind &middot; October 2026</p>
+        <h3>A loft, a screen, and straight answers.</h3>
+        <p>Speakers covered speed of execution, stacking skills, and removing yourself as the bottleneck. One founder acted on it straight away, cutting the low-ticket side of their community to focus on higher-value clients.</p>
+      </div>
+      <div class="ev-photos two">
+        <figure class="pm"><img src="/images/circuit/proof-ct-room.jpg" alt="Speaker presenting at the Cape Town Mastermind" loading="lazy" /></figure>
+        <figure class="pm"><img src="/images/circuit/proof-ct-beach.jpg" alt="Founders on the beach facing Table Mountain" loading="lazy" /></figure>
+        <figure class="pm wide"><img src="/images/circuit/proof-dinner-group.jpg" alt="Founders at the Cape Town Mastermind dinner" loading="lazy" /><figcaption>Cape Town Mastermind dinner</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="ev">
+      <div class="ev-text">
+        <p class="ev-date">Monaghan Farm Estate &middot; December 2026</p>
+        <h3>A full day in the bush.</h3>
+        <p>Founders arrived as strangers and left with a room full of people who understood exactly what they were building.</p>
+      </div>
+      <div class="ev-photos three">
+        <figure class="pm"><img src="/images/circuit/proof-monaghan-session.jpg" alt="Founders in a mastermind session at Monaghan Farm Estate" loading="lazy" /></figure>
+        <figure class="pm"><img src="/images/circuit/proof-monaghan-mingle.jpg" alt="Founders connecting at Monaghan Farm Estate" loading="lazy" /></figure>
+        <figure class="pm"><img src="/images/circuit/proof-monaghan-lunch.jpg" alt="Founders at lunch outdoors at Monaghan Farm Estate" loading="lazy" /></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wins" id="wins">
+  <div class="wrap">
+    <p class="sec-eyebrow">After the rooms</p>
+    <h2>What people did next.</h2>
+    <p class="sec-sub">Wins from members and attendees since August.</p>
+    <div class="wins-grid">
+      <div class="win"><div class="win-result">A partnership that started over dinner.</div><p>Met another attendee at the Cape Town Mastermind. It turned into a partnership.</p><div class="win-meta"><b>Daniel</b>Cape Town Mastermind</div></div>
+      <div class="win"><div class="win-result">Best month ever. Raised prices. Higher revenue.</div><p>Since the Cape Town mastermind: tripled down on content, grew following 50%+ in 6 weeks, cut the lowest offer and still hit higher revenue.</p><div class="win-meta"><b>Siya</b>Cape Town Mastermind &middot; Coaching</div></div>
+    </div>
+    <div class="quotes">
+      <blockquote class="q"><p>&ldquo;I've been to networking events before. All of them were terrible. This is different.&rdquo;</p><cite><b>Sachin Moodley</b>Revolution Rise Media &middot; Founding Dinner, August 2026</cite></blockquote>
+      <blockquote class="q"><p>&ldquo;The Cape Town mastermind event is honestly the perfect thing I could ask for. Once in a while, get sauce from people doing crazier numbers, speak to other people printing. Gain the knowledge, and then being motivated from seeing and speaking to everyone.&rdquo;</p><cite><b>Gian Kai</b>Cape Town Mastermind, October 2026</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<div class="light">
 <section id="headliners">
   <div class="wrap">
     <p class="sec-eyebrow">The headliners</p>
     <h2>Three rooms. One year.</h2>
     <p class="sec-sub">The big moments of the Circuit. March is first. The rest of the details go to the list first.</p>
     <div class="stops">
+
       <div class="stop photo feature" style="--img:url(/images/circuit/johannesburg.jpg)"><div><span class="stop-num">01</span><p class="stop-month long">March</p><p class="stop-name">PVC's Joburg weekend</p></div><div class="stop-feat"><p class="stop-dates">Three days in Joburg. The full format goes to the list first.</p><p class="stop-note">By application for non-members. Members get priority access.</p><a class="btn plum" href="#apply">Apply for the Circuit</a></div></div>
       <div class="stop photo" style="--img:url(/images/circuit/drakensberg.jpg)"><div><span class="stop-num">02</span><p class="stop-month long">Mid-year</p><p class="stop-name">Drakensberg</p></div><p class="stop-note">Details to the list first.</p></div>
       <div class="stop photo" style="--img:url(/images/circuit/safari.jpg)"><div><span class="stop-num">03</span><p class="stop-month long">Later in the year</p><p class="stop-name">Safari</p></div><p class="stop-note">Details to the list first.</p></div>
+    
     </div>
   </div>
 </section>
 
-<section class="pop" id="popups">
-  <div class="pop-marquee" aria-hidden="true"><div class="pop-marquee-track"><span>Run club</span><i>+</i><span>Padel and coffee</span><i>+</i><span>Cape Town pop-up</span><i>+</i><span>More to come</span><i>+</i><span>Run club</span><i>+</i><span>Padel and coffee</span><i>+</i><span>Cape Town pop-up</span><i>+</i><span>More to come</span><i>+</i></div></div>
+<section class="popx" id="popups">
   <div class="wrap">
     <p class="sec-eyebrow">In between</p>
     <h2>The pop-ups.</h2>
-    <p class="sec-sub">Smaller, more often. Easy ways to meet the room between the headliners, with more to come.</p>
-    <div class="pop-grid">
-      <div class="pop-card"><img src="/images/circuit/run-club.jpg" alt="Runner on the Sea Point promenade" loading="lazy" /><span class="pop-num">01</span><div class="pop-body"><strong>Run club</strong><em>Sunrise miles, then coffee with the room.</em></div></div>
-      <div class="pop-card"><img src="/images/circuit/paddle.jpg" alt="Padel court" loading="lazy" /><span class="pop-num">02</span><div class="pop-body"><strong>Padel and coffee</strong><em>Racquets first, flat whites after.</em></div></div>
-      <div class="pop-card"><img src="/images/circuit/cape-town.jpg" alt="Members on the beach facing Table Mountain" loading="lazy" /><span class="pop-num">03</span><div class="pop-body"><strong>Cape Town pop-up</strong><em>Sand, sea and Table Mountain.</em></div></div>
+    <p class="sec-sub">Smaller, more often. Easy ways to meet the room between the headliners. Here's what's on the table, and you can add to it.</p>
+  </div>
+
+  <div class="pop-marquee" aria-hidden="true"><div class="pop-marquee-track"><span>Shooting range</span><i>+</i><span>Boat day</span><i>+</i><span>Hikes</span><i>+</i><span>Padel days</span><i>+</i><span>Golf day</span><i>+</i><span>Suggest yours</span><i>+</i><span>Shooting range</span><i>+</i><span>Boat day</span><i>+</i><span>Hikes</span><i>+</i><span>Padel days</span><i>+</i><span>Golf day</span><i>+</i><span>Suggest yours</span><i>+</i></div></div>
+
+  <div class="wrap">
+    <div class="idea-grid">
+      <div class="idea i-deep"><span class="idea-n">01</span><strong>Shooting range</strong><em>Steady hands, clear head. Lunch after.</em><span class="idea-tag">Sharp</span></div>
+      <div class="idea i-plum"><span class="idea-n">02</span><strong>Boat day</strong><em>A day on the water with the room.</em><span class="idea-tag">Day out</span></div>
+      <div class="idea i-soft"><span class="idea-n">03</span><strong>Hikes</strong><em>Up before the city, coffee at the top.</em><span class="idea-tag">Morning</span></div>
+      <div class="idea i-plum"><span class="idea-n">04</span><strong>Padel days</strong><em>Racquets first, flat whites after.</em><span class="idea-tag">Active</span></div>
+      <div class="idea i-deep"><span class="idea-n">05</span><strong>Golf day</strong><em>Nine holes and an honest conversation.</em><span class="idea-tag">Morning</span></div>
+      <a class="idea i-suggest" href="#popIdea"><span class="idea-n">+</span><strong>Suggest a pop-up</strong><em>Got something in mind? Tell us and it might make the list.</em><span class="idea-tag">Add your idea</span></a>
     </div>
-    <div class="pop-idea"><p>Got something in mind? <span>Suggest a pop-up.</span></p><a class="btn plum" href="#popIdea">Add your idea</a></div>
   </div>
 </section>
 
@@ -332,7 +523,21 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
   </div>
 </section>
 
-<section id="apply" style="padding-top:0">
+<section class="faq" id="faq">
+  <div class="wrap">
+    <p class="sec-eyebrow">Before you apply</p>
+    <h2>Questions people ask.</h2>
+    <div class="faq-list">
+      <details><summary>Who is the Circuit for?</summary><p>Founders building something real, across Africa. The rooms are small on purpose, so every seat goes to someone who will add to it.</p></details>
+      <details><summary>Do I have to be a PVC member?</summary><p>No. Members get priority access. Everyone else applies, and every application is read by a person.</p></details>
+      <details><summary>What does it cost?</summary><p>Details, including pricing, go to the list first. Apply and you'll hear it from us directly, by WhatsApp and email.</p></details>
+      <details><summary>What happens after I apply?</summary><p>You join the waitlist and hear the full details before anyone else. We use your details for the Circuit and to tell you about PVC, and you can opt out any time.</p></details>
+    </div>
+  </div>
+</section>
+</div>
+
+<section id="apply" class="calm">
   <div class="wrap">
     <p class="sec-eyebrow">Apply</p>
     <h2>Apply for the Circuit.</h2>
@@ -545,7 +750,7 @@ footer a { text-decoration: none; padding: 8px 0; display: inline-block; }
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce || !('IntersectionObserver' in window)) return;
   document.documentElement.classList.add('js');
-  var sel = ['.hero .eyebrow','.hero h1','.hero .lead','.hero-actions','.sec-eyebrow','section h2','.sec-sub','.stop','.pop-card','.pop-idea','.card','.rq','.access > *','.form-card','.who-note','.callout'];
+  var sel = ['.hero .eyebrow','.hero h1','.hero .lead','.hero-actions','.sec-eyebrow','section h2','.sec-sub','.stop','.pop-card','.pop-idea','.card','.rq','.pm','.ev-text','.win','.q','.idea','.pp','.faq-list','.access > *','.form-card','.who-note','.callout'];
   var els = document.querySelectorAll(sel.join(','));
   var seen = new Set();
   els.forEach(function(el, i){
